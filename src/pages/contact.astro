@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageArt from '../components/PageArt.astro';
 import { SITE } from '../data/site';
 ---
 
@@ -8,20 +9,21 @@ import { SITE } from '../data/site';
   description="A free 30-minute review of your GPU, model, agent, and workload. No deck, no SDR. Tell us what you are trying to run locally."
   canonicalPath="/contact/"
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Contact</span>
-      <h1 class="mt-2">Tell us what you're trying to run.</h1>
+      <h1 class="mt-2">Book a deployment review.</h1>
       <p class="lede mt-2">
-        A 30-minute review is free. Bring the card, the model, the agent, and the workload. If local
-        is not worth it, you will hear that in the call — not after an invoice.
+        Share your current API spend, GPU hardware, model targets, and concurrency goals. Our
+        30-minute review gives you an honest break-even read and deployment plan.
       </p>
       <div class="hero-note mt-3">
-        <span>No deck</span>
-        <span>No SDR</span>
+        <span>30-minute engineering call</span>
+        <span>Written sizing summary</span>
         <span>NDA on request</span>
       </div>
     </div>
+    <PageArt variant="pass" />
   </section>
 
   <section class="section section--paper">
@@ -40,7 +42,7 @@ import { SITE } from '../data/site';
         </div>
         <div class="card">
           <span class="card-kicker">What happens next</span>
-          <h3 class="card-title">Three steps, no theatre.</h3>
+          <h3 class="card-title">Three steps to production.</h3>
           <ol class="checklist">
             <li>A 30-minute call: card, model, workload, target.</li>
             <li>A short written read: fit, expected range, and the first paid step if it makes sense.</li>

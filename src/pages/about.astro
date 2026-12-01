@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Logo from '../components/Logo.astro';
-import { SITE } from '../data/site';
+import PageArt from '../components/PageArt.astro';
+import { SITE, LEDGER } from '../data/site';
 ---
 
 <Layout
@@ -9,26 +10,26 @@ import { SITE } from '../data/site';
   description="Castor is an independent studio building an open-source execution layer and fixed-scope deployment services for coding agents. Measure, publish, label, repeat."
   canonicalPath="/about/"
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
       <div class="row">
         <Logo size={44} />
         <span class="kicker">About Castor</span>
       </div>
-      <h1 class="mt-2">Two stars. One on your desk.</h1>
+      <h1 class="mt-2">Private AI systems engineered for real hardware.</h1>
       <p class="lede mt-2">
-        Castor and Pollux are the twins of Gemini: one mortal, one divine, inseparable. The mark is
-        two arcs. The product is the same idea — keep the frontier model in the cloud, put the
-        execution on your desk.
+        Castor helps engineering and infrastructure teams cut cloud AI spend, saturate private
+        GPUs, and run auditable coding agents inside their own walls.
       </p>
     </div>
+    <PageArt variant="pass" />
   </section>
 
   <section class="section section--paper">
     <div class="wrap split">
       <div class="split-copy">
-        <span class="section-index">Why</span>
-        <h2>The token bill was paying for grep.</h2>
+        <span class="section-index">Why Castor exists</span>
+        <h2>Keep frontier reasoning where it counts.</h2>
         <p class="section-lede">
           A cloud coding agent re-sends the same files, logs, and test output on every turn. The
           model is not thinking about most of it; it is re-reading it. That is a routing problem,
@@ -36,9 +37,9 @@ import { SITE } from '../data/site';
         </p>
         <p class="small muted">
           Castor started as a way to keep the frontier model for the plan and move the file, shell,
-          search, and test loop to a local model. The 88-day ledger is the result: 3.26 billion
-          tokens processed locally, 93.8% of cache-eligible prompt tokens served from VRAM, and a
-          cloud counterfactual of $1,813.55 against $10.62 in electricity.
+          search, and test loop to a local model. The {LEDGER.days}-day ledger is the result: {LEDGER.totalTokensDisplay}
+          tokens processed locally, {LEDGER.cacheHitPct}% of cache-eligible prompt tokens served from VRAM, and a
+          cloud counterfactual of ${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} against ${LEDGER.electricityUsd.toFixed(2)} in electricity.
         </p>
         <p class="small muted">
           The open-source engine is free under AGPL-3.0. The services exist because most teams do

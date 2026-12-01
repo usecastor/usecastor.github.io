@@ -57,7 +57,7 @@ export const GET: APIRoute = () => {
     lines.push(`- Engine: ${r.engine}; quantisation: ${r.quant}; context: ${r.context}; RAM: ${r.ram}`);
     lines.push(`- Throughput: ${r.speed}`);
     lines.push(`- Evidence: ${r.evidenceLabel} (${r.source})`);
-    lines.push(`- Caveat: ${r.caveat}`);
+    lines.push(`- Sizing: ${r.capacityNote}`);
     lines.push('');
   }
   lines.push('## 5. Pricing');

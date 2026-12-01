@@ -1,0 +1,19 @@
+---
+interface Props {
+  variant?: 'ridge' | 'basin' | 'pass';
+}
+const { variant = 'ridge' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class="page-art" aria-hidden="true">
+  <img
+    class="page-art-img"
+    src={`${base}/assets/alpine-sub-${variant}.svg`}
+    alt=""
+    width="1376"
+    height="768"
+    loading="eager"
+    decoding="async"
+  />
+</div>

@@ -1,0 +1,186 @@
+---
+interface TierData {
+  id: string;
+  label: string;
+  title: string;
+  summary: string;
+  specs: { label: string; value: string }[];
+  models: { name: string; slug: string; note: string }[];
+  highlights: string[];
+}
+
+const TIERS: TierData[] = [
+  {
+    id: 'workstation',
+    label: 'Workstation · 12–32 GB',
+    title: 'Single-developer private workstation',
+    summary:
+      'Dedicated consumer and workstation GPUs run dense 14B–27.8B models locally with zero subscription caps, keeping full repository reads and multi-turn edits inside Castor.',
+    specs: [
+      { label: 'Target team', value: '1 active developer' },
+      { label: 'GPU footprint', value: '1× RTX 4070 / 3090 / 4090 / 5090' },
+      { label: 'Serving stack', value: 'vLLM / SGLang · llama.cpp / MLX' },
+      { label: 'Operating cost', value: 'Owned hardware or ~$180/mo equiv.' },
+    ],
+    models: [
+      { name: 'Qwen3.8-27B', slug: 'qwen38-27b-workstation', note: '111.1 tok/s weighted · 24–32 GB VRAM' },
+      { name: 'Qwen3-14B / Phi-4', slug: 'qwen3-14b-compact', note: 'Fast compact tier · 12–16 GB VRAM' },
+    ],
+    highlights: [
+      'Sub-120ms time to first token across warm repository prefixes.',
+      'Pairs with cloud frontier planning via Castor Hybrid.',
+      'Zero outbound telemetry or third-party code retention.',
+    ],
+  },
+  {
+    id: 'team',
+    label: 'Team Server · 48–80 GB',
+    title: 'Dedicated VPC or on-prem team node',
+    summary:
+      'Consolidate API spend for 2 to 20 concurrent engineers or BI analysts onto one continuously batched server with shared schema and codebase prefix caching.',
+    specs: [
+      { label: 'Target team', value: '2–20 concurrent seats' },
+      { label: 'GPU footprint', value: '1× L40S 48 GB or 1× H100 80 GB' },
+      { label: 'Serving stack', value: 'SGLang RadixAttention / vLLM FP8' },
+      { label: 'Typical monthly TCO', value: '$1,450–$3,900/mo incl. ops floor' },
+    ],
+    models: [
+      { name: 'Qwen3.8-27B (Team Node)', slug: 'qwen38-27b-team', note: 'FP8 / BF16 · 2–20 concurrent seats' },
+      { name: 'gpt-oss-120b', slug: 'gpt-oss-120b-single80', note: '120B MoE · MXFP4 on 1× 80 GB' },
+    ],
+    highlights: [
+      'Continuous batching eliminates head-of-line queue stalls.',
+      'Breaks even cleanly above ~250M monthly frontier tokens.',
+      'Shared KV pool preserves 128K–262K prefixes across active seats.',
+    ],
+  },
+  {
+    id: 'cluster',
+    label: 'Multi-GPU & Cluster · 128 GB+',
+    title: 'Multi-GPU nodes & sparse MoE clusters',
+    summary:
+      'Deploy ultra-sparse frontier Mixture-of-Experts models with low active parameters for blazing multi-turn decode inside your VPC, unified memory box, or air-gapped cluster.',
+    specs: [
+      { label: 'Target team', value: '20–200+ seats & batch pipelines' },
+      { label: 'GPU footprint', value: '128 GB Unified or 4×–16× H100 / H200' },
+      { label: 'Serving stack', value: 'Multi-GPU SGLang / vLLM Expert Parallel' },
+      { label: 'Typical monthly TCO', value: '75–90% below unoptimized clusters' },
+    ],
+    models: [
+      { name: 'Qwen3.8-Flash-Next', slug: 'qwen38-flash-next', note: '125B+51B MoE · ~6B active per token' },
+      { name: 'GLM-5.3-Flash', slug: 'glm53-flash-cluster', note: '320B total / 18B active · SQL & code' },
+      { name: 'DeepSeek V4.1 Flash', slug: 'deepseek-v41-flash', note: '552B MoE · 8B/16B active · MIT' },
+      { name: 'DeepSeek V4 Pro / Kimi K3', slug: 'deepseek-v4-pro-kimi-k3', note: '1.6T+ frontier cluster · 1M+ context' },
+    ],
+    highlights: [
+      'Low active parameter counts keep decode fast while total VRAM holds experts.',
+      'Re-stacks underutilized multi-GPU clusters for 3–5× higher saturation.',
+      'Air-gapped Landlock sandbox + hash-chained audit ledger available.',
+    ],
+  },
+];
+---
+
+<div class="tier-atlas" data-tier-atlas>
+  <div class="tier-tabs" role="tablist" aria-label="Deployment hardware tiers">
+    {TIERS.map((tier, idx) => (
+      <button
+        type="button"
+        role="tab"
+        class="tier-tab"
+        id={`tab-${tier.id}`}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        aria-controls={`panel-${tier.id}`}
+        data-tier-tab={tier.id}
+      >
+        {tier.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="tier-panels">
+    {TIERS.map((tier, idx) => (
+      <div
+        role="tabpanel"
+        id={`panel-${tier.id}`}
+        aria-labelledby={`tab-${tier.id}`}
+        class="tier-panel"
+        data-tier-panel={tier.id}
+        data-active={idx === 0 ? 'true' : 'false'}
+        aria-hidden={idx === 0 ? 'false' : 'true'}
+        inert={idx !== 0 ? true : undefined}
+      >
+        <div class="tier-col-main">
+          <div class="tier-head">
+            <h3>{tier.title}</h3>
+            <p class="small">{tier.summary}</p>
+          </div>
+          <dl class="tier-specs">
+            {tier.specs.map((s) => (
+              <div class="tier-spec">
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div class="tier-col-side">
+          <div class="tier-side-group">
+            <div class="mono small muted">Recommended configurations</div>
+            <div class="tier-models">
+              {tier.models.map((m) => (
+                <a class="tier-model-link" href={`#${m.slug}`}>
+                  <span class="tier-model-name">{m.name}</span>
+                  <span class="tier-model-note">{m.note}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <ul class="checklist tier-checklist">
+            {tier.highlights.map((h) => (
+              <li>{h}</li>
+            ))}
+          </ul>
+
+          <div class="tier-cta-row">
+            <a class="btn btn--primary" href="/contact/?offer=review">Book a deployment review</a>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>('[data-tier-atlas]');
+    if (!root) return;
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tier-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-tier-panel]'));
+
+    function activate(id: string) {
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.tierTab === id;
+        tab.setAttribute('aria-selected', String(selected));
+      });
+      panels.forEach((panel) => {
+        const active = panel.dataset.tierPanel === id;
+        panel.dataset.active = String(active);
+        panel.setAttribute('aria-hidden', String(!active));
+        if (active) panel.removeAttribute('inert');
+        else panel.setAttribute('inert', '');
+      });
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.tierTab) {
+          activate(tab.dataset.tierTab);
+          (window as any).castorTrack?.('tier_atlas_select', { tier: tab.dataset.tierTab });
+        }
+      });
+    });
+  })();
+</script>

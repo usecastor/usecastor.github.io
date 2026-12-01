@@ -2,24 +2,25 @@
 import Logo from './Logo.astro';
 import { SITE, LEDGER } from '../data/site';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const cols = [
   {
     title: 'Deploy',
     links: [
       { href: '/deployments/', label: 'Deployment atlas' },
-      { href: '/services/inference/', label: 'Inference tuning' },
-      { href: '/services/hybrid/', label: 'Hybrid rollout' },
-      { href: '/services/sovereign/', label: 'Sovereign pilot' },
+      { href: '/services/inference/', label: 'Migration & tuning' },
+      { href: '/services/hybrid/', label: 'Castor Hybrid' },
+      { href: '/services/sovereign/', label: 'Castor Sovereign' },
     ],
   },
   {
-    title: 'Evidence',
+    title: 'Proof',
     links: [
-      { href: '/proof/', label: '88-day ledger' },
+      { href: '/proof/', label: `${LEDGER.days}-day ledger` },
       { href: '/proof/#benchmarks', label: 'Benchmarks' },
-      { href: '/proof/#method', label: 'Method' },
-      { href: '/security/', label: 'Security' },
-      { href: '/llms.txt', label: 'llms.txt' },
+      { href: '/proof/#method', label: 'Methodology' },
+      { href: '/security/', label: 'Security model' },
     ],
   },
   {
@@ -35,24 +36,25 @@ const cols = [
 ---
 
 <footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
+  <div class="wrap footer-cta">
+    <h2>Have GPUs that should work harder?</h2>
+    <a class="btn btn--primary" href="/contact/">Book a deployment review</a>
+  </div>
+
+  <div class="footer-scenic">
+    <div class="wrap footer-grid">
       <div class="footer-brand">
         <a href="/" class="brand" aria-label="Castor home">
           <Logo class="brand-mark" />
-          <span class="brand-text">
-            <span class="brand-name">CASTOR</span>
-            <span class="brand-sub">Deployment bench for coding agents</span>
-          </span>
+          <span class="brand-name">Castor</span>
         </a>
         <p>
-          Open-source execution layer and fixed-scope deployment services for coding agents.
-          Frontier reasoning in the cloud; file, shell, search, and test work on your hardware.
+          Private LLM infrastructure, inference tuning, hybrid coding loops, and air-gapped developer systems.
         </p>
-        <div class="row">
-          <a class="tag" href={SITE.github}>GitHub</a>
-          <a class="tag" href={SITE.npm}>npm</a>
-          <a class="tag" href={`mailto:${SITE.email}`}>Email</a>
+        <div class="footer-links-inline">
+          <a href={SITE.github}>GitHub</a>
+          <a href={SITE.npm}>npm</a>
+          <a href={`mailto:${SITE.email}`}>Email</a>
         </div>
       </div>
 
@@ -64,12 +66,107 @@ const cols = [
       ))}
     </div>
 
-    <div class="footer-bottom">
+    <div class="footer-art-wrap" aria-hidden="true">
+      <img
+        class="footer-art"
+        src={`${base}/assets/alpine-river-footer.svg`}
+        alt=""
+        width="1376"
+        height="768"
+        loading="lazy"
+        decoding="async"
+      />
+      <canvas class="footer-river-canvas" data-footer-shimmer></canvas>
+    </div>
+  </div>
+
+  <div class="footer-bottom-bar">
+    <div class="wrap footer-bottom">
       <span>
-        Telemetry {SITE.updatedLabel} · {LEDGER.totalTokensDisplay} tokens · {LEDGER.decodeTps} tok/s · {LEDGER.cacheHitPct}% KV hit
+        Ledger {SITE.updatedLabel}: {LEDGER.totalTokensDisplay} tokens, {LEDGER.decodeTps} tok/s, {LEDGER.cacheHitPct}% KV hit
       </span>
-      <span>AGPL-3.0 open source · commercial license available</span>
+      <span>AGPL-3.0 open source and commercial deployments</span>
       <span>© {new Date().getFullYear()} {SITE.legalName}</span>
     </div>
   </div>
 </footer>
+
+<script>
+  (() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-footer-shimmer]');
+    if (!canvas) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let w = 1200;
+    let h = 360;
+    let visible = false;
+    let lastTs = 0;
+
+    interface Shimmer {
+      t: number; // 0 (saddle) -> 1 (foreground)
+      speed: number;
+      len: number;
+      laneOff: number;
+    }
+
+    const shimmers: Shimmer[] = Array.from({ length: 14 }, (_, i) => ({
+      t: i / 14,
+      speed: 0.08 + (i % 4) * 0.025,
+      len: 0.04 + (i % 3) * 0.02,
+      laneOff: ((i % 5) - 2) * 0.18,
+    }));
+
+    function resize() {
+      const r = canvas!.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(300, Math.round(r.width));
+      h = Math.max(180, Math.round(r.height));
+      canvas!.width = Math.round(w * dpr);
+      canvas!.height = Math.round(h * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Approximate S-curve of the central valley river in alpine-river-footer.webp
+    function riverPoint(t: number, laneOff: number): [number, number] {
+      const y = h * (0.48 + t * 0.52);
+      const sway = Math.sin(t * Math.PI * 2.1 - 0.5) * (w * 0.055 * t);
+      const x = w * (0.49 - t * 0.14) + sway + laneOff * (4 + t * 28);
+      return [x, y];
+    }
+
+    function frame(ts: number) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (visible) {
+        ctx!.clearRect(0, 0, w, h);
+        for (const s of shimmers) {
+          s.t += s.speed * dt;
+          if (s.t > 1.05) s.t = 0.02;
+          const [x1, y1] = riverPoint(s.t, s.laneOff);
+          const [x2, y2] = riverPoint(Math.min(1, s.t + s.len), s.laneOff);
+          const alpha = Math.sin(Math.min(1, s.t) * Math.PI) * 0.42;
+          ctx!.strokeStyle = `rgba(186, 230, 253, ${alpha})`;
+          ctx!.lineWidth = 1.2 + s.t * 1.4;
+          ctx!.lineCap = 'round';
+          ctx!.beginPath();
+          ctx!.moveTo(x1, y1);
+          ctx!.lineTo(x2, y2);
+          ctx!.stroke();
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    }).observe(canvas);
+    new ResizeObserver(resize).observe(canvas);
+
+    resize();
+    requestAnimationFrame(frame);
+  })();
+</script>

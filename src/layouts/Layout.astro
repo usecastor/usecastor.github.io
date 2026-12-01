@@ -27,6 +27,9 @@ const path = canonicalPath ?? Astro.url.pathname;
 const canonical = `${siteUrl}${path === '/' ? '/' : path.replace(/\/+$/, '') + '/'}`;
 const ogImage = `${siteUrl}${base}/assets/og-card.png`;
 
+const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
+const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+
 const organization = {
   '@type': 'Organization',
   name: SITE.legalName,
@@ -53,7 +56,7 @@ const software = {
   license: 'https://www.gnu.org/licenses/agpl-3.0.en.html',
   url: siteUrl,
   description:
-    'Open-source MCP execution layer that runs coding-agent file, shell, search, and test work on a local model inside a zero-trust sandbox.',
+    'Open-source MCP execution layer and private LLM deployment infrastructure. Frontier reasoning in the cloud or full local execution inside a sandbox.',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   codeRepository: SITE.github,
 };
@@ -64,7 +67,7 @@ const jsonLdGraph = { '@context': 'https://schema.org', '@graph': graph };
 
 const meta: Array<Record<string, string>> = [
   { name: 'description', content: description },
-  { name: 'theme-color', content: '#f4f1ea' },
+  { name: 'theme-color', content: '#f7f9fc' },
   { property: 'og:type', content: 'website' },
   { property: 'og:site_name', content: SITE.name },
   { property: 'og:title', content: title },
@@ -92,6 +95,26 @@ const meta: Array<Record<string, string>> = [
     {meta.map((m) => <meta {...m} />)}
     <script type="application/ld+json" set:html={JSON.stringify(jsonLdGraph)} />
     <meta name="generator" content={Astro.generator} />
+    {plausibleDomain && (
+      <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.tagged-events.js"></script>
+    )}
+    {cfBeaconToken && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+      ></script>
+    )}
+    <script is:inline>
+      window.castorTrack = function (name, props) {
+        try {
+          if (typeof window.plausible === 'function') {
+            window.plausible(name, { props: props || {} });
+          }
+          window.dispatchEvent(new CustomEvent('castor:track', { detail: { name: name, props: props || {} } }));
+        } catch (e) {}
+      };
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>

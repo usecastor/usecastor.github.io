@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageArt from '../../components/PageArt.astro';
 
 const faq = [
   {
@@ -48,23 +49,23 @@ const service = {
   canonicalPath="/services/sovereign/"
   jsonLd={[service, faqPage]}
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
       <div class="row">
         <span class="kicker">Sovereign deployment</span>
-        <span class="tag tag--amber">Pilot engagement · 4 weeks</span>
+        <span class="tag tag--cobalt">Pilot engagement · 4 weeks</span>
       </div>
-      <h1 class="mt-2">For teams that cannot send code out.</h1>
+      <h1 class="mt-2">Air-gapped AI infrastructure inside your perimeter.</h1>
       <p class="lede mt-2">
-        A local-only deployment built with you: the model, the orchestrator, the tools, and the
-        audit trail all inside your boundary. Fixed scope, 10 seats, four weeks, and a runbook your
-        security team can test.
+        A zero-egress deployment combining tuned on-prem inference, auditable harnesses such as pi
+        or OpenCode, hash-chained audit logs, and a verifiable security runbook for 10 seats.
       </p>
       <div class="btn-row mt-3">
         <a class="btn btn--primary" href="/contact/?offer=sovereign">Scope a $18,000 pilot</a>
         <a class="btn btn--ghost" href="/security/">Read the security model</a>
       </div>
     </div>
+    <PageArt variant="ridge" />
   </section>
 
   <section class="section section--paper">

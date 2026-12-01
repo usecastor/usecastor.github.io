@@ -12,7 +12,7 @@ export const GET: APIRoute = () => {
   lines.push('## What Castor is');
   lines.push('');
   lines.push(
-    'Castor is an open-source MCP execution layer plus fixed-scope deployment services for coding agents. A frontier model plans; Castor runs file, shell, search, and test work on a local model inside a 5-layer sandbox. Deployments are hybrid (cloud architect + local worker) or sovereign (local-only pilot).',
+    'Castor builds private LLM infrastructure without the cloud tax. Four core offers: (1) Cloud-to-private migration and GPU sizing, (2) Inference tuning and GPU saturation (vLLM/SGLang prefix caching, quantization, continuous batching), (3) Castor Hybrid (frontier reasoning in the cloud; file, shell, search, and test work on local or VPC GPUs inside a 5-layer sandbox), and (4) Castor Sovereign (air-gapped coding and analyst systems pairing minimal auditable local harnesses such as pi or OpenCode with Castor and on-prem serving).',
   );
   lines.push('');
   lines.push('## Current ledger');
@@ -57,7 +57,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   const pages = [
     ['/', 'Home'],
-    ['/deployments/', 'Deployment atlas and finder'],
+    ['/deployments/', 'Deployment atlas and hardware tiers'],
     ['/services/inference/', 'Inference tuning (X-ray, sprint)'],
     ['/services/hybrid/', 'Hybrid rollout'],
     ['/services/sovereign/', 'Sovereign pilot'],

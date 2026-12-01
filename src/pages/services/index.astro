@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ServiceCards from '../../components/ServiceCards.astro';
+import PageArt from '../../components/PageArt.astro';
 ---
 
 <Layout
@@ -8,20 +9,20 @@ import ServiceCards from '../../components/ServiceCards.astro';
   description="Three ways to deploy coding agents on your own GPUs: hybrid rollout, sovereign pilot, and inference tuning. Fixed scope, published prices."
   canonicalPath="/services/"
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Services</span>
-      <h1 class="mt-2">Deploy the agent. Prove the numbers.</h1>
+      <h1 class="mt-2">Deploy the stack. Prove the numbers.</h1>
       <p class="lede mt-2">
-        The open-source engine is free. The work is making it fit your card, your agent, your
-        workload, and your compliance boundary — and proving the result before you standardise on
-        it. Every engagement is fixed scope with a published price.
+        Every engagement is fixed scope with published pricing: cloud-to-private sizing, inference
+        tuning, hybrid agent rollouts, and air-gapped sovereign pilots.
       </p>
       <div class="btn-row mt-3">
         <a class="btn btn--primary" href="/contact/">Book a free review</a>
         <a class="btn btn--ghost" href="/pricing/">See the full price sheet</a>
       </div>
     </div>
+    <PageArt variant="ridge" />
   </section>
 
   <section class="section">
@@ -34,7 +35,7 @@ import ServiceCards from '../../components/ServiceCards.astro';
             Keep your agent. We find the right engine, quantisation, and context recipe for your
             GPU, then measure it on your workload. X-ray $2,500, sprint $8,500.
           </p>
-          <span class="mono small" style="color:var(--amber);">Read the offer →</span>
+          <span class="small" style="color:var(--accent); font-weight:500;">Read the offer →</span>
         </a>
         <a class="card" href="/services/hybrid/">
           <span class="card-kicker">Deployment</span>
@@ -43,7 +44,7 @@ import ServiceCards from '../../components/ServiceCards.astro';
             Frontier brain, local hands. Castor, your engine, and your team wired together in five
             days. $5,500, up to 10 seats.
           </p>
-          <span class="mono small" style="color:var(--amber);">Read the offer →</span>
+          <span class="small" style="color:var(--accent); font-weight:500;">Read the offer →</span>
         </a>
         <a class="card" href="/services/sovereign/">
           <span class="card-kicker">Pilot</span>
@@ -52,7 +53,7 @@ import ServiceCards from '../../components/ServiceCards.astro';
             Local-only for teams that cannot send code out. Air-gapped build, local orchestrator,
             hash-chained ledger, egress attestation. $18,000 pilot.
           </p>
-          <span class="mono small" style="color:var(--amber);">Read the offer →</span>
+          <span class="small" style="color:var(--accent); font-weight:500;">Read the offer →</span>
         </a>
       </div>
     </div>

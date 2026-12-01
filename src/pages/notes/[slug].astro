@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageArt from '../../components/PageArt.astro';
 import { NOTES, getNote } from '../../data/notes';
 
 export function getStaticPaths() {
@@ -11,6 +12,8 @@ const note = getNote(slug || '');
 if (!note) {
   throw new Error(`Unknown note: ${slug}`);
 }
+
+const related = NOTES.filter((n) => n.slug !== note.slug).slice(0, 2);
 
 const jsonLd = {
   '@type': 'Article',
@@ -29,22 +32,46 @@ const jsonLd = {
   canonicalPath={`/notes/${note.slug}/`}
   jsonLd={jsonLd}
 >
-  <article class="section">
+  <section class="section section--tight page-hero">
     <div class="wrap narrow">
-      <a class="mono small muted" href="/notes/" style="text-decoration:none;">← Field notes</a>
+      <a class="mono small muted" href="/notes/" style="text-decoration:none;">← All field notes</a>
       <div class="row mt-3" style="justify-content:space-between;">
-        <span class="card-kicker">{note.dateLabel}</span>
+        <span class="kicker">{note.category} · {note.dateLabel}</span>
         <span class="mono small muted">{note.reading}</span>
       </div>
-      <h1 class="mt-2" style="font-size:clamp(2.2rem,4.4vw,3.8rem);">{note.title}</h1>
+      <h1 class="mt-2" style="font-size:clamp(2.1rem,4.2vw,3.4rem);">{note.title}</h1>
       <p class="lede mt-2">{note.summary}</p>
-      <hr class="rule mt-3" />
-      <div class="prose mt-3" set:html={note.body} />
-      <hr class="rule mt-3" />
+    </div>
+    <PageArt variant="pass" />
+  </section>
+
+  <article class="section section--paper">
+    <div class="wrap narrow">
+      <div class="prose" set:html={note.body} />
+      <hr class="rule mt-4" />
       <div class="row mt-3" style="justify-content:space-between;">
-        <a class="btn btn--ghost" href="/notes/">All notes</a>
-        <a class="btn btn--primary" href="/proof/">See the ledger</a>
+        <a class="btn btn--ghost" href="/notes/">All articles</a>
+        <a class="btn btn--primary" href="/contact/?offer=review">Book a deployment review</a>
       </div>
     </div>
   </article>
+
+  <section class="section">
+    <div class="wrap narrow">
+      <span class="section-index">More from the bench</span>
+      <div class="grid-2 mt-2">
+        {related.map((item) => (
+          <a class="blog-card" href={`/notes/${item.slug}/`}>
+            <div class="blog-meta">
+              <span class="blog-cat">{item.category}</span>
+              <span class="mono">{item.reading}</span>
+            </div>
+            <h3 class="card-title">{item.title}</h3>
+            <p class="small muted">{item.summary}</p>
+            <span class="blog-card-read">Read article →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
 </Layout>

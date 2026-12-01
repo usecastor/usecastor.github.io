@@ -1,39 +1,98 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageArt from '../../components/PageArt.astro';
 import { NOTES } from '../../data/notes';
+
+const featured = NOTES.find((n) => n.featured) || NOTES[0];
+const rest = NOTES.filter((n) => n.slug !== featured.slug);
+const categories = ['All', 'Economics', 'Security', 'Architecture', 'Inference', 'Benchmarks'] as const;
 ---
 
 <Layout
-  title="Field notes — measured deployment notes | Castor"
-  description="Notes from the bench: peak vs average throughput, vendor vs independent benchmarks, and what actually fits on a 24 GB card."
+  title="Field notes & engineering blog — Castor"
+  description="In-depth engineering articles on private LLM economics, sparse MoE memory math, inference engines, zero-trust sandboxes, and benchmark methodology."
   canonicalPath="/notes/"
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
-      <span class="kicker">Field notes</span>
+      <span class="kicker">Field notes &amp; engineering blog</span>
       <h1 class="mt-2">Notes from the bench.</h1>
       <p class="lede mt-2">
-        Short, data-backed notes about local inference, agent workloads, and the difference between
-        a benchmark and a deployment. No changelog, no thought leadership.
+        Deep-dive engineering articles on cutting enterprise cluster waste, sparse MoE sizing,
+        inference engines, sandbox confinement, and real-world coding telemetry.
       </p>
+      <div class="hero-note mt-3">
+        <span>{NOTES.length} articles</span>
+        <span>Measured 88-day telemetry</span>
+        <span>Updated for late-2026 hardware &amp; models</span>
+      </div>
     </div>
+    <PageArt variant="pass" />
   </section>
 
   <section class="section section--paper">
     <div class="wrap">
-      <div class="stack">
-        {NOTES.map((note) => (
-          <a class="card" href={`/notes/${note.slug}/`} style="text-decoration:none;">
-            <div class="row" style="justify-content:space-between;">
-              <span class="card-kicker">{note.dateLabel}</span>
-              <span class="mono small muted">{note.reading}</span>
+      <a class="blog-featured" href={`/notes/${featured.slug}/`}>
+        <div class="stack stack--sm">
+          <div class="blog-meta">
+            <span class="blog-cat">Featured · {featured.category}</span>
+            <span>{featured.dateLabel} · {featured.reading}</span>
+          </div>
+          <h2 class="blog-featured-title">{featured.title}</h2>
+        </div>
+        <div class="stack stack--sm">
+          <p class="small" style="color:var(--ink-2); line-height:1.65;">{featured.summary}</p>
+          <span class="small" style="color:var(--accent); font-weight:600;">Read featured article →</span>
+        </div>
+      </a>
+
+      <div class="blog-filters" role="group" aria-label="Filter articles by topic" data-blog-filters>
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class="blog-filter"
+            data-cat-btn={cat}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div class="blog-grid" data-blog-grid>
+        {rest.map((note) => (
+          <a class="blog-card" href={`/notes/${note.slug}/`} data-cat={note.category}>
+            <div class="blog-meta">
+              <span class="blog-cat">{note.category}</span>
+              <span class="mono">{note.dateLabel} · {note.reading}</span>
             </div>
             <h2 class="card-title">{note.title}</h2>
             <p class="small muted">{note.summary}</p>
-            <span class="mono small" style="color:var(--amber);">Read the note →</span>
+            <span class="blog-card-read">Read article →</span>
           </a>
         ))}
       </div>
     </div>
   </section>
 </Layout>
+
+<script>
+  (() => {
+    const filterRoot = document.querySelector<HTMLElement>('[data-blog-filters]');
+    const grid = document.querySelector<HTMLElement>('[data-blog-grid]');
+    if (!filterRoot || !grid) return;
+
+    const btns = Array.from(filterRoot.querySelectorAll<HTMLButtonElement>('[data-cat-btn]'));
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-cat]'));
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.catBtn || 'All';
+        btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        cards.forEach((card) => {
+          card.hidden = cat !== 'All' && card.dataset.cat !== cat;
+        });
+      });
+    });
+  })();
+</script>

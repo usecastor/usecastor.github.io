@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageArt from '../../components/PageArt.astro';
 import { SITE } from '../../data/site';
 
 const faq = [
@@ -49,20 +50,20 @@ const service = {
   canonicalPath="/services/hybrid/"
   jsonLd={[service, faqPage]}
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Hybrid deployment</span>
-      <h1 class="mt-2">Frontier brain. Local hands.</h1>
+      <h1 class="mt-2">Frontier planning. Local execution.</h1>
       <p class="lede mt-2">
-        Keep the cloud model for the plan, the review, and the judgement call. Put the file reads,
-        greps, edits, and test runs on a 24 GB card in your office. The cloud context stays clean;
-        the token bill stops compounding.
+        Keep your frontier model for architecture, design review, and hard decisions. Offload file
+        reads, greps, edits, and test runs to tuned local or VPC inference inside a sandbox.
       </p>
       <div class="btn-row mt-3">
         <a class="btn btn--primary" href="/contact/?offer=hybrid">Plan a $5,500 rollout</a>
-        <a class="btn btn--ghost" href="#install">Install it yourself first</a>
+        <a class="btn btn--ghost" href="#install">Install it yourself</a>
       </div>
     </div>
+    <PageArt variant="ridge" />
   </section>
 
   <section class="section section--paper">

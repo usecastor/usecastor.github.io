@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PricingTable from '../components/PricingTable.astro';
+import PageArt from '../components/PageArt.astro';
 import { TEAM_LICENSE } from '../data/site';
 
 const faq = [
@@ -42,13 +43,13 @@ const faqPage = {
   canonicalPath="/pricing/"
   jsonLd={faqPage}
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Pricing</span>
       <h1 class="mt-2">Published prices. Fixed scope.</h1>
       <p class="lede mt-2">
-        The open-source engine is free. The work is priced by the engagement, not by the hour.
-        Every offer below has a written scope, a delivery date, and an acceptance criterion.
+        The open-source engine is free. Every deployment engagement has a written scope, fixed
+        timeline, and measurable acceptance criterion.
       </p>
       <div class="hero-note mt-3">
         <span>50% on signature</span>
@@ -56,6 +57,7 @@ const faqPage = {
         <span>USD, exclusive of tax</span>
       </div>
     </div>
+    <PageArt variant="ridge" />
   </section>
 
   <section class="section section--paper section--tight">

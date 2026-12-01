@@ -4,24 +4,20 @@ import Logo from './Logo.astro';
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const links = [
   { href: '/deployments/', label: 'Deployments' },
-  { href: '/services/inference/', label: 'Inference' },
-  { href: '/services/hybrid/', label: 'Hybrid' },
-  { href: '/services/sovereign/', label: 'Sovereign' },
+  { href: '/services/', label: 'Services' },
   { href: '/proof/', label: 'Proof' },
   { href: '/notes/', label: 'Notes' },
   { href: '/pricing/', label: 'Pricing' },
 ];
-const isActive = (href: string) => path === href.replace(/\/+$/, '');
+const isActive = (href: string) =>
+  href === '/services/' ? path.startsWith('/services') : path === href.replace(/\/+$/, '');
 ---
 
-<header class="site-header">
+<header class="site-header" data-header data-scrolled="false">
   <div class="wrap header-inner">
     <a href="/" class="brand" aria-label="Castor home">
       <Logo class="brand-mark" />
-      <span class="brand-text">
-        <span class="brand-name">CASTOR</span>
-        <span class="brand-sub">Deployment bench for coding agents</span>
-      </span>
+      <span class="brand-name">Castor</span>
     </a>
 
     <nav class="nav" aria-label="Primary">
@@ -53,6 +49,15 @@ const isActive = (href: string) => path === href.replace(/\/+$/, '');
 </header>
 
 <script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (header) {
+    const syncScroll = () => {
+      header.dataset.scrolled = window.scrollY > 12 ? 'true' : 'false';
+    };
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
+  }
+
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const panel = document.querySelector<HTMLElement>('[data-open]');
   if (toggle && panel) {

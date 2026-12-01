@@ -46,7 +46,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
             <div class="bar-row"><span>Reasoning</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:1.9%"></div></div><span class="bar-num">59.3M</span></div>
           </div>
           <p class="small mt-2" style="color:var(--instrument-muted);">
-            93.8% of cache-eligible prompt tokens were already resident in the KV pool.
+            {LEDGER.cacheHitPct}% of cache-eligible prompt tokens were already resident in the KV pool.
             The agent is not re-reading the repo from scratch on every turn.
           </p>
         </div>
@@ -60,7 +60,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
       <div class="stack">
         <div>
           <div class="mono small muted">Cache-eligible prompt tokens served from VRAM</div>
-          <div class="inst-num" style="color:var(--amber); font-size:4rem;">{LEDGER.cacheHitPct}%</div>
+          <div class="inst-num" style="color:var(--accent); font-size:3.5rem;">{LEDGER.cacheHitPct}%</div>
         </div>
         <p class="lede">
           {LEDGER.cachedTokensDisplay} of {LEDGER.cacheEligibleTokens.toLocaleString('en-US')} eligible prompt

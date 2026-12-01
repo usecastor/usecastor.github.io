@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ServiceCards from '../../components/ServiceCards.astro';
+import PageArt from '../../components/PageArt.astro';
 
 const faq = [
   {
@@ -9,7 +10,7 @@ const faq = [
   },
   {
     q: 'Which engines do you tune?',
-    a: 'vLLM, SGLang, llama.cpp, TensorRT-LLM, and the community stacks worth running on consumer cards — HyperQwen, ninfer, and the vLLM recipe set. The engine follows the card and the workload, not the other way around.',
+    a: 'vLLM, SGLang, llama.cpp, and TensorRT-LLM with custom quantization, prefix caching, continuous batching, and speculative decoding matched to your GPU fleet and workload.',
   },
   {
     q: 'How do you measure quality at the new settings?',
@@ -54,32 +55,33 @@ const service = {
   canonicalPath="/services/inference/"
   jsonLd={[service, faqPage]}
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
-      <span class="kicker">Inference tuning</span>
-      <h1 class="mt-2">Find the right deployment. Prove it on your workload.</h1>
+      <span class="kicker">Migration and inference tuning</span>
+      <h1 class="mt-2">Size the hardware. Saturate every GPU.</h1>
       <p class="lede mt-2">
-        The best recipe on GitHub is not necessarily the best recipe for your card, your context
-        length, and your concurrency. We benchmark three candidate stacks on your hardware, check
-        quality on your tasks, and hand you the winning launch config.
+        Whether you are migrating off high cloud API bills or optimizing an existing GPU cluster, we
+        benchmark three candidate stacks on your prompts, verify task quality, and hand over the
+        winning production config.
       </p>
       <div class="btn-row mt-3">
         <a class="btn btn--primary" href="/contact/?offer=xray">Book the $2,500 X-ray</a>
-        <a class="btn btn--ghost" href="/deployments/">Browse the atlas first</a>
+        <a class="btn btn--ghost" href="/deployments/">Browse GPU recipes</a>
       </div>
     </div>
+    <PageArt variant="ridge" />
   </section>
 
   <section class="section section--paper">
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
-          <span class="section-index">The problem</span>
-          <h2>A peak benchmark is not a deployment.</h2>
+          <span class="section-index">What moves throughput</span>
+          <h2>Three levers decide production latency.</h2>
         </div>
         <p class="section-lede">
-          A recipe can win the single-stream test and lose the real loop. Three variables decide
-          which one you actually feel.
+          Real agent and analyst workloads behave differently from synthetic single-prompt tests.
+          We tune across hardware, context pool, and concurrency together.
         </p>
       </div>
 
@@ -112,7 +114,7 @@ const service = {
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="sprint">
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
@@ -185,7 +187,7 @@ const service = {
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="sprint">
     <div class="wrap narrow">
       <span class="section-index">FAQ</span>
       <h2 class="mt-2">The questions we actually get.</h2>

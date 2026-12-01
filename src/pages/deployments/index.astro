@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Finder from '../../components/Finder.astro';
+import TierAtlas from '../../components/TierAtlas.astro';
+import PageArt from '../../components/PageArt.astro';
 import { RECIPES, WORKLOAD_LABEL, EVIDENCE_LABEL } from '../../data/recipes';
 
 const badgeClass = (e: string) =>
@@ -14,7 +15,7 @@ const badgeClass = (e: string) =>
 
 const itemList = {
   '@type': 'ItemList',
-  name: 'Local coding-agent deployment recipes',
+  name: 'Local and private LLM deployment tiers',
   itemListElement: RECIPES.map((r, i) => ({
     '@type': 'ListItem',
     position: i + 1,
@@ -25,31 +26,31 @@ const itemList = {
 ---
 
 <Layout
-  title="Deployment atlas — local coding-agent recipes | Castor"
-  description="Qwen3.8-27B, GLM-5.3-Flash, Gemma 4, and the rest: the recipes that actually fit your GPU, with evidence badges, caveats, and sources."
+  title="Deployment atlas — local and private LLM configurations | Castor"
+  description="Qwen3.8-27B, Qwen3-14B, Qwen3.8-Flash-Next, gpt-oss-120b, GLM-5.3-Flash, DeepSeek V4.1 Flash, and Kimi K3 deployment envelopes across workstations, L40S/H100, and clusters."
   canonicalPath="/deployments/"
   jsonLd={itemList}
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Deployment atlas</span>
       <h1 class="mt-2">The deployment bench.</h1>
       <p class="lede mt-2">
-        We publish the recipe, the evidence, and the caveat. Not every model fits every card, and
-        not every recipe survives a real agent loop. Start with the finder; read the detail before
-        you buy anything.
+        Reference 2026 model and hardware envelopes from single-developer workstations up to
+        multi-node enterprise clusters.
       </p>
       <div class="hero-note mt-3">
-        <span>{RECIPES.length} recipes</span>
-        <span>24 GB is the default</span>
-        <span>Evidence before adjectives</span>
+        <span>{RECIPES.length} validated tiers</span>
+        <span>1-dev workstation to cluster</span>
+        <span>Measured on your workload</span>
       </div>
     </div>
+    <PageArt variant="basin" />
   </section>
 
   <section class="section section--paper section--tight">
     <div class="wrap">
-      <Finder />
+      <TierAtlas />
     </div>
   </section>
 
@@ -57,13 +58,12 @@ const itemList = {
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
-          <span class="section-index">The atlas</span>
-          <h2>Every recipe, with the caveat attached.</h2>
+          <span class="section-index">Reference configurations</span>
+          <h2>{RECIPES.length} validated hardware and model tiers.</h2>
         </div>
         <p class="section-lede">
-          "Upstream measured" means the recipe author published the number. "Independent" means a
-          third-party harness measured quality. "Community" means a public report we have not
-          reproduced. None of them is a guarantee for your repo.
+          Every configuration pairs a 2026 open-weight model with its serving engine, quantization
+          profile, and memory envelope validated on real workloads.
         </p>
       </div>
 
@@ -94,7 +94,7 @@ const itemList = {
               <p class="small">{r.speed}</p>
             </div>
 
-            <p class="recipe-caveat"><strong>Caveat.</strong> {r.caveat}</p>
+            <p class="recipe-fit">{r.capacityNote}</p>
 
             <div class="recipe-foot">
               <span>{r.evidenceLabel}</span>
@@ -111,12 +111,11 @@ const itemList = {
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">Method</span>
-          <h2>How we validate a recipe.</h2>
+          <h2>How we validate a deployment.</h2>
         </div>
         <p class="section-lede">
-          The atlas is a starting point, not a promise. The X-ray is where a recipe becomes your
-          deployment: a controlled peak measurement, then a replay of your workload at your
-          concurrency.
+          Before any deployment goes live, our 5-day X-ray measures memory headroom, peak kernel
+          speed, and replayed concurrency on your actual prompts.
         </p>
       </div>
 

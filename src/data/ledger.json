@@ -1,0 +1,104 @@
+{
+  "updated": "2026-12-01",
+  "updatedLabel": "1 December 2026",
+  "source": "~/.castor/telemetry (disk ledger + archived baseline)",
+  "ledger": {
+    "windowStart": "4 Sep 2026",
+    "windowEnd": "1 Dec 2026",
+    "days": 88,
+    "turns": 58045,
+    "sessions": 1396,
+    "historicalSessions": 432,
+    "tasks": 427,
+    "toolCalls": 79760,
+    "toolErrors": 2153,
+    "toolSuccessPct": 97.3,
+    "totalTokens": 3295382016,
+    "totalTokensDisplay": "3.30B",
+    "promptTokens": 3222961671,
+    "promptTokensDisplay": "3.22B",
+    "cachedTokens": 3013811296,
+    "cachedTokensDisplay": "3.01B",
+    "cacheEligibleTokens": 3210189671,
+    "cacheHitPct": 93.9,
+    "completionTokens": 72420345,
+    "completionTokensDisplay": "72.42M",
+    "reasoningTokens": 59474317,
+    "reasoningTokensDisplay": "59.47M",
+    "reasoningSharePct": 82.1,
+    "decodeTps": 111.1,
+    "prefillTps": 914,
+    "ingestionTps": 3659,
+    "cloudCounterfactualUsd": 2617.9,
+    "electricityUsd": 12.31,
+    "electricityKwh": 68.4,
+    "electricityRateUsdPerKwh": 0.18,
+    "powerWatts": 250,
+    "netSavingsUsd": 2605.59,
+    "netSavingsPct": 99.53,
+    "cloudPerMillionUsd": 0.794,
+    "localPerMillionUsd": 0.0037,
+    "localMultiple": 215,
+    "gpu": "RTX 3090 24 GB",
+    "engine": "vLLM 0.33.0",
+    "model": "Qwen3.8-27B-W4A16",
+    "context": "150K"
+  },
+  "toolDistribution": [
+    {
+      "name": "bash",
+      "calls": 34394,
+      "share": 43.1,
+      "errors": 52
+    },
+    {
+      "name": "read_file",
+      "calls": 19830,
+      "share": 24.9,
+      "errors": 891
+    },
+    {
+      "name": "edit_file",
+      "calls": 9877,
+      "share": 12.4,
+      "errors": 574
+    },
+    {
+      "name": "search_code",
+      "calls": 5911,
+      "share": 7.4,
+      "errors": 36
+    },
+    {
+      "name": "write_file",
+      "calls": 2458,
+      "share": 3.1,
+      "errors": 62
+    },
+    {
+      "name": "list_dir",
+      "calls": 2425,
+      "share": 3,
+      "errors": 47
+    },
+    {
+      "name": "web_search",
+      "calls": 1841,
+      "share": 2.3,
+      "errors": 111
+    },
+    {
+      "name": "web_fetch",
+      "calls": 1792,
+      "share": 2.2,
+      "errors": 318
+    },
+    {
+      "name": "other",
+      "calls": 1232,
+      "share": 1.5,
+      "errors": 62
+    }
+  ],
+  "sha256": "56ad632a1a2e82fb"
+}

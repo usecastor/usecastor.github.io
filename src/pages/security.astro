@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageArt from '../components/PageArt.astro';
 import { SITE } from '../data/site';
 ---
 
@@ -8,13 +9,13 @@ import { SITE } from '../data/site';
   description="Castor's five-layer path sandbox, lexical shell scanner, AST syntax gate, loopback-only ports, and the honest boundary between what ships today and what the sovereign pilot delivers."
   canonicalPath="/security/"
 >
-  <section class="section section--tight">
+  <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Security</span>
-      <h1 class="mt-2">A boundary, not a badge.</h1>
+      <h1 class="mt-2">Five-layer local execution sandbox.</h1>
       <p class="lede mt-2">
-        The agent executes code on your machine. That is the whole risk. Castor contains the path,
-        the shell, the write, and the network boundary — and publishes what it does not contain yet.
+        Castor isolates path traversal, shell execution, AST writes, and network egress across
+        every worker turn, with verifiable air-gapped builds for regulated deployments.
       </p>
       <div class="hero-note mt-3">
         <span>137 sandbox vectors</span>
@@ -23,6 +24,7 @@ import { SITE } from '../data/site';
         <span>Loopback only</span>
       </div>
     </div>
+    <PageArt variant="pass" />
   </section>
 
   <section class="section section--paper">

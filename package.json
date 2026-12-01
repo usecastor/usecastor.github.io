@@ -7,7 +7,8 @@
   "description": "Castor — deployment bench for coding agents. Static marketing site.",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "sync:ledger": "node scripts/sync-ledger.mjs",
+    "build": "node scripts/sync-ledger.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check"
   },
