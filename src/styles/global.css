@@ -182,6 +182,10 @@ code {
   border-top: 1px solid var(--line);
 }
 
+[id] {
+  scroll-margin-top: 84px;
+}
+
 .section--tight {
   padding-block: clamp(44px, 6vw, 76px);
 }
@@ -1162,6 +1166,7 @@ table.tbl {
 }
 
 .calc-inputs {
+  align-self: start;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--sheet);
