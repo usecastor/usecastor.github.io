@@ -560,27 +560,13 @@ code {
 
 .hero-horizon {
   position: absolute;
-  top: clamp(20px, 2.6vw, 44px);
+  top: clamp(220px, 19vw, 275px);
   left: 0;
   width: 100%;
-  height: clamp(300px, 31vw, 500px);
+  height: clamp(280px, 28vw, 520px);
   pointer-events: none;
   z-index: 0;
-  opacity: 0.9;
-}
-
-.hero-horizon::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 44% 88% at 50% 42%,
-    rgba(247, 249, 252, 0.95) 0%,
-    rgba(247, 249, 252, 0.86) 44%,
-    rgba(247, 249, 252, 0.35) 70%,
-    rgba(247, 249, 252, 0) 92%
-  );
-  pointer-events: none;
+  opacity: 0.92;
 }
 
 .hero-horizon img {
@@ -588,8 +574,24 @@ code {
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 14%,
+    rgba(0, 0, 0, 0.76) 28%,
+    #000 44%,
+    #000 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 14%,
+    rgba(0, 0, 0, 0.76) 28%,
+    #000 44%,
+    #000 78%,
+    transparent 100%
+  );
 }
 
 .page-hero {
@@ -618,8 +620,22 @@ code {
   height: clamp(180px, 23vw, 460px);
   object-fit: cover;
   object-position: center bottom;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 12%,
+    rgba(0, 0, 0, 0.74) 26%,
+    #000 42%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 12%,
+    rgba(0, 0, 0, 0.74) 26%,
+    #000 42%,
+    #000 100%
+  );
 }
 
 .hero-stage .wrap {
@@ -2208,8 +2224,22 @@ table.tbl {
   height: clamp(240px, 28vw, 660px);
   object-fit: cover;
   object-position: center 86%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.28) 12%,
+    rgba(0, 0, 0, 0.8) 24%,
+    #000 38%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.28) 12%,
+    rgba(0, 0, 0, 0.8) 24%,
+    #000 38%,
+    #000 100%
+  );
 }
 
 .footer-bottom-bar {
@@ -2541,6 +2571,12 @@ table.tbl {
   .cta-band .btn-row {
     justify-content: flex-start;
   }
+
+  .hero-horizon {
+    top: 260px;
+    height: 260px;
+    opacity: 0.85;
+  }
 }
 
 @media (max-width: 560px) {
@@ -2549,18 +2585,9 @@ table.tbl {
   }
 
   .hero-horizon {
-    top: 130px;
-    height: 250px;
-    opacity: 0.45;
-  }
-
-  .hero-horizon::after {
-    background: radial-gradient(
-      ellipse 72% 90% at 50% 42%,
-      rgba(247, 249, 252, 0.96) 0%,
-      rgba(247, 249, 252, 0.85) 58%,
-      rgba(247, 249, 252, 0.2) 100%
-    );
+    top: 340px;
+    height: 220px;
+    opacity: 0.75;
   }
 
   .page-art {
