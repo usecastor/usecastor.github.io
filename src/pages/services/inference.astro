@@ -1,0 +1,217 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ServiceCards from '../../components/ServiceCards.astro';
+
+const faq = [
+  {
+    q: 'Do we have to send you our code or weights?',
+    a: 'No. The default is a remote session into your environment, or a reproducible script you run and return. If we need a repo slice for the quality check, we work from a sanitised 30-task sample under your NDA.',
+  },
+  {
+    q: 'Which engines do you tune?',
+    a: 'vLLM, SGLang, llama.cpp, TensorRT-LLM, and the community stacks worth running on consumer cards — HyperQwen, ninfer, and the vLLM recipe set. The engine follows the card and the workload, not the other way around.',
+  },
+  {
+    q: 'How do you measure quality at the new settings?',
+    a: 'A 30-task slice of your repository, or a public suite such as SWE-bench Verified or Terminal-Bench. We run the same tasks before and after, with the same harness, and publish the raw results. A speed-up that breaks the tests is not a result.',
+  },
+  {
+    q: 'What counts as “beating the baseline”?',
+    a: 'The metric is agreed in the SOW before work starts: p95 TTFT, decode tok/s at a stated concurrency, cost per 1M tokens, or a weighted combination. We measure the baseline first, then the candidates, with the same harness.',
+  },
+  {
+    q: 'Can you work inside our security boundary?',
+    a: 'Yes. The sovereign pilot is built for that. For the X-ray we can run entirely inside your network, or hand you a signed script and read the output with you.',
+  },
+];
+
+const faqPage = {
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const service = {
+  '@type': 'Service',
+  name: 'Castor inference deployment tuning',
+  serviceType: 'LLM inference optimisation',
+  provider: { '@type': 'Organization', name: 'Castor Technologies' },
+  areaServed: 'Worldwide',
+  offers: [
+    { '@type': 'Offer', name: 'Deployment X-ray', price: '2500', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Performance sprint', price: '8500', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Deployment retainer', price: '2500', priceCurrency: 'USD' },
+  ],
+};
+---
+
+<Layout
+  title="Inference tuning — find the right deployment for your GPU | Castor"
+  description="A fixed-scope deployment X-ray: three candidate stacks benchmarked on your GPU, a 30-task quality check, and a working launch config. $2,500, credited to a sprint."
+  canonicalPath="/services/inference/"
+  jsonLd={[service, faqPage]}
+>
+  <section class="section section--tight">
+    <div class="wrap">
+      <span class="kicker">Inference tuning</span>
+      <h1 class="mt-2">Find the right deployment. Prove it on your workload.</h1>
+      <p class="lede mt-2">
+        The best recipe on GitHub is not necessarily the best recipe for your card, your context
+        length, and your concurrency. We benchmark three candidate stacks on your hardware, check
+        quality on your tasks, and hand you the winning launch config.
+      </p>
+      <div class="btn-row mt-3">
+        <a class="btn btn--primary" href="/contact/?offer=xray">Book the $2,500 X-ray</a>
+        <a class="btn btn--ghost" href="/deployments/">Browse the atlas first</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">The problem</span>
+          <h2>A peak benchmark is not a deployment.</h2>
+        </div>
+        <p class="section-lede">
+          A recipe can win the single-stream test and lose the real loop. Three variables decide
+          which one you actually feel.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-kicker">01</span>
+          <h3 class="card-title">The card</h3>
+          <p class="small">
+            A 3090, a 4090, a 5090, and an A5000 are all "24 GB class" and behave differently.
+            Power limits, memory bandwidth, and kernel paths change the result.
+          </p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">02</span>
+          <h3 class="card-title">The context</h3>
+          <p class="small">
+            Agent sessions carry a growing prompt. A recipe that is fast at 4K can fall over at
+            100K when the KV pool fills and the scheduler starts evicting.
+          </p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">03</span>
+          <h3 class="card-title">The concurrency</h3>
+          <p class="small">
+            Speculative decoding wins below ~8 concurrent users; plain batching wins above it. The
+            crossover is workload-specific, not a product feature.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">The offer</span>
+          <h2>X-ray, sprint, retainer.</h2>
+        </div>
+        <p class="section-lede">
+          Start small. The X-ray is a measurement, not a migration. The sprint is the migration.
+          The retainer keeps it current when models and drivers move.
+        </p>
+      </div>
+      <ServiceCards ids={['xray', 'sprint', 'retainer']} />
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap split">
+      <div class="split-copy">
+        <span class="section-index">What you get</span>
+        <h2>A dossier, not a slide.</h2>
+        <p class="section-lede">
+          The X-ray report is written to be handed to the engineer who has to run it on Monday.
+        </p>
+        <ul class="checklist">
+          <li>Baseline: TTFT p50/p95, decode tok/s at C=1/4/16, VRAM, power, cost per 1M</li>
+          <li>Three candidate stacks with the exact version pins and launch flags</li>
+          <li>Quality check on 30 tasks at the settings you will actually use</li>
+          <li>Recommended config as a Dockerfile or a launch script</li>
+          <li>Cost model and break-even against your current cloud bill</li>
+          <li>One-hour handover and 14 days of follow-up questions</li>
+        </ul>
+        <div class="callout">
+          If no candidate beats your baseline on the agreed metric, the X-ray is free. If one does,
+          the $2,500 is credited toward the sprint.
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="steps steps--2">
+          <div class="step">
+            <h3>Baseline</h3>
+            <p>We measure what you run today, with the same harness we will use for the candidates.</p>
+          </div>
+          <div class="step">
+            <h3>Candidates</h3>
+            <p>Three stacks chosen for your card, context, and concurrency — not a generic list.</p>
+          </div>
+          <div class="step">
+            <h3>Quality</h3>
+            <p>A 30-task slice of your repo, or a public suite, before and after.</p>
+          </div>
+          <div class="step">
+            <h3>Handover</h3>
+            <p>The config, the raw logs, and a one-hour walkthrough with your engineer.</p>
+          </div>
+        </div>
+        <div class="instrument">
+          <div class="instrument-head"><strong>What we need from you</strong><span>to start</span></div>
+          <div class="instrument-body stack stack--sm">
+            <p class="small" style="color:var(--instrument-muted);">
+              A GPU we can reach (or a script you run), a 30-task sample, and 30 minutes to agree
+              the metric. That is the whole prerequisite.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="/contact/?offer=xray">Book the X-ray</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap narrow">
+      <span class="section-index">FAQ</span>
+      <h2 class="mt-2">The questions we actually get.</h2>
+      <div class="stack mt-3">
+        {faq.map((item) => (
+          <div>
+            <h3 style="font-size:1.05rem;">{item.q}</h3>
+            <p class="small muted mt-1">{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap cta-band">
+    <div class="stack stack--sm">
+      <span class="section-index">Next</span>
+      <h2>Bring the card. We'll bring the harness.</h2>
+      <p class="lede">
+        A 30-minute review is free. If the workload does not justify a paid X-ray, we will tell you
+        before you spend anything.
+      </p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/contact/">Book a review</a>
+      <a class="btn btn--ghost" href="/pricing/">See the price sheet</a>
+    </div>
+  </section>
+</Layout>

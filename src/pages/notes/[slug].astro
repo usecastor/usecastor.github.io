@@ -1,0 +1,50 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { NOTES, getNote } from '../../data/notes';
+
+export function getStaticPaths() {
+  return NOTES.map((note) => ({ params: { slug: note.slug } }));
+}
+
+const { slug } = Astro.params;
+const note = getNote(slug || '');
+if (!note) {
+  throw new Error(`Unknown note: ${slug}`);
+}
+
+const jsonLd = {
+  '@type': 'Article',
+  headline: note.title,
+  datePublished: note.date,
+  dateModified: note.date,
+  author: { '@type': 'Organization', name: 'Castor Technologies' },
+  publisher: { '@type': 'Organization', name: 'Castor Technologies' },
+  mainEntityOfPage: `https://usecastor.github.io/notes/${note.slug}/`,
+};
+---
+
+<Layout
+  title={`${note.title} | Castor`}
+  description={note.summary}
+  canonicalPath={`/notes/${note.slug}/`}
+  jsonLd={jsonLd}
+>
+  <article class="section">
+    <div class="wrap narrow">
+      <a class="mono small muted" href="/notes/" style="text-decoration:none;">← Field notes</a>
+      <div class="row mt-3" style="justify-content:space-between;">
+        <span class="card-kicker">{note.dateLabel}</span>
+        <span class="mono small muted">{note.reading}</span>
+      </div>
+      <h1 class="mt-2" style="font-size:clamp(2.2rem,4.4vw,3.8rem);">{note.title}</h1>
+      <p class="lede mt-2">{note.summary}</p>
+      <hr class="rule mt-3" />
+      <div class="prose mt-3" set:html={note.body} />
+      <hr class="rule mt-3" />
+      <div class="row mt-3" style="justify-content:space-between;">
+        <a class="btn btn--ghost" href="/notes/">All notes</a>
+        <a class="btn btn--primary" href="/proof/">See the ledger</a>
+      </div>
+    </div>
+  </article>
+</Layout>

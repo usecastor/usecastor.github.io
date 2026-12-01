@@ -1,0 +1,33 @@
+---
+import { PRICING } from '../data/site';
+
+interface Props {
+  ids?: string[];
+}
+const { ids = ['xray', 'sprint', 'sovereign'] } = Astro.props;
+const offers = PRICING.filter((p) => ids.includes(p.id));
+---
+
+<div class="card-grid">
+  {offers.map((offer) => (
+    <article class:list={['card', offer.featured && 'card--dark']}>
+      <div class="row" style="justify-content:space-between;">
+        <span class="card-kicker">{offer.time}</span>
+        {offer.featured && <span class="tag tag--dark">Most requested</span>}
+      </div>
+      <h3 class="card-title">{offer.name}</h3>
+      <div class="card-price">
+        {offer.price} <span class="small muted">· {offer.unit}</span>
+      </div>
+      <p class="small">{offer.summary}</p>
+      <ul class="card-list">
+        {offer.includes.map((item) => <li>{item}</li>)}
+      </ul>
+      <div class="card-foot">
+        <a class:list={['btn', offer.featured ? 'btn--primary' : 'btn--ghost', 'btn--block']} href={offer.href}>
+          {offer.cta}
+        </a>
+      </div>
+    </article>
+  ))}
+</div>

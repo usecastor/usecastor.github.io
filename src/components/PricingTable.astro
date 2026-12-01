@@ -1,0 +1,55 @@
+---
+import { PRICING, TEAM_LICENSE } from '../data/site';
+---
+
+<div class="table-wrap">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Offer</th>
+        <th class="num">Price</th>
+        <th>Time</th>
+        <th>What is included</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {PRICING.map((offer) => (
+        <tr class:list={[offer.featured && 'is-highlight']}>
+          <td>
+            <strong>{offer.name}</strong>
+            <span class="sub">{offer.summary}</span>
+          </td>
+          <td class="num">
+            {offer.price}
+            <span class="sub">{offer.unit}</span>
+          </td>
+          <td>{offer.time}</td>
+          <td>
+            <ul class="card-list" style="font-size:0.82rem;">
+              {offer.includes.map((item) => <li>{item}</li>)}
+            </ul>
+          </td>
+          <td><a class="btn btn--small" href={offer.href}>{offer.cta}</a></td>
+        </tr>
+      ))}
+      <tr>
+        <td>
+          <strong>Team license</strong>
+          <span class="sub">Packaged hybrid deployment. The open-source engine stays free under AGPL-3.0.</span>
+        </td>
+        <td class="num">
+          {TEAM_LICENSE.price}
+          <span class="sub">{TEAM_LICENSE.unit}</span>
+        </td>
+        <td>monthly</td>
+        <td><span class="small">{TEAM_LICENSE.minimum}. Includes the hybrid rollout and a 30-day support window.</span></td>
+        <td><a class="btn btn--small" href="/contact/?offer=team">Talk license</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p class="small muted mt-2">
+  Fixed-scope engagements are 50% on signature and 50% on acceptance. Hardware, model licences,
+  cloud API usage, and travel are not included. Prices are in USD, exclusive of tax.
+</p>

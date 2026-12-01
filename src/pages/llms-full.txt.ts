@@ -1,0 +1,115 @@
+import type { APIRoute } from 'astro';
+import { SITE, LEDGER, INDEPENDENT_BENCH, QWEN_BENCH, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
+import { RECIPES } from '../data/recipes';
+import { NOTES } from '../data/notes';
+
+export const GET: APIRoute = () => {
+  const lines: string[] = [];
+  lines.push('# Castor — full specification');
+  lines.push('');
+  lines.push(`Updated ${SITE.updatedLabel}. ${SITE.description}`);
+  lines.push('');
+  lines.push('## 1. Product');
+  lines.push('');
+  lines.push('Castor is an in-process agent microkernel written in Rust. It exposes three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease), and `castor_server` (engine lifecycle). Filesystem, shell, AST, web, and paper tools are internal to the worker loop.');
+  lines.push('');
+  lines.push('The worker runs against any OpenAI-compatible `/v1` endpoint on loopback. Default ports: engine 18020, status 18021, SSE proxy 18022. State lives under `~/.castor`.');
+  lines.push('');
+  lines.push('## 2. Ledger (88 days)');
+  lines.push('');
+  lines.push(`Window: ${LEDGER.windowStart} to ${LEDGER.windowEnd}.`);
+  lines.push('');
+  lines.push(`- Total processed: ${LEDGER.totalTokensDisplay} (${LEDGER.totalTokens.toLocaleString('en-US')})`);
+  lines.push(`- Prompt: ${LEDGER.promptTokensDisplay}; cached: ${LEDGER.cachedTokensDisplay}; cache-eligible: ${LEDGER.cacheEligibleTokens.toLocaleString('en-US')}`);
+  lines.push(`- Completion: ${LEDGER.completionTokensDisplay}; reasoning: ${LEDGER.reasoningTokensDisplay} (${LEDGER.reasoningSharePct}%)`);
+  lines.push(`- Turns: ${LEDGER.turns.toLocaleString('en-US')}; sessions: ${LEDGER.sessions.toLocaleString('en-US')} (${LEDGER.historicalSessions} historical); tasks: ${LEDGER.tasks}`);
+  lines.push(`- Tool calls: ${LEDGER.toolCalls.toLocaleString('en-US')} at ${LEDGER.toolSuccessPct}% success (${LEDGER.toolErrors.toLocaleString('en-US')} errors)`);
+  lines.push(`- Decode: ${LEDGER.decodeTps} tok/s token-weighted; prefill: ${LEDGER.prefillTps} tok/s; ingestion: ${LEDGER.ingestionTps.toLocaleString('en-US')} tok/s`);
+  lines.push(`- KV cache hit: ${LEDGER.cacheHitPct}% of cache-eligible prompt tokens`);
+  lines.push(`- Cloud counterfactual: $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} (Sonnet 5 list, 5-min TTL)`);
+  lines.push(`- Local electricity: $${LEDGER.electricityUsd.toFixed(2)} (${LEDGER.electricityKwh} kWh @ $${LEDGER.electricityRateUsdPerKwh}/kWh, ${LEDGER.powerWatts} W)`);
+  lines.push(`- Net: $${LEDGER.netSavingsUsd.toFixed(2)} (${LEDGER.netSavingsPct}%)`);
+  lines.push(`- Marginal cost: $${LEDGER.cloudPerMillionUsd.toFixed(3)}/1M cloud vs $${LEDGER.localPerMillionUsd.toFixed(4)}/1M local (${LEDGER.localMultiple}x)`);
+  lines.push('');
+  lines.push('Hardware: RTX 3090 24 GB, Qwen3.8-27B-W4A16-AutoRound-fast, vLLM 0.33.0, max_model_len 150,000.');
+  lines.push('');
+  lines.push('## 3. Benchmarks');
+  lines.push('');
+  lines.push('Independent SWE-bench Verified (Vals AI, Mini-SWE-agent, updated 2026-09-01):');
+  for (const row of INDEPENDENT_BENCH) {
+    lines.push(`- ${row.model}: ${row.score.toFixed(1)}% at $${row.cost.toFixed(2)}/test`);
+  }
+  lines.push('');
+  lines.push('Qwen3.8-27B vendor card (2026-08-14):');
+  for (const row of QWEN_BENCH.vendor) {
+    lines.push(`- ${row.suite}: ${row.score.toFixed(1)}`);
+  }
+  lines.push('');
+  lines.push('Qwen3.8-27B independent (Vals AI, 2026-09-01):');
+  for (const row of QWEN_BENCH.independent) {
+    lines.push(`- ${row.suite}: ${row.score.toFixed(1)}`);
+  }
+  lines.push('');
+  lines.push('## 4. Deployment atlas');
+  lines.push('');
+  for (const r of RECIPES) {
+    lines.push(`### ${r.model} on ${r.gpu}`);
+    lines.push(`- Engine: ${r.engine}; quantisation: ${r.quant}; context: ${r.context}; RAM: ${r.ram}`);
+    lines.push(`- Throughput: ${r.speed}`);
+    lines.push(`- Evidence: ${r.evidenceLabel} (${r.source})`);
+    lines.push(`- Caveat: ${r.caveat}`);
+    lines.push('');
+  }
+  lines.push('## 5. Pricing');
+  lines.push('');
+  for (const offer of PRICING) {
+    lines.push(`### ${offer.name} — ${offer.price} ${offer.unit}`);
+    lines.push(`${offer.summary} (${offer.time})`);
+    for (const item of offer.includes) lines.push(`- ${item}`);
+    lines.push('');
+  }
+  lines.push('- Team licence: $29/seat/month, minimum 5 seats.');
+  lines.push('');
+  lines.push('## 6. Security model');
+  lines.push('');
+  lines.push('Five path layers: canonical root, symlink realpath, out-of-tree refusal, traversal normalisation, binary sniff. Lexical shell scanner with a dead-man fuse on all platforms. Linux 5.13+ Landlock confinement for shell children. 27-grammar tree-sitter AST gate before writes. 137 sandbox vectors: 123 blocked, 14 allowed.');
+  lines.push('');
+  lines.push('Default build: no telemetry beacon, no auto-updater, loopback-only ports. `web_search` and `web_fetch` are part of the lean tool core. The sovereign pilot delivers a build with outbound web tools excluded, a hash-chained audit ledger, a local orchestrator, SSO/SAML, and an egress attestation.');
+  lines.push('');
+  lines.push('## 7. Claims index');
+  lines.push('');
+  for (const c of CLAIMS) {
+    lines.push(`- ${c.claim} — ${c.source} (${c.confidence}, ${c.measuredAt})`);
+  }
+  lines.push('');
+  lines.push('## 8. FAQ');
+  lines.push('');
+  for (const f of FAQ) {
+    lines.push(`### ${f.q}`);
+    lines.push(f.a);
+    lines.push('');
+  }
+  lines.push('## 9. Tool distribution');
+  lines.push('');
+  for (const t of TOOL_DISTRIBUTION) {
+    lines.push(`- ${t.name}: ${t.calls.toLocaleString('en-US')} calls (${t.share}%), ${t.errors} errors`);
+  }
+  lines.push('');
+  lines.push('## 10. Field notes');
+  lines.push('');
+  for (const n of NOTES) {
+    lines.push(`- [${n.title}](https://usecastor.github.io/notes/${n.slug}/) — ${n.summary}`);
+  }
+  lines.push('');
+  lines.push('## 11. Links');
+  lines.push('');
+  lines.push(`- Site: https://usecastor.github.io`);
+  lines.push(`- GitHub: ${SITE.github}`);
+  lines.push(`- npm: ${SITE.npm}`);
+  lines.push(`- Email: ${SITE.email}`);
+  lines.push('');
+
+  return new Response(lines.join('\n'), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+};

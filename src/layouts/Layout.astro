@@ -1,66 +1,72 @@
 ---
-// Fontsource — latin subsets only. The full per-weight bundles (400.css …
-// 700.css) ship Cyrillic / Cyrillic-ext / Greek / Vietnamese woff2 files
-// (≈4.3 MB across IBM Plex Sans + Mono) that a Latin-only English site never
-// renders. Importing the `<subset>-<weight>.css` files keeps dist/ to the
-// handful of woff2 files the browser can actually match. Archivo is a
-// variable font: `wght.css` carries its vietnamese / latin-ext / latin
-// @font-face blocks, of which only `latin` is downloadable on this page.
 import '@fontsource-variable/archivo/wght.css';
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
-import '@fontsource/ibm-plex-sans/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
-import '@fontsource/ibm-plex-mono/latin-600.css';
 import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../data/site';
 
 interface Props {
   title: string;
   description: string;
-  /** Canonical path on the deployment root, e.g. '/' or '/deploy/air-gapped/'. */
   canonicalPath?: string;
-  /** Optional page-specific schema.org object (or array) emitted alongside the
-      base SoftwareApplication node (e.g. FAQPage, TechArticle, BreadcrumbList). */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  bare?: boolean;
 }
 
-const { title, description, canonicalPath = '/', jsonLd } = Astro.props;
-// Deployment base path: '/' on Vercel, '/Castor' on GitHub Pages.
-// BASE_URL is injected by Astro from `base` in astro.config.mjs; stripping the
-// trailing slash keeps `${base}/assets/...` free of double slashes at both
-// targets.
+const { title, description, canonicalPath, jsonLd, bare = false } = Astro.props;
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-// Site origin (no trailing slash) + base => absolute canonical + OG URLs.
-const siteUrl = (Astro.site ? new URL(Astro.site) : new URL('http://localhost'))
+const siteUrl = (Astro.site ? new URL(Astro.site) : new URL('https://usecastor.github.io'))
   .href.replace(/\/$/, '');
-// Clean per-page canonical: site + base + path (default '/' => deployment root).
-const canonical = `${siteUrl}${base}${canonicalPath}`;
-// Shared OG / Twitter card: the 1200×630 Swiss-paper + OLED social card.
+const path = canonicalPath ?? Astro.url.pathname;
+const canonical = `${siteUrl}${path === '/' ? '/' : path.replace(/\/+$/, '') + '/'}`;
 const ogImage = `${siteUrl}${base}/assets/og-card.png`;
 
-// Buyer-facing product description used for the JSON-LD SoftwareApplication
-// node so structured data always speaks to both wings + team infrastructure,
-// regardless of the per-page og:description.
-const PRODUCT_DESCRIPTION =
-  'Castor is hybrid and 100% local GPU infrastructure for AI coding agents. ' +
-  'Wing 1 (Cloud + Local Hybrid): keep Claude Code, Antigravity, Cursor, or ' +
-  'Codex as your frontier architect while the high-volume file reads, code ' +
-  'searches, AST edits, and test runs route to your own GPU at $0 per token. ' +
-  'Wing 2 (100% Local-Only & Air-Gapped): run coding agents entirely on your ' +
-  'own workstations or on-prem servers with zero cloud API calls and zero code ' +
-  'egress. We also provide turnkey GPU & inference setup, vLLM/KV-cache ' +
-  'tuning, and custom agent workflow plumbing for engineering teams.';
+const organization = {
+  '@type': 'Organization',
+  name: SITE.legalName,
+  url: siteUrl,
+  logo: `${siteUrl}${base}/assets/logo.svg`,
+  sameAs: [SITE.github, SITE.npm],
+  email: SITE.email,
+};
+
+const website = {
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: siteUrl,
+  description: SITE.description,
+};
+
+const software = {
+  '@type': 'SoftwareApplication',
+  name: 'Castor',
+  alternateName: 'mcp-castor',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Windows, Linux, macOS',
+  softwareVersion: '1.6.0',
+  license: 'https://www.gnu.org/licenses/agpl-3.0.en.html',
+  url: siteUrl,
+  description:
+    'Open-source MCP execution layer that runs coding-agent file, shell, search, and test work on a local model inside a zero-trust sandbox.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  codeRepository: SITE.github,
+};
+
+const graph: Record<string, unknown>[] = [organization, website, software];
+if (jsonLd) graph.push(...(Array.isArray(jsonLd) ? jsonLd : [jsonLd]));
+const jsonLdGraph = { '@context': 'https://schema.org', '@graph': graph };
 
 const meta: Array<Record<string, string>> = [
   { name: 'description', content: description },
-  // The hero first paint is the dark obsidian stage (#05070B), so the browser
-  // chrome matches it; the pre-paint script below only re-affirms the same
-  // value when the user has explicitly opted into the dark theme.
-  { name: 'theme-color', content: '#05070B' },
+  { name: 'theme-color', content: '#f4f1ea' },
   { property: 'og:type', content: 'website' },
-  { property: 'og:site_name', content: 'Castor Technologies' },
+  { property: 'og:site_name', content: SITE.name },
   { property: 'og:title', content: title },
   { property: 'og:description', content: description },
   { property: 'og:url', content: canonical },
@@ -73,117 +79,26 @@ const meta: Array<Record<string, string>> = [
   { name: 'twitter:description', content: description },
   { name: 'twitter:image', content: ogImage },
 ];
-
-const links: Array<Record<string, string>> = [
-  { rel: 'icon', type: 'image/svg+xml', href: `${base}/assets/favicon.svg` },
-];
-
-// ── Structured data (GEO / AI search) ───────────────────────────────
-// A single JSON-LD block: the fixed SoftwareApplication node plus any
-// page-specific node(s) (FAQPage / TechArticle / BreadcrumbList) passed in.
-// `@context` is set once so child nodes inherit it.
-const softwareApplication: Record<string, unknown> = {
-  '@type': 'SoftwareApplication',
-  name: 'Castor',
-  alternateName: 'mcp-castor',
-  softwareVersion: '1.6.0',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Windows, Linux, macOS',
-  license: 'https://www.gnu.org/licenses/agpl-3.0.en.html',
-  url: canonical,
-  description: PRODUCT_DESCRIPTION,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  codeRepository: 'https://github.com/usecastor/castor',
-  sameAs: [
-    'https://github.com/usecastor/castor',
-    'https://github.com/usecastor/castor/releases',
-    'https://www.npmjs.com/package/mcp-castor',
-  ],
-};
-// A JSON-LD graph: `@context` plus an `@graph` array containing the
-// SoftwareApplication node and any page-specific node(s). Always emitted
-// (the index page carries SoftwareApplication alone; subpages add FAQPage /
-// TechArticle / BreadcrumbList, etc.).
-const graph: Record<string, unknown>[] = [softwareApplication];
-if (jsonLd) graph.push(...(Array.isArray(jsonLd) ? jsonLd : [jsonLd]));
-const jsonLdGraph: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@graph': graph,
-};
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta name="generator" content={Astro.generator} />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/assets/favicon.svg`} />
     {meta.map((m) => <meta {...m} />)}
-    {links.map((l) => <link {...l} />)}
     <script type="application/ld+json" set:html={JSON.stringify(jsonLdGraph)} />
-    <script is:inline>
-      // Pre-paint theme restore. Runs inline in <head>, before first paint, so
-      // there is zero flash of the wrong theme:
-      //   · Default is ALWAYS light 'paper' (no attribute) — the signature
-      //     Swiss Industrial Paper aesthetic every first-time visitor sees.
-      //   · data-theme='dark' is applied ONLY when the user explicitly
-      //     saved 'dark' to localStorage via the tactile Light/Dark switch.
-      // Kept is:inline (no bundling) so it executes before the stylesheets
-      // are even parsed; all access is guarded so it can never throw.
-      try {
-        var t = localStorage.getItem('castor-theme');
-        if (t === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          var tm = document.querySelector('meta[name="theme-color"]');
-          if (tm) tm.setAttribute('content', '#05070B');
-        }
-      } catch (e) {
-        /* storage unavailable — fall through to the light default */
-      }
-    </script>
+    <meta name="generator" content={Astro.generator} />
   </head>
   <body>
-    <!-- Keyboard-accessible skip link (WCAG 2.4.1): hidden until it receives
-         keyboard focus, then it jumps past the sticky header to main content. -->
-    <a
-      href="#main-content"
-      class="skip-link sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60]"
-    >
-      Skip to content
-    </a>
-    <!-- .field-shell carries the continuous full-height vertical guide
-         rails (a pointer-transparent overlay) that run down the entire
-         page — homepage acts and subpages alike. -->
-    <div class="field-shell">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    {!bare && <Header />}
+    <main id="main-content">
       <slot />
-    </div>
-    <script>
-      // ── Castor theme hook ───────────────────────────────────────────
-      // Zero scroll hijacking, zero tween libraries. The only work here is
-      // broadcasting the resolved theme once on load so embedded OLED
-      // canvas instruments (which read their palette from CSS variables)
-      // re-render in sync with the Light/Dark toggle.
-      //
-      // All scroll reveals now use native CSS: `html { scroll-behavior:
-      // smooth }` gated on `prefers-reduced-motion: no-preference` in
-      // global.css. Nothing in this file touches scroll position, opacity,
-      // or transform — pages paint at full opacity from first frame.
-      if (typeof window !== 'undefined') {
-        function dispatchThemeChange(): void {
-          const mode: 'dark' | 'paper' =
-            document.documentElement.getAttribute('data-theme') === 'dark'
-              ? 'dark'
-              : 'paper';
-          window.dispatchEvent(
-            new CustomEvent<{ mode: 'dark' | 'paper' }>('castor:theme-change', {
-              detail: { mode },
-            }),
-          );
-        }
-        dispatchThemeChange();
-      }
-    </script>
+    </main>
+    {!bare && <Footer />}
   </body>
 </html>

@@ -1,0 +1,203 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout
+  title="Contact — book a deployment review | Castor"
+  description="A free 30-minute review of your GPU, model, agent, and workload. No deck, no SDR. Tell us what you are trying to run locally."
+  canonicalPath="/contact/"
+>
+  <section class="section section--tight">
+    <div class="wrap">
+      <span class="kicker">Contact</span>
+      <h1 class="mt-2">Tell us what you're trying to run.</h1>
+      <p class="lede mt-2">
+        A 30-minute review is free. Bring the card, the model, the agent, and the workload. If local
+        is not worth it, you will hear that in the call — not after an invoice.
+      </p>
+      <div class="hero-note mt-3">
+        <span>No deck</span>
+        <span>No SDR</span>
+        <span>NDA on request</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap split">
+      <div class="split-copy">
+        <div class="card">
+          <span class="card-kicker">Direct</span>
+          <h3 class="card-title">Email</h3>
+          <p class="small">
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          </p>
+          <p class="small muted">
+            Put “deployment review” in the subject and include the GPU, the model, and the agent.
+            You will get a reply with two times.
+          </p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">What happens next</span>
+          <h3 class="card-title">Three steps, no theatre.</h3>
+          <ol class="checklist">
+            <li>A 30-minute call: card, model, workload, target.</li>
+            <li>A short written read: fit, expected range, and the first paid step if it makes sense.</li>
+            <li>If you proceed, a fixed-scope SOW with the metric and the acceptance criterion.</li>
+          </ol>
+        </div>
+        <div class="card card--dark">
+          <span class="card-kicker">Prefer the short path?</span>
+          <h3 class="card-title">Install it first.</h3>
+          <p class="small">One command, then run <code>castor stats</code>. Bring the numbers to the call.</p>
+          <a class="btn btn--primary" href="/#install">Quickstart</a>
+        </div>
+      </div>
+
+      <form class="card" data-contact-form data-email={SITE.email}>
+        <div class="stack stack--sm">
+          <div class="grid-2">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="email">Work email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="company">Company</label>
+              <input id="company" name="company" autocomplete="organization" />
+            </div>
+            <div class="field">
+              <label for="team">Team size</label>
+              <select id="team" name="team">
+                <option>1 (solo)</option>
+                <option selected>2–5</option>
+                <option>6–15</option>
+                <option>16–50</option>
+                <option>50+</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="gpu">GPU</label>
+              <input id="gpu" name="gpu" placeholder="RTX 3090, 4090, 5090, none…" />
+            </div>
+            <div class="field">
+              <label for="offer">What do you need?</label>
+              <select id="offer" name="offer">
+                <option value="review">Free deployment review</option>
+                <option value="xray">Deployment X-ray · $2,500</option>
+                <option value="sprint">Performance sprint · $8,500</option>
+                <option value="hybrid">Hybrid rollout · $5,500</option>
+                <option value="sovereign">Sovereign pilot · $18,000</option>
+                <option value="team">Team licence · $29/seat</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="message">What are you trying to run?</label>
+            <textarea id="message" name="message" rows="5" placeholder="Model, agent, context length, concurrency, and the pain point."></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn--primary" type="submit">Open email draft</button>
+            <button class="btn btn--ghost" type="button" data-copy-brief>Copy brief</button>
+          </div>
+          <p class="small muted">
+            This form does not post to a server. It opens your email client with a prefilled draft,
+            so nothing is stored on this site. Prefer direct email? <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          </p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap narrow">
+      <span class="section-index">Before the call</span>
+      <h2 class="mt-2">Three numbers make the call useful.</h2>
+      <div class="grid-3 mt-3">
+        <div class="card">
+          <span class="card-kicker">01</span>
+          <h3 class="card-title">Monthly tokens</h3>
+          <p class="small">Prompt tokens per engineer per month, or your last cloud bill. A range is fine.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">02</span>
+          <h3 class="card-title">Concurrency</h3>
+          <p class="small">How many agent sessions run at once. One developer and a ten-person team need different recipes.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">03</span>
+          <h3 class="card-title">The boundary</h3>
+          <p class="small">Can a diff leave the building? That single answer decides hybrid vs sovereign.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const get = (id: string) => (form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`#${id}`)?.value || '').trim();
+    const offer = form.querySelector<HTMLSelectElement>('#offer');
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('offer');
+    if (offer && requested && Array.from(offer.options).some((o) => o.value === requested)) {
+      offer.value = requested;
+    }
+
+    const build = () => {
+      const name = get('name');
+      const company = get('company');
+      const team = get('team');
+      const gpu = get('gpu');
+      const need = offer?.selectedOptions[0]?.textContent || 'Deployment review';
+      const message = get('message');
+      const subject = `Castor — ${need}${company ? ` — ${company}` : ''}`;
+      const body = [
+        `Name: ${name}`,
+        `Email: ${get('email')}`,
+        `Company: ${company}`,
+        `Team: ${team}`,
+        `GPU: ${gpu}`,
+        `Need: ${need}`,
+        '',
+        'Workload:',
+        message,
+        '',
+        'Sent from usecastor.github.io/contact',
+      ].join('\n');
+      return { subject, body };
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const { subject, body } = build();
+      const to = form.dataset.email || 'm.abdullah.ali.2523@gmail.com';
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+
+    form.querySelector('[data-copy-brief]')?.addEventListener('click', async () => {
+      const { subject, body } = build();
+      const text = `${subject}\n\n${body}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = form.querySelector<HTMLButtonElement>('[data-copy-brief]');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => (btn.textContent = old), 1600);
+        }
+      } catch {
+        /* clipboard unavailable */
+      }
+    });
+  }
+</script>

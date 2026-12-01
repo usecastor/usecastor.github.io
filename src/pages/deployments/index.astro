@@ -1,0 +1,153 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Finder from '../../components/Finder.astro';
+import { RECIPES, WORKLOAD_LABEL, EVIDENCE_LABEL } from '../../data/recipes';
+
+const badgeClass = (e: string) =>
+  e === 'upstream'
+    ? 'badge--upstream'
+    : e === 'independent'
+      ? 'badge--independent'
+      : e === 'measured'
+        ? 'badge--measured'
+        : 'badge--community';
+
+const itemList = {
+  '@type': 'ItemList',
+  name: 'Local coding-agent deployment recipes',
+  itemListElement: RECIPES.map((r, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: `${r.model} on ${r.gpu}`,
+    url: `https://usecastor.github.io/deployments/#${r.slug}`,
+  })),
+};
+---
+
+<Layout
+  title="Deployment atlas — local coding-agent recipes | Castor"
+  description="Qwen3.8-27B, GLM-5.3-Flash, Gemma 4, and the rest: the recipes that actually fit your GPU, with evidence badges, caveats, and sources."
+  canonicalPath="/deployments/"
+  jsonLd={itemList}
+>
+  <section class="section section--tight">
+    <div class="wrap">
+      <span class="kicker">Deployment atlas</span>
+      <h1 class="mt-2">The deployment bench.</h1>
+      <p class="lede mt-2">
+        We publish the recipe, the evidence, and the caveat. Not every model fits every card, and
+        not every recipe survives a real agent loop. Start with the finder; read the detail before
+        you buy anything.
+      </p>
+      <div class="hero-note mt-3">
+        <span>{RECIPES.length} recipes</span>
+        <span>24 GB is the default</span>
+        <span>Evidence before adjectives</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper section--tight">
+    <div class="wrap">
+      <Finder />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">The atlas</span>
+          <h2>Every recipe, with the caveat attached.</h2>
+        </div>
+        <p class="section-lede">
+          "Upstream measured" means the recipe author published the number. "Independent" means a
+          third-party harness measured quality. "Community" means a public report we have not
+          reproduced. None of them is a guarantee for your repo.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {RECIPES.map((r) => (
+          <article class="card" id={r.slug}>
+            <div class="recipe-head">
+              <div>
+                <h3 class="recipe-model">{r.model}</h3>
+                <div class="recipe-params">{r.params}</div>
+              </div>
+              <span class:list={['badge', badgeClass(r.evidence)]}>{EVIDENCE_LABEL[r.evidence]}</span>
+            </div>
+
+            <p class="small">{r.bestFor}</p>
+
+            <dl class="recipe-specs">
+              <div><dt>GPU</dt><dd>{r.gpu}</dd></div>
+              <div><dt>Engine</dt><dd>{r.engine}</dd></div>
+              <div><dt>Quantisation</dt><dd>{r.quant}</dd></div>
+              <div><dt>System RAM</dt><dd>{r.ram}</dd></div>
+              <div><dt>Context</dt><dd>{r.context}</dd></div>
+              <div><dt>Workloads</dt><dd>{r.workloads.map((w) => WORKLOAD_LABEL[w]).join(' · ')}</dd></div>
+            </dl>
+
+            <div>
+              <div class="mono small muted">Throughput</div>
+              <p class="small">{r.speed}</p>
+            </div>
+
+            <p class="recipe-caveat"><strong>Caveat.</strong> {r.caveat}</p>
+
+            <div class="recipe-foot">
+              <span>{r.evidenceLabel}</span>
+              <a href={r.sourceUrl} target="_blank" rel="noreferrer">{r.source} →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Method</span>
+          <h2>How we validate a recipe.</h2>
+        </div>
+        <p class="section-lede">
+          The atlas is a starting point, not a promise. The X-ray is where a recipe becomes your
+          deployment: a controlled peak measurement, then a replay of your workload at your
+          concurrency.
+        </p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <h3>Fit</h3>
+          <p>Weights, KV cache, draft model, and CUDA context must fit the card with headroom.</p>
+        </div>
+        <div class="step">
+          <h3>Peak</h3>
+          <p>Single-stream decode and prefill at a fixed power limit, with the exact launch config.</p>
+        </div>
+        <div class="step">
+          <h3>Replay</h3>
+          <p>TTFT p50/p95 and throughput at C=1/4/16 on prompts shaped like your real work.</p>
+        </div>
+        <div class="step">
+          <h3>Quality</h3>
+          <p>A 30-task slice of your repo or a public suite at the settings you will actually run.</p>
+        </div>
+      </div>
+
+      <div class="callout mt-3">
+        A recipe that wins the peak test can lose the replay. Batch composition, prefix-cache state,
+        and context length decide the number your developers feel. We publish both.
+      </div>
+
+      <div class="btn-row mt-3">
+        <a class="btn btn--primary" href="/services/inference/">Book a deployment X-ray</a>
+        <a class="btn btn--ghost" href="/proof/">See the measurement method</a>
+      </div>
+    </div>
+  </section>
+</Layout>

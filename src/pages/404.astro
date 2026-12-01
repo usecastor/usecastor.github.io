@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="404 — page not found | Castor"
+  description="That page is not on the bench. Try the deployment atlas, the proof page, or the contact page."
+  canonicalPath="/404/"
+  bare={false}
+>
+  <section class="section">
+    <div class="wrap narrow">
+      <span class="kicker">404</span>
+      <h1 class="mt-2">That page is not on the bench.</h1>
+      <p class="lede mt-2">
+        The link may be old, or the page may have moved. The useful things are still here.
+      </p>
+      <div class="card-grid mt-4">
+        <a class="card" href="/deployments/">
+          <span class="card-kicker">Find a recipe</span>
+          <h3 class="card-title">Deployment atlas</h3>
+          <p class="small">The cards, engines, and quantisations that fit your GPU.</p>
+        </a>
+        <a class="card" href="/proof/">
+          <span class="card-kicker">Check the numbers</span>
+          <h3 class="card-title">Proof</h3>
+          <p class="small">The 88-day ledger, independent benchmarks, and method.</p>
+        </a>
+        <a class="card" href="/contact/">
+          <span class="card-kicker">Talk to us</span>
+          <h3 class="card-title">Contact</h3>
+          <p class="small">A free 30-minute review of your card, model, and workload.</p>
+        </a>
+      </div>
+      <div class="btn-row mt-3">
+        <a class="btn btn--primary" href="/">Back home</a>
+        <a class="btn btn--ghost" href="/notes/">Field notes</a>
+      </div>
+    </div>
+  </section>
+</Layout>

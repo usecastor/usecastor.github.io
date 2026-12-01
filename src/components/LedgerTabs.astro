@@ -1,0 +1,171 @@
+---
+import { LEDGER, TOOL_DISTRIBUTION } from '../data/site';
+const fmt = (n: number) => n.toLocaleString('en-US');
+---
+
+<div data-ledger>
+  <div class="tabs" role="tablist" aria-label="Ledger views">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="panel-volume" id="tab-volume" data-tab="volume">Volume</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-cache" id="tab-cache" data-tab="cache">Cache</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-cost" id="tab-cost" data-tab="cost">Cost</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-tools" id="tab-tools" data-tab="tools">Tools</button>
+  </div>
+
+  <div class="tab-panel" role="tabpanel" id="panel-volume" aria-labelledby="tab-volume" data-panel="volume">
+    <div class="split split--wide">
+      <div class="stack">
+        <div class="grid-2">
+          <div>
+            <div class="mono small muted">Total processed</div>
+            <div class="inst-num" style="color:var(--ink); font-size:2.4rem;">{LEDGER.totalTokensDisplay}</div>
+            <div class="small muted">{fmt(LEDGER.totalTokens)} tokens</div>
+          </div>
+          <div>
+            <div class="mono small muted">Agent turns</div>
+            <div class="inst-num" style="color:var(--ink); font-size:2.4rem;">{fmt(LEDGER.turns)}</div>
+            <div class="small muted">{fmt(LEDGER.sessions)} sessions · {fmt(LEDGER.tasks)} tasks</div>
+          </div>
+        </div>
+        <table class="tbl">
+          <tbody>
+            <tr><td>Prompt tokens</td><td class="num">{LEDGER.promptTokensDisplay}</td></tr>
+            <tr><td>Cached prompt tokens</td><td class="num">{LEDGER.cachedTokensDisplay}</td></tr>
+            <tr><td>Completion tokens</td><td class="num">{LEDGER.completionTokensDisplay}</td></tr>
+            <tr><td>Reasoning tokens</td><td class="num">{LEDGER.reasoningTokensDisplay} <span class="sub">{LEDGER.reasoningSharePct}% of generation</span></td></tr>
+            <tr><td>Tool calls</td><td class="num">{fmt(LEDGER.toolCalls)} <span class="sub">{LEDGER.toolSuccessPct}% success</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="instrument">
+        <div class="instrument-head"><strong>Token mix</strong><span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span></div>
+        <div class="instrument-body">
+          <div class="bars">
+            <div class="bar-row"><span>Prompt</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">3.19B</span></div>
+            <div class="bar-row"><span>Cached</span><div class="bar-track"><div class="bar-fill" style="width:92.9%"></div></div><span class="bar-num">2.97B</span></div>
+            <div class="bar-row"><span>Completion</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:2.3%"></div></div><span class="bar-num">72.1M</span></div>
+            <div class="bar-row"><span>Reasoning</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:1.9%"></div></div><span class="bar-num">59.3M</span></div>
+          </div>
+          <p class="small mt-2" style="color:var(--instrument-muted);">
+            93.8% of cache-eligible prompt tokens were already resident in the KV pool.
+            The agent is not re-reading the repo from scratch on every turn.
+          </p>
+        </div>
+        <div class="instrument-foot"><span>{LEDGER.gpu}</span><span>{LEDGER.model} · {LEDGER.engine}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" role="tabpanel" id="panel-cache" aria-labelledby="tab-cache" data-panel="cache" hidden>
+    <div class="split">
+      <div class="stack">
+        <div>
+          <div class="mono small muted">Cache-eligible prompt tokens served from VRAM</div>
+          <div class="inst-num" style="color:var(--amber); font-size:4rem;">{LEDGER.cacheHitPct}%</div>
+        </div>
+        <p class="lede">
+          {LEDGER.cachedTokensDisplay} of {LEDGER.cacheEligibleTokens.toLocaleString('en-US')} eligible prompt
+          tokens were engine-reported cache reads across {fmt(LEDGER.turns)} turns.
+        </p>
+        <p class="small muted">
+          Cache-eligible excludes the first turn of a session and any prompt that does not share a
+          prefix. The engine reports the read; we do not infer it from a ratio.
+        </p>
+      </div>
+      <div class="instrument">
+        <div class="instrument-head"><strong>Why the hit rate is high</strong><span>session KV reuse</span></div>
+        <div class="instrument-body stack stack--sm">
+          <p class="small" style="color:var(--instrument-muted);">
+            The system prompt and workspace skeleton are byte-identical per workspace. Every turn
+            appends to the same prefix instead of rebuilding it. The engine keeps the shared blocks
+            in the paged KV cache.
+          </p>
+          <div class="inst-grid">
+            <div class="inst-stat"><div class="inst-label">Max context</div><div class="inst-num">{LEDGER.context}</div><div class="inst-sub">vLLM max_model_len</div></div>
+            <div class="inst-stat"><div class="inst-label">Decode</div><div class="inst-num">{LEDGER.decodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">token-weighted</div></div>
+            <div class="inst-stat"><div class="inst-label">Prefill</div><div class="inst-num">{LEDGER.prefillTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">fresh tokens</div></div>
+            <div class="inst-stat"><div class="inst-label">Ingestion</div><div class="inst-num">12.8k<span class="inst-unit"> tok/s</span></div><div class="inst-sub">including cache reads</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" role="tabpanel" id="panel-cost" aria-labelledby="tab-cost" data-panel="cost" hidden>
+    <div class="split">
+      <div class="stack">
+        <table class="tbl">
+          <tbody>
+            <tr><td>Cloud API at Sonnet list</td><td class="num">${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td></tr>
+            <tr><td>Local electricity</td><td class="num">${LEDGER.electricityUsd.toFixed(2)}</td></tr>
+            <tr class="is-highlight"><td>Net difference</td><td class="num">${LEDGER.netSavingsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} · {LEDGER.netSavingsPct}%</td></tr>
+            <tr><td>Cloud / 1M tokens</td><td class="num">${LEDGER.cloudPerMillionUsd.toFixed(3)}</td></tr>
+            <tr><td>Local / 1M tokens</td><td class="num">${LEDGER.localPerMillionUsd.toFixed(4)} · {LEDGER.localMultiple}× lower</td></tr>
+          </tbody>
+        </table>
+        <p class="small muted">
+          Cloud counterfactual: Claude Sonnet 5 list price, 5-minute cache TTL, engine-reported
+          cache reads and writes. Local: {LEDGER.electricityKwh} kWh at ${LEDGER.electricityRateUsdPerKwh}/kWh,
+          {LEDGER.powerWatts} W over session wall clock. It is an upper bound on electricity,
+          not a full cost of ownership.
+        </p>
+      </div>
+      <div class="instrument">
+        <div class="instrument-head"><strong>Cost per million tokens</strong><span>88-day ledger</span></div>
+        <div class="instrument-body">
+          <div class="calc-big">${LEDGER.localPerMillionUsd.toFixed(4)}<small> / 1M local tokens</small></div>
+          <div class="bars mt-3">
+            <div class="bar-row"><span>Cloud</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">$0.555</span></div>
+            <div class="bar-row"><span>Local</span><div class="bar-track"><div class="bar-fill" style="width:0.6%"></div></div><span class="bar-num">$0.0033</span></div>
+          </div>
+          <p class="small mt-2" style="color:var(--instrument-muted);">
+            The local number is electricity only. It excludes the GPU, the staff, and the model
+            qualification. The calculator includes those so you can see the real break-even.
+          </p>
+        </div>
+        <div class="instrument-foot"><span>171× lower marginal cost</span><span>not a TCO claim</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" role="tabpanel" id="panel-tools" aria-labelledby="tab-tools" data-panel="tools" hidden>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead><tr><th>Tool</th><th class="num">Calls</th><th>Share</th><th class="num">Errors</th></tr></thead>
+        <tbody>
+          {TOOL_DISTRIBUTION.map((t) => (
+            <tr>
+              <td><code>{t.name}</code></td>
+              <td class="num">{t.calls.toLocaleString('en-US')}</td>
+              <td>
+                <div class="bar-track" style="background: var(--paper-deep); min-width: 120px;">
+                  <div class="bar-fill" style={`width:${Math.max(t.share, 0.8)}%`}></div>
+                </div>
+                <span class="sub">{t.share}%</span>
+              </td>
+              <td class="num">{t.errors.toLocaleString('en-US')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted mt-2">
+      {fmt(LEDGER.toolCalls)} sandboxed calls at {LEDGER.toolSuccessPct}% success. The 2,153 errors
+      include refused paths, failed edits, and network fetches; they are not hidden from the ledger.
+    </p>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-ledger]');
+  if (root) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    const select = (name: string) => {
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+      panels.forEach((p) => (p.hidden = p.dataset.panel !== name));
+    };
+    tabs.forEach((tab) =>
+      tab.addEventListener('click', () => select(tab.dataset.tab || 'volume')),
+    );
+  }
+</script>

@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout
+  title="Terms — deployment services | Castor"
+  description="Plain-language terms for Castor deployment engagements: fixed scope, payment, confidentiality, IP, and the limits of the warranty."
+  canonicalPath="/terms/"
+>
+  <section class="section">
+    <div class="wrap narrow">
+      <span class="kicker">Terms</span>
+      <h1 class="mt-2">Plain-language terms.</h1>
+      <p class="lede mt-2">
+        This page is a summary, not the contract. A signed statement of work (SOW) governs each
+        engagement; if the two disagree, the SOW wins.
+      </p>
+
+      <div class="prose mt-3">
+        <h2>Scope</h2>
+        <p>Every engagement is fixed scope. The SOW names the deliverables, the metric, the acceptance criterion, the start date, and the end date. Work outside that scope is quoted separately before it starts.</p>
+
+        <h2>Payment</h2>
+        <p>Fixed-scope engagements are 50% on signature and 50% on acceptance. The retainer is monthly and cancelable at the end of a billing period. Prices are in USD, exclusive of tax. Hardware, model licences, cloud API usage, and travel are not included.</p>
+
+        <h2>Guarantee</h2>
+        <p>The X-ray is free if no candidate beats the baseline on the agreed metric. The sprint is free if the agreed metric is not improved at the agreed quality. The metric and the harness are written into the SOW before work starts.</p>
+
+        <h2>Confidentiality</h2>
+        <p>We work under an NDA when one is requested. Repository slices, logs, and benchmark outputs are used only for the engagement. The default is to run inside your environment or hand you a script, so the data does not move.</p>
+
+        <h2>Intellectual property</h2>
+        <p>The open-source engine remains under AGPL-3.0. Custom configuration, launch scripts, and reports produced for you are yours to use inside your organisation. Commercial licensing for proprietary embedding is separate.</p>
+
+        <h2>Warranty and liability</h2>
+        <p>We warrant that the work is performed with reasonable skill and that the deliverables match the SOW. We do not warrant that a model, an engine, or a benchmark will reproduce on hardware we have not tested. Liability is limited to the fees paid for the engagement, except where the law does not allow that limit.</p>
+
+        <h2>Compliance</h2>
+        <p>We provide evidence, not a certificate. SOC 2, ISO 27001, CMMC, and cATO outcomes belong to your assessor. You remain responsible for the legality of the models and data you run.</p>
+
+        <h2>Contact</h2>
+        <p>Questions: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Last updated {SITE.updatedLabel}.</p>
+      </div>
+    </div>
+  </section>
+</Layout>

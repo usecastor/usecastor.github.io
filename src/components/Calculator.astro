@@ -1,0 +1,186 @@
+---
+import { LEDGER } from '../data/site';
+---
+
+<div class="calc" data-calc>
+  <div class="calc-inputs">
+    <div class="calc-field">
+      <label for="c-model">Cloud counterfactual</label>
+      <select id="c-model">
+        <option value="opus" data-in="4" data-out="20" data-read="0.20" data-write="5.00">Claude Opus 5.5 · $4 / $20</option>
+        <option value="sonnet" data-in="2" data-out="10" data-read="0.10" data-write="2.50" selected>Claude Sonnet 5.5 · $2 / $10</option>
+        <option value="haiku" data-in="0.10" data-out="0.50" data-read="0.01" data-write="0.125">Claude Haiku 5.5 · $0.10 / $0.50</option>
+      </select>
+    </div>
+
+    <div class="calc-field">
+      <label for="c-eng">Engineers</label>
+      <output id="c-eng-out" for="c-eng">5</output>
+      <input id="c-eng" type="range" min="1" max="50" step="1" value="5" />
+    </div>
+
+    <div class="calc-field">
+      <label for="c-vol">Prompt tokens / engineer / month (M)</label>
+      <output id="c-vol-out" for="c-vol">150M</output>
+      <input id="c-vol" type="range" min="10" max="500" step="10" value="150" />
+    </div>
+
+    <div class="calc-field">
+      <label for="c-cache">Prompt-cache hit rate</label>
+      <output id="c-cache-out" for="c-cache">90%</output>
+      <input id="c-cache" type="range" min="0" max="95" step="1" value="90" />
+    </div>
+
+    <div class="calc-field">
+      <label for="c-share">Tokens routed to the local GPU</label>
+      <output id="c-share-out" for="c-share">90%</output>
+      <input id="c-share" type="range" min="0" max="100" step="5" value="90" />
+    </div>
+
+    <details>
+      <summary class="mono small" style="cursor:pointer; color:var(--muted);">Local cost assumptions</summary>
+      <div class="stack stack--sm mt-2">
+        <div class="calc-field">
+          <label for="c-gpu">GPU / workstation price (USD)</label>
+          <input id="c-gpu" type="number" min="0" step="100" value="1800" />
+        </div>
+        <div class="calc-field">
+          <label for="c-amort">Amortisation (months)</label>
+          <input id="c-amort" type="number" min="6" max="72" step="1" value="36" />
+        </div>
+        <div class="calc-field">
+          <label for="c-hours">Active hours / month</label>
+          <input id="c-hours" type="number" min="1" max="744" step="1" value="200" />
+        </div>
+        <div class="calc-field">
+          <label for="c-watts">System draw (W)</label>
+          <input id="c-watts" type="number" min="50" max="1500" step="10" value="250" />
+        </div>
+        <div class="calc-field">
+          <label for="c-rate">Electricity (USD / kWh)</label>
+          <input id="c-rate" type="number" min="0.01" max="1" step="0.01" value="0.18" />
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="calc-out">
+    <div>
+      <div class="calc-out-label">Hybrid monthly cost · cloud + local</div>
+      <div class="calc-big" id="c-hybrid">$0</div>
+    </div>
+
+    <div class="calc-rows">
+      <div class="calc-row"><span>Cloud-only / month</span><span id="c-cloud">$0</span></div>
+      <div class="calc-row"><span>Hybrid / month</span><span id="c-hybrid-row">$0</span></div>
+      <div class="calc-row"><span>Local-only / month</span><span id="c-local">$0</span></div>
+      <div class="calc-row"><span>Savings vs cloud</span><span id="c-save">0%</span></div>
+      <div class="calc-row"><span>GPU break-even</span><span id="c-break">—</span></div>
+      <div class="calc-row"><span>Year-1 net savings</span><span id="c-year">$0</span></div>
+      <div class="calc-row"><span>Cloud / 1M tokens</span><span id="c-cpm">$0.00</span></div>
+      <div class="calc-row"><span>Local / 1M tokens</span><span id="c-lpm">$0.00</span></div>
+    </div>
+
+    <p class="calc-foot">
+      Local cost = GPU amortisation + electricity. Excludes staff, model qualification, and
+      networking. Cloud uses list prices and your cache assumption; output is 2.5% of prompt
+      tokens, and 10% of uncached prompt tokens are treated as cache writes. Actual bills vary.
+      The 88-day ledger measured {LEDGER.localPerMillionUsd.toFixed(4)} USD per million local
+      tokens at {LEDGER.powerWatts} W.
+    </p>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-calc]');
+  if (root) {
+    const model = root.querySelector<HTMLSelectElement>('#c-model')!;
+    const eng = root.querySelector<HTMLInputElement>('#c-eng')!;
+    const vol = root.querySelector<HTMLInputElement>('#c-vol')!;
+    const cache = root.querySelector<HTMLInputElement>('#c-cache')!;
+    const share = root.querySelector<HTMLInputElement>('#c-share')!;
+    const gpu = root.querySelector<HTMLInputElement>('#c-gpu')!;
+    const amort = root.querySelector<HTMLInputElement>('#c-amort')!;
+    const hours = root.querySelector<HTMLInputElement>('#c-hours')!;
+    const watts = root.querySelector<HTMLInputElement>('#c-watts')!;
+    const rate = root.querySelector<HTMLInputElement>('#c-rate')!;
+
+    const out = {
+      eng: root.querySelector<HTMLOutputElement>('#c-eng-out')!,
+      vol: root.querySelector<HTMLOutputElement>('#c-vol-out')!,
+      cache: root.querySelector<HTMLOutputElement>('#c-cache-out')!,
+      share: root.querySelector<HTMLOutputElement>('#c-share-out')!,
+      hybrid: root.querySelector<HTMLElement>('#c-hybrid')!,
+      hybridRow: root.querySelector<HTMLElement>('#c-hybrid-row')!,
+      cloud: root.querySelector<HTMLElement>('#c-cloud')!,
+      local: root.querySelector<HTMLElement>('#c-local')!,
+      save: root.querySelector<HTMLElement>('#c-save')!,
+      break: root.querySelector<HTMLElement>('#c-break')!,
+      year: root.querySelector<HTMLElement>('#c-year')!,
+      cpm: root.querySelector<HTMLElement>('#c-cpm')!,
+      lpm: root.querySelector<HTMLElement>('#c-lpm')!,
+    };
+
+    const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+    const usd2 = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function compute() {
+      const opt = model.selectedOptions[0];
+      const inRate = Number(opt.dataset.in);
+      const outRate = Number(opt.dataset.out);
+      const readRate = Number(opt.dataset.read);
+      const writeRate = Number(opt.dataset.write);
+
+      const engineers = Number(eng.value);
+      const volumeM = Number(vol.value);
+      const cacheHit = Number(cache.value) / 100;
+      const localShare = Number(share.value) / 100;
+      const gpuPrice = Number(gpu.value);
+      const amortMonths = Math.max(1, Number(amort.value));
+      const activeHours = Number(hours.value);
+      const powerW = Number(watts.value);
+      const kwhRate = Number(rate.value);
+
+      const promptTokens = engineers * volumeM * 1_000_000;
+      const outputTokens = promptTokens * 0.025;
+      const cached = promptTokens * cacheHit;
+      const uncached = promptTokens - cached;
+      const writes = uncached * 0.10;
+
+      const cloud =
+        (uncached / 1_000_000) * inRate +
+        (cached / 1_000_000) * readRate +
+        (writes / 1_000_000) * writeRate +
+        (outputTokens / 1_000_000) * outRate;
+
+      const gpuMonthly = gpuPrice / amortMonths;
+      const powerCost = (powerW / 1000) * activeHours * kwhRate;
+      const localOnly = gpuMonthly + powerCost;
+      const hybrid = cloud * (1 - localShare) + localOnly;
+      const savings = cloud > 0 ? ((cloud - hybrid) / cloud) * 100 : 0;
+      const breakEven = cloud > localOnly ? gpuPrice / (cloud - localOnly) : null;
+      const year1 = (cloud - hybrid) * 12;
+      const totalM = (promptTokens + outputTokens) / 1_000_000;
+
+      out.eng.textContent = String(engineers);
+      out.vol.textContent = volumeM + 'M';
+      out.cache.textContent = Math.round(cacheHit * 100) + '%';
+      out.share.textContent = Math.round(localShare * 100) + '%';
+      out.hybrid.textContent = usd(hybrid);
+      out.hybridRow.textContent = usd(hybrid);
+      out.cloud.textContent = usd(cloud);
+      out.local.textContent = usd(localOnly);
+      out.save.textContent = savings.toFixed(1) + '%';
+      out.break.textContent = breakEven === null ? 'Never at this volume' : '~' + Math.ceil(breakEven) + ' months';
+      out.year.textContent = usd(year1);
+      out.cpm.textContent = usd2(cloud / totalM);
+      out.lpm.textContent = usd2(localOnly / totalM);
+    }
+
+    [model, eng, vol, cache, share, gpu, amort, hours, watts, rate].forEach((el) =>
+      el.addEventListener('input', compute),
+    );
+    model.addEventListener('change', compute);
+    compute();
+  }
+</script>

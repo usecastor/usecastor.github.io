@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout
+  title="Privacy — no cookies, no trackers | Castor"
+  description="Castor's site does not set cookies, run analytics, or store form submissions. The contact form opens a prefilled email draft in your client."
+  canonicalPath="/privacy/"
+>
+  <section class="section">
+    <div class="wrap narrow">
+      <span class="kicker">Privacy</span>
+      <h1 class="mt-2">No cookies. No trackers. No stored form.</h1>
+      <p class="lede mt-2">
+        This is a static site. It does not set cookies, run an analytics script, embed a social
+        tracker, or store contact-form submissions on a server.
+      </p>
+
+      <div class="prose mt-3">
+        <h2>What the site collects</h2>
+        <p>Nothing that identifies you. The pages are static HTML, CSS, and JavaScript served by GitHub Pages. GitHub may keep standard request logs (IP address, user agent, timestamp) under its own privacy policy; we do not receive or query them.</p>
+
+        <h2>The contact form</h2>
+        <p>The form on <a href="/contact/">/contact/</a> builds an email draft in your own mail client. It does not post to a server, and no field is stored on this site. If you send the email, it arrives at <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and is handled under the confidentiality terms of the engagement.</p>
+
+        <h2>Analytics</h2>
+        <p>None. If that changes, this page will say what is collected, why, and how to opt out before the script is added.</p>
+
+        <h2>Third parties</h2>
+        <p>Fonts are self-hosted. There are no CDN scripts, no embedded videos, and no third-party iframes. Outbound links (GitHub, npm, Vals AI, HyperQwen) are ordinary links; they do not load anything until you click them.</p>
+
+        <h2>Your data in an engagement</h2>
+        <p>Repository slices, logs, and benchmark outputs shared during a deployment review are used only for that engagement. We prefer to run inside your environment or hand you a script, so the data does not move at all. Any transfer is covered by an NDA before it happens.</p>
+
+        <h2>Contact</h2>
+        <p>Questions or a deletion request: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Last updated {SITE.updatedLabel}.</p>
+      </div>
+    </div>
+  </section>
+</Layout>

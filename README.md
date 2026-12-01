@@ -1,94 +1,108 @@
-# Castor Technologies — Website
+# Castor — website
 
-Production static site for [usecastor.github.io](https://usecastor.github.io).
-Astro 5 (static output) + React 19 (interactive islands) + TypeScript (strict) + Tailwind CSS v4 (`@tailwindcss/vite`) + Motion (`motion/react`) + NumberFlow + Fontsource.
+The public site for **Castor**, the deployment bench for coding agents.
+
+Static Astro site: warm paper, graphite ink, one signal accent, and dark instrument
+panels reserved for real telemetry. No gradients, no glows, no scroll hijacking,
+no synthetic "AI" terminal.
 
 ## Stack
 
 | Layer | Package |
 |---|---|
-| Framework | `astro@5` (`output: 'static'`), Shiki theme `github-dark-default`, `@astrojs/sitemap` |
-| Interactivity | `react@19` / `react-dom@19` via `@astrojs/react`; islands use `motion/react` (Framer) + `@number-flow/react` for scroll-triggered metric animation — no GSAP, no Lenis, no scroll hijacking |
-| Styling | `tailwindcss@4` via `@tailwindcss/vite`; design tokens in `src/styles/tokens.css`, theme bindings + anti-slop utilities (`.spec-grid`, `.tactile-btn`, `.tabular`, `.folio-bar`, `.machined-card`) in `src/styles/global.css` |
-| Type | `tsconfig.json` extends `astro/tsconfigs/strict` with `jsx: 'react-jsx'`; type gate via `pnpm run check` (`astro check` / `@astrojs/check`) |
-| Fonts | `@fontsource-variable/archivo` (display), `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` — Latin subsets only, self-hosted, no CDN |
-| Deploy | `vercel.json` (Vercel, `framework: astro`, clean URLs, security headers, immutable `/_astro/*`) + `.github/workflows/deploy.yml` (GitHub Pages, `ASTRO_BASE=/`) |
+| Framework | `astro@7` (`output: 'static'`), `@astrojs/sitemap` |
+| Type | TypeScript (strict via `astro/tsconfigs/strict`) |
+| Styling | Hand-written CSS in `src/styles/global.css`; design tokens are CSS variables |
+| Fonts | `@fontsource-variable/archivo`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` — self-hosted, Latin subsets |
+| Interactivity | Small vanilla TypeScript islands in Astro `<script>` blocks: finder, calculator, ledger tabs, contact form, mobile menu |
+| Deploy | Vercel (`vercel.json`) or GitHub Pages (`.github/workflows/deploy.yml`) |
+
+No React, no Tailwind, no motion library. The site ships static HTML and a few
+kilobytes of interaction.
 
 ## Routes
 
-| Route | File | Notes |
+| Route | File | Purpose |
 |---|---|---|
-| `/` | `src/pages/index.astro` | Four React 19 islands: `HeroCinema` (`client:load`), `DualEngineBeam` / `SavingsInstrument` / `DeployDeck` (`client:visible`) |
-| `/benchmarks/qwen3-8-27b-rtx-3090/` | `src/pages/benchmarks/qwen3-8-27b-rtx-3090.astro` | 78-day `castor stats` ledger, live vLLM/nvidia-smi snapshot, VRAM tier matrix, vendor benchmarks, methodology |
-| `/claude-code-local-llm/` | `src/pages/claude-code-local-llm.astro` | Wing 1 (Cloud + Local Hybrid): 60-second MCP setup, 93.8% KV reuse math, cloud pricing, FAQ |
-| `/enterprise/air-gapped-coding-agent/` | `src/pages/enterprise/air-gapped-coding-agent.astro` | Wing 2 (100% Local-Only & Air-Gapped): 5-layer sandbox, runtime gates, zero-egress build, engagement tiers, CISO FAQ |
+| `/` | `src/pages/index.astro` | Promise, live ledger, deployment finder, services, proof, calculator, install |
+| `/deployments/` | `src/pages/deployments/index.astro` | Full recipe atlas + finder |
+| `/services/` | `src/pages/services/index.astro` | Service overview |
+| `/services/inference/` | `src/pages/services/inference.astro` | X-ray, sprint, retainer |
+| `/services/hybrid/` | `src/pages/services/hybrid.astro` | Cloud + local rollout, support matrix |
+| `/services/sovereign/` | `src/pages/services/sovereign.astro` | Local-only pilot, claim ladder |
+| `/pricing/` | `src/pages/pricing.astro` | Published prices and exclusions |
+| `/proof/` | `src/pages/proof.astro` | 88-day ledger, benchmarks, method, claims |
+| `/security/` | `src/pages/security.astro` | Threat model, controls, egress boundary |
+| `/about/` | `src/pages/about.astro` | Story, principles, contact |
+| `/contact/` | `src/pages/contact.astro` | Review request form (opens an email draft) |
+| `/notes/` | `src/pages/notes/index.astro` | Field notes |
+| `/notes/[slug]/` | `src/pages/notes/[slug].astro` | Note detail |
+| `/privacy/`, `/terms/` | `src/pages/privacy.astro`, `src/pages/terms.astro` | Plain-language policies |
+| `/llms.txt`, `/llms-full.txt` | `src/pages/llms.txt.ts`, `src/pages/llms-full.txt.ts` | Generated from the same data as the pages |
+| `/404` | `src/pages/404.astro` | Not found |
 
-All root-relative asset paths derive from `import.meta.env.BASE_URL`, so the same build serves `/` on Vercel and `/` (root domain `usecastor.github.io`) on GitHub Pages.
+Old routes redirect to the new ones (meta refresh + `vercel.json` redirects):
+`/claude-code-local-llm/` → `/services/hybrid/`,
+`/enterprise/air-gapped-coding-agent/` → `/services/sovereign/`,
+`/benchmarks/qwen3-8-27b-rtx-3090/` → `/proof/`.
 
-## Layout
+## Data and claims
 
-```
-website/
-├── astro.config.mjs          # static output, tailwindcss() + react() + sitemap() Vite plugins, shiki theme, base/site from env
-├── tsconfig.json             # extends astro/tsconfigs/strict, jsx: react-jsx
-├── vercel.json               # framework: astro, clean URLs, security headers, immutable /_astro/*
-├── pnpm-workspace.yaml       # pnpm build-script allowlist (esbuild, sharp)
-├── .github/workflows/
-│   └── deploy.yml            # GitHub Pages build (ASTRO_BASE=/)
-├── public/
-│   ├── assets/               # logo.svg, favicon.svg, og-card.png, pure1_dioscuri_dyad.svg
-│   ├── llms.txt              # buyer-facing summary for LLM/RAG ingestion
-│   ├── llms-full.txt         # full technical specification
-│   └── robots.txt
-└── src/
-    ├── styles/
-    │   ├── tokens.css        # Obsidian Hardware Instrument Chassis design tokens
-    │   └── global.css        # Tailwind v4 @theme bindings, .spec-grid, .tactile-btn, .folio-bar, .machined-card, reduced-motion
-    ├── data/
-    │   └── telemetry.ts      # measured Nov 21 2026 ground-truth constants (78-day ledger, hardware, VRAM tiers, cloud pricing, architecture, positioning fronts)
-    ├── layouts/
-    │   └── Layout.astro      # meta/OG tags, favicon, Fontsource weights, pre-paint theme restore, JSON-LD graph, theme-change broadcast
-    ├── components/
-    │   ├── Header.astro      # sticky dark-glass nav, Light/Dark toggle, install CTA
-    │   ├── Footer.astro      # minimal obsidian footer
-    │   ├── QuickstartFooter.astro  # 60-second install + copy CTA (reused by subpages)
-    │   └── v3/
-    │       ├── HeroCinema.tsx       # ACT 1 · hero above-the-fold (client:load)
-    │       ├── DualEngineBeam.tsx   # ACT 2 · animated cloud→core→local beam + NumberFlow metrics
-    │       ├── SavingsInstrument.tsx# ACT 3 · savings instrument
-    │       ├── DeployDeck.tsx       # ACT 4 · deploy / two wings / four fronts
-    │       └── SafeNumberFlow.tsx   # NumberFlow wrapper with SSR-safe fallback
-    └── pages/
-        ├── index.astro
-        ├── claude-code-local-llm.astro
-        ├── benchmarks/qwen3-8-27b-rtx-3090.astro
-        └── enterprise/air-gapped-coding-agent.astro
-```
+`src/data/site.ts` is the single source of truth for telemetry, benchmark rows,
+pricing, and the claims index. `src/data/recipes.ts` holds the deployment atlas.
+`src/data/notes.ts` holds the field notes.
 
-## Workflow
+Rules:
+
+- A number on the site must come from those files, not from a hard-coded string.
+- Independent and vendor benchmark rows are separate columns. Never blend them.
+- "Shipped" means present tense and verifiable. "Pilot" means delivered in the
+  sovereign engagement. "Roadmap" never appears in a comparison table.
+- The ledger is an 88-day `castor stats --json` snapshot (1 Dec 2026). If it is
+  refreshed, update `LEDGER` and the `updated` date together.
+
+## Commands
 
 ```bash
-pnpm install       # installs; pnpm-workspace.yaml permits esbuild/sharp build scripts
-pnpm dev           # local dev server (ASTRO_TELEMETRY_DISABLED=1)
-pnpm build         # static build → dist/
-pnpm preview       # serve the built site
-pnpm check         # astro check (strict TS)
-npx tsc --noEmit   # standalone type gate
+pnpm install
+pnpm dev        # local dev server
+pnpm build      # static build -> dist/
+pnpm preview    # serve the built site
+pnpm check      # astro check (strict TS)
 ```
+
+On Windows, the scripts run without POSIX env syntax. The old
+`ASTRO_TELEMETRY_DISABLED=1` prefix was removed for that reason.
+
+## Design system
+
+- **Paper:** `#f4f1ea` ground, `#fffdf8` sheet, `#eeeadf` recessed.
+- **Ink:** `#121419` / `#3e4550` / `#626a78`.
+- **Signal:** International Orange `#c2410c`; cobalt `#1d4ed8` only for the cloud side.
+- **Instrument:** `#0b0d12` panels, 1px hairline, no glow.
+- **Type:** Archivo display; IBM Plex Sans body; IBM Plex Mono numerals. Sentence case;
+  body ≥16px; labels ≥11px and never the only carrier of meaning.
+- **Layout:** 12-column mental model, asymmetric 7/5 or 8/4, hairline rules, 3px radius.
+- **Motion:** CSS transitions only, 120–240ms; `prefers-reduced-motion` respected.
+
+The homepage and the benchmark/proof page use the same language: paper for the
+argument, dark instrument only where real data lives.
 
 ## Deploy
 
-**Vercel (default, base `/`):** zero-config — import the repo, set root to `website`. `vercel.json` pins `framework: "astro"`, clean URLs, strict security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`) and immutable caching for `/_astro/*`. CLI: `vercel --prod`.
+**Vercel:** import the repo; framework `astro`; `vercel.json` sets clean URLs,
+security headers, and redirects. Set `ASTRO_SITE` if the canonical origin is not
+`https://usecastor.github.io`.
 
-**GitHub Pages (base `/Castor`):** `.github/workflows/deploy.yml` builds with `ASTRO_BASE=/Castor` and publishes to Pages. Every asset path and the sitemap are derived from `base`, so both targets get correctly-prefixed absolute URLs.
+**GitHub Pages:** `.github/workflows/deploy.yml` builds with `ASTRO_BASE=/` and
+`ASTRO_SITE=https://usecastor.github.io`, then publishes `dist/`. GitHub Pages
+cannot set custom headers; use Vercel or Cloudflare if you need CSP/HSTS.
 
-## Design invariants (enforced in `global.css`)
+## Content notes
 
-- Teenage Engineering hairline chassis: `.spec-grid` = 1px-gap grid, 1px hairline border, zero border-radius, zero drop shadows.
-- `.tactile-btn` / `.tactile-key` = hardware-pressed key surface (inset highlight, pressed state).
-- `.folio-bar` = two-edge specimen caption bar (coordinate left, folio index right) for section headers — matches the homepage visual grammar.
-- `.tabular` = tabular numerals for every telemetry readout.
-- `.machined-card` = crisp 3px-radius industrial card with a single 1px hairline border.
-- Signals: `--signal-local` (amber) for local silicon / primary CTA, `--signal-cloud` (cobalt) for cloud / MCP, `--signal-ok` for PASS, `--signal-block` for security refusals.
-- No diffuse neon glows, no purple gradients, no oversized corner-radius bloat.
-- Motion is native CSS + `motion/react` islands only — full `prefers-reduced-motion: reduce` handling, no scroll hijacking (pages paint at full opacity from first frame).
+- The contact form does not post to a server. It builds a `mailto:` draft in the
+  visitor's client, so there is no stored form data and no backend to maintain.
+- The calculator includes GPU amortisation, power, and a cache-aware cloud
+  counterfactual. It defaults to Sonnet 5.5, not the most expensive model.
+- The deployment finder filters a curated list; it does not invent a recipe. If
+  no recipe matches, it says so and offers a review.

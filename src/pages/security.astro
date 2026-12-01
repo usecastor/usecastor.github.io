@@ -1,0 +1,239 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout
+  title="Security — the sandbox, the egress boundary, and the audit ledger | Castor"
+  description="Castor's five-layer path sandbox, lexical shell scanner, AST syntax gate, loopback-only ports, and the honest boundary between what ships today and what the sovereign pilot delivers."
+  canonicalPath="/security/"
+>
+  <section class="section section--tight">
+    <div class="wrap">
+      <span class="kicker">Security</span>
+      <h1 class="mt-2">A boundary, not a badge.</h1>
+      <p class="lede mt-2">
+        The agent executes code on your machine. That is the whole risk. Castor contains the path,
+        the shell, the write, and the network boundary — and publishes what it does not contain yet.
+      </p>
+      <div class="hero-note mt-3">
+        <span>137 sandbox vectors</span>
+        <span>123 blocked</span>
+        <span>14 allowed</span>
+        <span>Loopback only</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">01 — Threat model</span>
+          <h2>What we assume can go wrong.</h2>
+        </div>
+        <p class="section-lede">
+          A coding agent is a confused deputy with a shell. The threat model starts there, not at
+          the model's good intentions.
+        </p>
+      </div>
+      <div class="card-grid">
+        <div class="card">
+          <span class="card-kicker">Path</span>
+          <h3 class="card-title">Escape the workspace</h3>
+          <p class="small">A prompt asks the worker to read <code>~/.ssh</code> or write outside the repo. Five layers refuse it.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Shell</span>
+          <h3 class="card-title">Destructive command</h3>
+          <p class="small">A generated command targets the wrong root. The lexical scanner blocks it before execution.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Write</span>
+          <h3 class="card-title">Break the repo</h3>
+          <p class="small">A hallucinated edit lands on disk. The AST gate parses the buffer in memory and rolls back on error.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Network</span>
+          <h3 class="card-title">Exfiltrate code</h3>
+          <p class="small">A tool call reaches an external host. The sovereign build removes outbound web tools; the default build does not.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Input</span>
+          <h3 class="card-title">Binary or PDF bytes</h3>
+          <p class="small">A file is not text. The magic-number sniffer refuses to dump binary bytes into a string buffer.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Supply chain</span>
+          <h3 class="card-title">A dependency moves</h3>
+          <p class="small">Pinned engine versions, a signed bundle, and a reproducible build are pilot deliverables.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">02 — Controls</span>
+          <h2>The layers, in order.</h2>
+        </div>
+        <p class="section-lede">
+          The path pipeline runs before any file operation. The shell scanner runs before any child
+          process. The AST gate runs before any write hits disk.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Layer</th><th>Control</th><th>What it refuses</th><th>Platform</th></tr></thead>
+          <tbody>
+            <tr><td>L1</td><td>Canonical root anchor</td><td>Resolves the workspace to one canonical root.</td><td>All</td></tr>
+            <tr><td>L2</td><td>Symlink realpath</td><td>A symlink that points outside the root.</td><td>All</td></tr>
+            <tr><td>L3</td><td>Out-of-tree refusal</td><td>Any read, write, or list outside the root.</td><td>All</td></tr>
+            <tr><td>L4</td><td>Traversal normalisation</td><td>Null bytes, <code>~</code>, device names, <code>..</code>.</td><td>All</td></tr>
+            <tr><td>L5</td><td>Binary sniffer</td><td>Dumping binary bytes into text buffers.</td><td>All</td></tr>
+            <tr><td>Shell</td><td>Lexical scanner + dead-man fuse</td><td>Destructive targets, protected roots, fork bombs, elevation.</td><td>All</td></tr>
+            <tr><td>Kernel</td><td>Landlock ruleset</td><td>Shell children leaving the workspace root.</td><td>Linux 5.13+</td></tr>
+            <tr><td>AST</td><td>27-grammar tree-sitter gate</td><td>Malformed code before it touches disk.</td><td>All</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout mt-3">
+        The 137-vector table lives in the open-source test suite: 123 blocked, 14 allowed. We do not
+        treat a blocked test as a marketing number; it is a regression gate.
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">03 — Egress</span>
+          <h2>What leaves the machine today.</h2>
+        </div>
+        <p class="section-lede">
+          This is the sentence most vendors blur. We will not. The default build includes outbound
+          web tools. The sovereign pilot removes them at compile time and attests the boundary.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="card-kicker">Default build</span>
+          <h3 class="card-title">Local loop, with web tools</h3>
+          <ul class="checklist">
+            <li>No telemetry beacon, no auto-updater, no crash reporter</li>
+            <li>Engine, status, and proxy ports bound to <code>127.0.0.1</code></li>
+            <li><code>web_search</code> and <code>web_fetch</code> are part of the lean tool core</li>
+            <li>The cloud architect sees the plan and the short result</li>
+          </ul>
+          <p class="small muted mt-2">
+            If a diff cannot leave the building, the default hybrid deployment is not the right
+            shape. The sovereign pilot is.
+          </p>
+        </div>
+        <div class="card card--dark">
+          <span class="card-kicker">Sovereign pilot</span>
+          <h3 class="card-title">Compile-time egress boundary</h3>
+          <ul class="checklist">
+            <li>Build profile with outbound web tools excluded</li>
+            <li>Local orchestrator: opencode, goose, aider, or your host</li>
+            <li>Loopback-only listeners, verified with <code>ss</code> / <code>netstat</code></li>
+            <li>Hash-chained audit ledger with a verification command</li>
+            <li>Egress attestation and a signed runbook</li>
+          </ul>
+          <div class="btn-row mt-2">
+            <a class="btn btn--primary" href="/services/sovereign/">Scope the pilot</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="split-copy">
+        <span class="section-index">04 — Ledger</span>
+        <h2>The audit trail is evidence, not decoration.</h2>
+        <p class="section-lede">
+          Every tool call, path verdict, edit, and execution is recorded as a JSONL event. Today the
+          ledger is append-only. The pilot adds a hash chain and a verification command so an
+          assessor can prove nothing was removed.
+        </p>
+        <ul class="checklist">
+          <li>Per-turn token and timing metrics</li>
+          <li>Per-tool verdict: allowed, refused, or failed</li>
+          <li>Per-task terminal status, including cancellations</li>
+          <li>Hash chain and <code>castor audit verify</code> in the pilot</li>
+        </ul>
+      </div>
+      <div class="instrument">
+        <div class="instrument-head"><strong>Ledger event</strong><span>JSONL · append-only</span></div>
+        <div class="instrument-body">
+          <pre class="mono" style="margin:0; white-space:pre-wrap; color:var(--instrument-ink); font-size:12px; line-height:1.7;">{`{
+  "task": "auth-refactor",
+  "turn": 12,
+  "tool": "edit_file",
+  "path": "src/auth/session.ts",
+  "verdict": "allowed",
+  "ast": "pass",
+  "prompt_tokens": 14820,
+  "cache_read": 13902,
+  "completion_tokens": 412,
+  "ts": "2026-11-30T22:14:08Z"
+}`}</pre>
+        </div>
+        <div class="instrument-foot"><span>Sample shape, not a real customer event</span><span>Pilot adds prev_hash + hash</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">05 — Honesty</span>
+          <h2>What we do not claim.</h2>
+        </div>
+        <p class="section-lede">
+          A security page that only lists strengths is a liability. These are the gaps, stated
+          plainly.
+        </p>
+      </div>
+      <div class="grid-2">
+        <ul class="checklist">
+          <li>No SOC 2, ISO 27001, CMMC, or cATO certificate.</li>
+          <li>No SSO in the open-source engine; it is pilot scope.</li>
+          <li>No hash-chained ledger in the current release; it is pilot scope.</li>
+          <li>No shrink-wrapped air-gapped installer; it is built in the pilot.</li>
+        </ul>
+        <ul class="checklist">
+          <li>No claim that the default build is zero-egress: web tools are compiled in.</li>
+          <li>No claim that Landlock covers Windows or macOS; the lexical gates do.</li>
+          <li>No claim that a blocked vector proves safety; it proves a regression test passed.</li>
+          <li>No claim that local model quality equals the frontier; the proof page shows the gap.</li>
+        </ul>
+      </div>
+      <div class="callout mt-3">
+        Responsible disclosure: email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with the
+        details and a reproduction. We aim to acknowledge within two business days.
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap cta-band">
+    <div class="stack stack--sm">
+      <span class="section-index">Next</span>
+      <h2>Bring your auditor. We'll bring the boundary.</h2>
+      <p class="lede">The sovereign pilot is built around the evidence your assessor needs to run.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/services/sovereign/">Scope a pilot</a>
+      <a class="btn btn--ghost" href="/proof/">See the ledger</a>
+    </div>
+  </section>
+</Layout>

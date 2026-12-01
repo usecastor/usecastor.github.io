@@ -1,0 +1,176 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PricingTable from '../components/PricingTable.astro';
+import { TEAM_LICENSE } from '../data/site';
+
+const faq = [
+  {
+    q: 'Why publish prices?',
+    a: 'Because “contact us for pricing” wastes a week on both sides. The scope is fixed enough to price: five days, ten days, four weeks. If your scope is unusual, we say so before the call.',
+  },
+  {
+    q: 'What is not included?',
+    a: 'Hardware, model licences, cloud API usage, travel, and any third-party support contract. We will size the hardware, but you buy it directly.',
+  },
+  {
+    q: 'What does the guarantee cover?',
+    a: 'The X-ray is free if no candidate beats your baseline on the agreed metric. The sprint is free if the agreed metric is not improved at the agreed quality. The metric, the harness, and the baseline are written into the SOW before work starts.',
+  },
+  {
+    q: 'How do payments work?',
+    a: 'Fixed-scope engagements are 50% on signature and 50% on acceptance. The retainer is monthly, cancel any time. Prices are USD, exclusive of tax.',
+  },
+  {
+    q: 'Can we start with the free review?',
+    a: 'Yes. The review is 30 minutes and does not require a purchase order. If the workload does not justify the paid step, we will tell you.',
+  },
+];
+
+const faqPage = {
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<Layout
+  title="Pricing — fixed-scope deployment services | Castor"
+  description="Published prices for Castor deployment work: $2,500 X-ray, $8,500 performance sprint, $5,500 hybrid rollout, $18,000 sovereign pilot, $2,500/month retainer."
+  canonicalPath="/pricing/"
+  jsonLd={faqPage}
+>
+  <section class="section section--tight">
+    <div class="wrap">
+      <span class="kicker">Pricing</span>
+      <h1 class="mt-2">Published prices. Fixed scope.</h1>
+      <p class="lede mt-2">
+        The open-source engine is free. The work is priced by the engagement, not by the hour.
+        Every offer below has a written scope, a delivery date, and an acceptance criterion.
+      </p>
+      <div class="hero-note mt-3">
+        <span>50% on signature</span>
+        <span>50% on acceptance</span>
+        <span>USD, exclusive of tax</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper section--tight">
+    <div class="wrap">
+      <PricingTable />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Exclusions</span>
+          <h2>What the price does not cover.</h2>
+        </div>
+        <p class="section-lede">
+          A fixed scope is only useful if the boundary is explicit. These are the items we do not
+          include unless they are written into the SOW.
+        </p>
+      </div>
+      <div class="card-grid">
+        <div class="card">
+          <span class="card-kicker">Hardware</span>
+          <h3 class="card-title">GPUs and workstations</h3>
+          <p class="small">We size the card and the box. You buy it directly, so the warranty and the invoice stay with you.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Licences</span>
+          <h3 class="card-title">Model and engine licences</h3>
+          <p class="small">Apache-2.0, AGPL-3.0, and commercial model terms are your responsibility. We flag anything that is not permissive.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Usage</span>
+          <h3 class="card-title">Cloud API and electricity</h3>
+          <p class="small">The cloud architect and the power bill are yours. The calculator shows the range before you commit.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">People</span>
+          <h3 class="card-title">Staff and on-call</h3>
+          <p class="small">We hand over a runbook. We do not become your 24/7 operations team unless you buy the retainer.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Travel</span>
+          <h3 class="card-title">On-site work</h3>
+          <p class="small">Remote delivery is the default. On-site days are quoted separately, at cost plus a day rate.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Audit</span>
+          <h3 class="card-title">Certification</h3>
+          <p class="small">We provide evidence, not a certificate. SOC 2, ISO 27001, CMMC, and cATO outcomes belong to your assessor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Process</span>
+          <h2>How an engagement runs.</h2>
+        </div>
+        <p class="section-lede">
+          No discovery theatre. The first call is 30 minutes; the first paid step is a measurement.
+        </p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Review · free</h3>
+          <p>Card, model, agent, workload, and the metric that matters. A go / no-go in 30 minutes.</p>
+        </div>
+        <div class="step">
+          <h3>X-ray · $2,500</h3>
+          <p>Baseline, three candidates, quality check, and a working config. Credited to the sprint.</p>
+        </div>
+        <div class="step">
+          <h3>Sprint · $8,500</h3>
+          <p>Implement, tune, and prove the improvement. Handover with raw logs and a runbook.</p>
+        </div>
+        <div class="step">
+          <h3>Run · $2,500/mo</h3>
+          <p>Monitoring, upgrades, and a quarterly re-benchmark. Cancel any time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap narrow">
+      <span class="section-index">FAQ</span>
+      <h2 class="mt-2">The commercial questions.</h2>
+      <div class="stack mt-3">
+        {faq.map((item) => (
+          <div>
+            <h3 style="font-size:1.05rem;">{item.q}</h3>
+            <p class="small muted mt-1">{item.a}</p>
+          </div>
+        ))}
+      </div>
+      <div class="callout mt-3">
+        The team licence is {TEAM_LICENSE.price} {TEAM_LICENSE.unit}, {TEAM_LICENSE.minimum.toLowerCase()}.
+        It covers the packaged hybrid deployment; the open-source engine remains free under AGPL-3.0.
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap cta-band">
+    <div class="stack stack--sm">
+      <span class="section-index">Next</span>
+      <h2>Start with the free review.</h2>
+      <p class="lede">If the numbers do not support local, you will hear it before you spend anything.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/contact/">Book a review</a>
+      <a class="btn btn--ghost" href="/services/inference/">See the X-ray scope</a>
+    </div>
+  </section>
+</Layout>

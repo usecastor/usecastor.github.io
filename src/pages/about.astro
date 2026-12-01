@@ -1,0 +1,129 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Logo from '../components/Logo.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout
+  title="About — the deployment bench for coding agents | Castor"
+  description="Castor is an independent studio building an open-source execution layer and fixed-scope deployment services for coding agents. Measure, publish, label, repeat."
+  canonicalPath="/about/"
+>
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="row">
+        <Logo size={44} />
+        <span class="kicker">About Castor</span>
+      </div>
+      <h1 class="mt-2">Two stars. One on your desk.</h1>
+      <p class="lede mt-2">
+        Castor and Pollux are the twins of Gemini: one mortal, one divine, inseparable. The mark is
+        two arcs. The product is the same idea — keep the frontier model in the cloud, put the
+        execution on your desk.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap split">
+      <div class="split-copy">
+        <span class="section-index">Why</span>
+        <h2>The token bill was paying for grep.</h2>
+        <p class="section-lede">
+          A cloud coding agent re-sends the same files, logs, and test output on every turn. The
+          model is not thinking about most of it; it is re-reading it. That is a routing problem,
+          not a model problem.
+        </p>
+        <p class="small muted">
+          Castor started as a way to keep the frontier model for the plan and move the file, shell,
+          search, and test loop to a local model. The 88-day ledger is the result: 3.26 billion
+          tokens processed locally, 93.8% of cache-eligible prompt tokens served from VRAM, and a
+          cloud counterfactual of $1,813.55 against $10.62 in electricity.
+        </p>
+        <p class="small muted">
+          The open-source engine is free under AGPL-3.0. The services exist because most teams do
+          not want to spend a quarter learning which engine, quantisation, and context recipe fits
+          their card. We do that work, measure it, and hand over the config.
+        </p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <span class="card-kicker">Principle 01</span>
+          <h3 class="card-title">Measure before you claim.</h3>
+          <p class="small">Every headline number has a source, a method, and a date. If it is derived, it says derived.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Principle 02</span>
+          <h3 class="card-title">Label the vendor column.</h3>
+          <p class="small">Model cards are marketing documents. Independent harnesses are evidence. We publish both, separately.</p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Principle 03</span>
+          <h3 class="card-title">Sell the gap.</h3>
+          <p class="small">Missing SSO or hash-chaining is normal. Claiming it as a shipped feature is not. The pilot is where the gap gets built.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Work</span>
+          <h2>What we do, and what we don't.</h2>
+        </div>
+        <p class="section-lede">
+          An independent, remote-first studio. We write the benchmarks, run the deployments, and
+          hand over the runbook. We are not a model lab, a GPU reseller, or a compliance auditor.
+        </p>
+      </div>
+      <div class="grid-2">
+        <ul class="checklist">
+          <li>Deployment X-rays and performance sprints on your hardware</li>
+          <li>Hybrid rollouts of Castor with your existing agent</li>
+          <li>Sovereign pilots with a local orchestrator and an audit trail</li>
+          <li>Published recipes, benchmarks, and field notes</li>
+        </ul>
+        <ul class="checklist">
+          <li>We do not train foundation models.</li>
+          <li>We do not resell GPUs or cloud credits.</li>
+          <li>We do not issue SOC 2, ISO, CMMC, or cATO certificates.</li>
+          <li>We do not claim a benchmark reproduces on your card without testing it.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap split">
+      <div class="split-copy">
+        <span class="section-index">Contact</span>
+        <h2>Talk to the person who runs the bench.</h2>
+        <p class="section-lede">
+          No SDR, no discovery deck. A 30-minute call about your card, your model, your agent, and
+          the workload you want to move.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/contact/">Book a review</a>
+          <a class="btn btn--ghost" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </div>
+      </div>
+      <div class="instrument">
+        <div class="instrument-head"><strong>Castor Technologies</strong><span>independent · remote-first</span></div>
+        <div class="instrument-body stack stack--sm">
+          <p class="small" style="color:var(--instrument-muted);">
+            Open-source engine: AGPL-3.0. Commercial licence available for proprietary embedding
+            and regulated deployments. The benchmark ledger and the deployment atlas are public.
+          </p>
+          <div class="row">
+            <a class="tag tag--dark" href={SITE.github}>GitHub</a>
+            <a class="tag tag--dark" href={SITE.npm}>npm</a>
+            <a class="tag tag--dark" href="/proof/">Proof</a>
+          </div>
+        </div>
+        <div class="instrument-foot"><span>Updated {SITE.updatedLabel}</span><span>v1.6.0</span></div>
+      </div>
+    </div>
+  </section>
+</Layout>

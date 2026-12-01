@@ -1,0 +1,324 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { LEDGER, INDEPENDENT_BENCH, QWEN_BENCH, TOOL_DISTRIBUTION, CLAIMS } from '../data/site';
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const stats = [
+  { label: 'Total processed', value: LEDGER.totalTokensDisplay, sub: `${fmt(LEDGER.totalTokens)} tokens` },
+  { label: 'Agent turns', value: fmt(LEDGER.turns), sub: `${fmt(LEDGER.sessions)} sessions · ${fmt(LEDGER.tasks)} tasks` },
+  { label: 'Tool calls', value: fmt(LEDGER.toolCalls), sub: `${LEDGER.toolSuccessPct}% success · ${fmt(LEDGER.toolErrors)} errors` },
+  { label: 'Decode', value: `${LEDGER.decodeTps}`, sub: 'tok/s · token-weighted' },
+  { label: 'Prefill', value: `${LEDGER.prefillTps}`, sub: 'tok/s · fresh tokens' },
+  { label: 'KV cache hit', value: `${LEDGER.cacheHitPct}%`, sub: `${LEDGER.cachedTokensDisplay} of eligible` },
+  { label: 'Cloud counterfactual', value: `$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, sub: 'Sonnet 5 list, 5-min TTL' },
+  { label: 'Local electricity', value: `$${LEDGER.electricityUsd.toFixed(2)}`, sub: `${LEDGER.electricityKwh} kWh · ${LEDGER.powerWatts} W` },
+];
+---
+
+<Layout
+  title="Proof — the 88-day ledger, benchmarks, and method | Castor"
+  description="The full 88-day Castor ledger: 3.26B tokens, 93.8% KV cache hit, 111.2 tok/s token-weighted decode, $1,813.55 cloud counterfactual vs $10.62 local. Plus independent benchmarks and every method note."
+  canonicalPath="/proof/"
+>
+  <section class="section section--tight">
+    <div class="wrap">
+      <span class="kicker">Proof</span>
+      <h1 class="mt-2">Receipts, not adjectives.</h1>
+      <p class="lede mt-2">
+        One RTX 3090. One vLLM process. Eighty-eight days of real coding-agent traffic. This page
+        publishes the ledger, the independent benchmarks, the method, and the things we do not
+        measure.
+      </p>
+      <div class="hero-note mt-3">
+        <span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span>
+        <span>{LEDGER.gpu}</span>
+        <span>{LEDGER.model}</span>
+        <span>{LEDGER.engine}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper section--tight">
+    <div class="wrap">
+      <div class="proof-stats">
+        {stats.map((s) => (
+          <div class="card">
+            <span class="card-kicker">{s.label}</span>
+            <div class="inst-num" style="color:var(--ink); font-size:1.9rem;">{s.value}</div>
+            <div class="small muted">{s.sub}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ledger">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">01 — Ledger</span>
+          <h2>What 3.26 billion tokens actually look like.</h2>
+        </div>
+        <p class="section-lede">
+          The ledger is the session event stream plus terminal task records. It is not a synthetic
+          benchmark and it is not a single happy path. It includes failed edits, refused paths,
+          cancelled tasks, and a 82.2% reasoning share.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <tbody>
+            <tr><td>Window</td><td class="num">{LEDGER.windowStart} → {LEDGER.windowEnd} ({LEDGER.days} days)</td></tr>
+            <tr><td>Prompt tokens</td><td class="num">{LEDGER.promptTokensDisplay} · {fmt(LEDGER.promptTokens)}</td></tr>
+            <tr><td>Cached prompt tokens</td><td class="num">{LEDGER.cachedTokensDisplay} · {fmt(LEDGER.cachedTokens)}</td></tr>
+            <tr><td>Cache-eligible prompt tokens</td><td class="num">{fmt(LEDGER.cacheEligibleTokens)}</td></tr>
+            <tr><td>Completion tokens</td><td class="num">{LEDGER.completionTokensDisplay} · {fmt(LEDGER.completionTokens)}</td></tr>
+            <tr><td>Reasoning tokens</td><td class="num">{LEDGER.reasoningTokensDisplay} · {LEDGER.reasoningSharePct}% of generation</td></tr>
+            <tr><td>Decode / prefill / ingestion</td><td class="num">{LEDGER.decodeTps} / {LEDGER.prefillTps} / {fmt(LEDGER.ingestionTps)} tok/s</td></tr>
+            <tr><td>Tool calls / errors</td><td class="num">{fmt(LEDGER.toolCalls)} / {fmt(LEDGER.toolErrors)}</td></tr>
+            <tr><td>Sessions / historical</td><td class="num">{fmt(LEDGER.sessions)} / {fmt(LEDGER.historicalSessions)}</td></tr>
+            <tr><td>Tasks</td><td class="num">{fmt(LEDGER.tasks)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="cost">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">02 — Cost</span>
+          <h2>The counterfactual, with the assumptions attached.</h2>
+        </div>
+        <p class="section-lede">
+          The cloud number is what the same token volume would list at Claude Sonnet 5 prices with
+          a 5-minute cache TTL. The local number is electricity, not total cost of ownership. Both
+          matter; neither is the whole story.
+        </p>
+      </div>
+
+      <div class="split">
+        <div class="stack">
+          <table class="tbl">
+            <tbody>
+              <tr><td>Uncached prompt</td><td class="num">$0.455</td></tr>
+              <tr><td>Cache reads</td><td class="num">$0.593</td></tr>
+              <tr><td>Cache writes</td><td class="num">$0.047</td></tr>
+              <tr><td>Output</td><td class="num">$0.721</td></tr>
+              <tr class="is-highlight"><td>Cloud total</td><td class="num">${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td></tr>
+              <tr><td>Local electricity</td><td class="num">${LEDGER.electricityUsd.toFixed(2)}</td></tr>
+              <tr><td>Net</td><td class="num">${LEDGER.netSavingsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} · {LEDGER.netSavingsPct}%</td></tr>
+            </tbody>
+          </table>
+          <p class="small muted">
+            The $0.455 / $0.593 / $0.047 / $0.721 split is the published derivation. At Sonnet 5.5
+            cache-read pricing the same volume is lower; the calculator lets you choose the tier.
+          </p>
+        </div>
+        <div class="instrument">
+          <div class="instrument-head"><strong>Marginal cost</strong><span>per 1M tokens</span></div>
+          <div class="instrument-body">
+            <div class="calc-big">${LEDGER.localPerMillionUsd.toFixed(4)}<small> local</small></div>
+            <div class="calc-rows mt-2">
+              <div class="calc-row"><span>Cloud / 1M</span><span>${LEDGER.cloudPerMillionUsd.toFixed(3)}</span></div>
+              <div class="calc-row"><span>Local / 1M</span><span>${LEDGER.localPerMillionUsd.toFixed(4)}</span></div>
+              <div class="calc-row"><span>Ratio</span><span>{LEDGER.localMultiple}× lower</span></div>
+              <div class="calc-row"><span>Electricity</span><span>{LEDGER.electricityKwh} kWh @ ${LEDGER.electricityRateUsdPerKwh}</span></div>
+            </div>
+          </div>
+          <div class="instrument-foot"><span>Not a TCO claim</span><span>Hardware excluded</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="benchmarks">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">03 — Benchmarks</span>
+          <h2>Independent first. Vendor second.</h2>
+        </div>
+        <p class="section-lede">
+          All rows below are SWE-bench Verified on Vals' Mini-SWE-agent harness, updated 1 Sep
+          2026, except the vendor rows which are labelled. Cost is Vals' reported cost per test.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Model</th><th>Lab</th><th class="num">Score</th><th class="num">Cost / test</th><th>Note</th></tr></thead>
+          <tbody>
+            {INDEPENDENT_BENCH.map((row) => (
+              <tr class:list={[row.highlight && 'is-highlight']}>
+                <td>{row.model}</td>
+                <td>{row.lab}</td>
+                <td class="num">{row.score.toFixed(1)}%</td>
+                <td class="num">${row.cost.toFixed(2)}</td>
+                <td>{row.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2 mt-3">
+        <div>
+          <h3>Qwen3.8-27B · vendor</h3>
+          <table class="tbl mt-1">
+            <tbody>
+              {QWEN_BENCH.vendor.map((row) => (
+                <tr><td>{row.suite}</td><td class="num">{row.score.toFixed(1)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="small muted mt-1">Model card, {QWEN_BENCH.vendorDate}. Vendor-reported.</p>
+        </div>
+        <div>
+          <h3>Qwen3.8-27B · independent</h3>
+          <table class="tbl mt-1">
+            <tbody>
+              {QWEN_BENCH.independent.map((row) => (
+                <tr><td>{row.suite}</td><td class="num">{row.score.toFixed(1)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="small muted mt-1">Vals AI, {QWEN_BENCH.independentDate}. Independent harness.</p>
+        </div>
+      </div>
+
+      <div class="callout mt-3">
+        The Terminal-Bench gap is the important one: 73.0 vendor vs 58.4 independent. Agentic
+        benchmarks are harness-sensitive. That is why the X-ray measures your workload instead of
+        quoting a leaderboard.
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="method">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">04 — Method</span>
+          <h2>How each number is produced.</h2>
+        </div>
+        <p class="section-lede">
+          The short version: engine-reported where possible, labelled backfill where not, and a
+          published assumption for every derived figure.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="stack">
+          <h3>Velocity</h3>
+          <p class="small muted">
+            vLLM per-request metrics, llama.cpp <code>timings</code>, and SGLang <code>meta_info</code>.
+            Sessions recorded before those fields existed are backfilled per session from 3,176
+            engine-measured requests. The card labels the backfill; native timings always win.
+          </p>
+          <h3>Cache</h3>
+          <p class="small muted">
+            Cache reads are counted only when the engine reports them. The denominator is
+            cache-eligible prompt tokens, excluding first turns and prompts without a shared prefix.
+            No ratio is inferred from a previous prompt.
+          </p>
+          <h3>Cost</h3>
+          <p class="small muted">
+            Cloud: Claude Sonnet 5 list price, 5-minute TTL, engine-reported cache reads and writes.
+            Local: {LEDGER.electricityKwh} kWh at ${LEDGER.electricityRateUsdPerKwh}/kWh over session
+            wall clock at {LEDGER.powerWatts} W. It is an upper bound on electricity, not a total
+            cost of ownership.
+          </p>
+        </div>
+        <div class="stack">
+          <h3>What we do not measure</h3>
+          <ul class="checklist">
+            <li>One rig: a single RTX 3090, not a multi-GPU production cluster.</li>
+            <li>One workload family: coding-agent traffic, not chat or RAG.</li>
+            <li>No independent KV-cache benchmark; the cache number is engine-reported.</li>
+            <li>No total cost of ownership: hardware, staff, and networking are excluded.</li>
+            <li>No claim that a vendor benchmark reproduces on your card.</li>
+          </ul>
+          <div class="callout">
+            If a number is derived, it says derived. If it is engine-reported, it says
+            engine-reported. If it is a vendor card, it says vendor.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tools">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">05 — Tools</span>
+          <h2>The work was not all edits.</h2>
+        </div>
+        <p class="section-lede">
+          43% of calls were shell commands. Reading and searching were another third. That mix is
+          why the cache hit rate matters: the same files and the same skeleton come back every turn.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Tool</th><th class="num">Calls</th><th class="num">Share</th><th class="num">Errors</th></tr></thead>
+          <tbody>
+            {TOOL_DISTRIBUTION.map((t) => (
+              <tr><td><code>{t.name}</code></td><td class="num">{fmt(t.calls)}</td><td class="num">{t.share}%</td><td class="num">{fmt(t.errors)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="claims">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">06 — Claims</span>
+          <h2>Every headline, with its source.</h2>
+        </div>
+        <p class="section-lede">
+          This is the index we check before publishing. If a claim is not here, it does not belong
+          in a headline.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Claim</th><th>Source</th><th>Method</th><th>Date</th><th>Class</th></tr></thead>
+          <tbody>
+            {CLAIMS.map((c) => (
+              <tr>
+                <td>{c.claim}</td>
+                <td>{c.source}</td>
+                <td><span class="small muted">{c.method}</span></td>
+                <td>{c.measuredAt}</td>
+                <td><span class="tag">{c.confidence}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted mt-2">
+        The ledger JSON is available in the repository. Run <code>castor stats --verify</code> to
+        re-derive with the projection cache disabled and fail on drift.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap cta-band">
+    <div class="stack stack--sm">
+      <span class="section-index">Next</span>
+      <h2>Want the same receipts for your repo?</h2>
+      <p class="lede">The X-ray measures your workload, not ours. Five days, three candidates, one report.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/services/inference/">Book the X-ray</a>
+      <a class="btn btn--ghost" href="/contact/">Ask a question</a>
+    </div>
+  </section>
+</Layout>

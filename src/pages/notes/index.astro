@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { NOTES } from '../../data/notes';
+---
+
+<Layout
+  title="Field notes — measured deployment notes | Castor"
+  description="Notes from the bench: peak vs average throughput, vendor vs independent benchmarks, and what actually fits on a 24 GB card."
+  canonicalPath="/notes/"
+>
+  <section class="section section--tight">
+    <div class="wrap">
+      <span class="kicker">Field notes</span>
+      <h1 class="mt-2">Notes from the bench.</h1>
+      <p class="lede mt-2">
+        Short, data-backed notes about local inference, agent workloads, and the difference between
+        a benchmark and a deployment. No changelog, no thought leadership.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="stack">
+        {NOTES.map((note) => (
+          <a class="card" href={`/notes/${note.slug}/`} style="text-decoration:none;">
+            <div class="row" style="justify-content:space-between;">
+              <span class="card-kicker">{note.dateLabel}</span>
+              <span class="mono small muted">{note.reading}</span>
+            </div>
+            <h2 class="card-title">{note.title}</h2>
+            <p class="small muted">{note.summary}</p>
+            <span class="mono small" style="color:var(--amber);">Read the note →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

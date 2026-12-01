@@ -1,0 +1,252 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { SITE } from '../../data/site';
+
+const faq = [
+  {
+    q: 'Does my code leave the building?',
+    a: 'The bulk tool output — file reads, grep results, test logs — stays on your machine. The frontier model receives the plan and the short result Castor returns, which can include a diff. If a diff cannot leave, choose the sovereign pilot, where the orchestrator is local too.',
+  },
+  {
+    q: 'Which clients register with one command?',
+    a: 'Claude Code and Antigravity. Cursor, Codex, and other stdio MCP clients use the standard MCP config; we walk through it in the rollout. opencode, goose, and aider can act as local orchestrators in a sovereign deployment.',
+  },
+  {
+    q: 'What GPU do I need?',
+    a: '24 GB of VRAM is the practical floor for a 27B model at 4-bit with a usable context. 16 GB works with a low-bit 27B or a smaller model. The free review will tell you if your card is enough.',
+  },
+  {
+    q: 'How much does it actually save?',
+    a: 'It depends on your cache hit rate and your cloud tier. The calculator on the home page uses your numbers. The 88-day ledger measured $0.0033 per million local tokens against $0.555 per million at Sonnet list — 171× lower marginal cost, before hardware amortisation.',
+  },
+  {
+    q: 'Can we start without a rollout?',
+    a: 'Yes. The engine is open source and the install is one command. The rollout is for teams that want the engine profile, routing, sandbox policy, and telemetry wired for them, with a support window.',
+  },
+];
+
+const faqPage = {
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const service = {
+  '@type': 'Service',
+  name: 'Castor hybrid deployment rollout',
+  serviceType: 'Local AI coding-agent deployment',
+  provider: { '@type': 'Organization', name: 'Castor Technologies' },
+  offers: { '@type': 'Offer', price: '5500', priceCurrency: 'USD' },
+};
+---
+
+<Layout
+  title="Hybrid rollout — frontier brain, local hands | Castor"
+  description="Keep Claude Code, Antigravity, Cursor, or Codex as the architect. Run the file, shell, search, and test loop on your own GPU. Fixed-scope rollout, $5,500."
+  canonicalPath="/services/hybrid/"
+  jsonLd={[service, faqPage]}
+>
+  <section class="section section--tight">
+    <div class="wrap">
+      <span class="kicker">Hybrid deployment</span>
+      <h1 class="mt-2">Frontier brain. Local hands.</h1>
+      <p class="lede mt-2">
+        Keep the cloud model for the plan, the review, and the judgement call. Put the file reads,
+        greps, edits, and test runs on a 24 GB card in your office. The cloud context stays clean;
+        the token bill stops compounding.
+      </p>
+      <div class="btn-row mt-3">
+        <a class="btn btn--primary" href="/contact/?offer=hybrid">Plan a $5,500 rollout</a>
+        <a class="btn btn--ghost" href="#install">Install it yourself first</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">How it works</span>
+          <h2>One dispatch. Two machines. One loop.</h2>
+        </div>
+        <p class="section-lede">
+          The frontier model writes a scoped task. Castor holds a slot, runs the worker against
+          your local engine, and returns the short result. The cloud never sees the raw tool churn.
+        </p>
+      </div>
+
+      <div class="flow">
+        <div class="flow-row">
+          <span class="flow-key">Cloud</span>
+          <div class="flow-val"><strong>Architect</strong>Claude Code, Antigravity, Cursor, or Codex plans the change and reviews the diff.</div>
+        </div>
+        <div class="flow-row">
+          <span class="flow-key">MCP · stdio</span>
+          <div class="flow-val"><strong>Castor</strong>Three tools: coworker, task, server. The dispatch is scoped; the worker is sandboxed.</div>
+        </div>
+        <div class="flow-row">
+          <span class="flow-key">Loopback</span>
+          <div class="flow-val"><strong>Engine</strong>vLLM, llama.cpp, SGLang, Ollama, or LM Studio on <code>127.0.0.1:18020</code>.</div>
+        </div>
+        <div class="flow-row">
+          <span class="flow-key">Local</span>
+          <div class="flow-val"><strong>Worker</strong>Reads, greps, edits, runs the suite, checks the AST, returns the result.</div>
+        </div>
+      </div>
+
+      <div class="callout mt-3">
+        The cloud model still sees the plan and the short result. If a diff cannot leave, the
+        sovereign deployment is the right shape.
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Included</span>
+          <h2>What the rollout wires for you.</h2>
+        </div>
+        <p class="section-lede">
+          Five days, up to 10 seats. The goal is a working setup your team can use on Monday, with
+          the telemetry to prove it is doing what you think.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <ul class="checklist">
+          <li>Castor install and MCP registration for the team</li>
+          <li>Engine profile for your card and model</li>
+          <li>Workspace skeleton and prefix-cache-friendly prompts</li>
+          <li>Sandbox policy for your repositories and shell rules</li>
+        </ul>
+        <ul class="checklist">
+          <li>Team routing and concurrency limits</li>
+          <li>Telemetry: tokens, cache hit, tool success, cost counterfactual</li>
+          <li>Runbook for restarts, model swaps, and upgrades</li>
+          <li>30 days of support after handover</li>
+        </ul>
+      </div>
+
+      <div class="card-grid mt-3">
+        <div class="card">
+          <span class="card-kicker">Price</span>
+          <div class="card-price">$5,500</div>
+          <p class="small">Fixed scope, up to 10 seats, remote delivery. Hardware is not included.</p>
+          <a class="btn btn--primary" href="/contact/?offer=hybrid">Plan the rollout</a>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Team license</span>
+          <div class="card-price">$29 <span class="small muted">/ seat / month</span></div>
+          <p class="small">Packaged hybrid deployment, minimum 5 seats. The open-source engine stays free under AGPL-3.0.</p>
+          <a class="btn btn--ghost" href="/contact/?offer=team">Talk license</a>
+        </div>
+        <div class="card card--dark">
+          <span class="card-kicker">Not sure?</span>
+          <div class="card-price">Free review</div>
+          <p class="small">Thirty minutes on your stack, your card, and your workload. If local is not worth it, we say so.</p>
+          <a class="btn btn--primary" href="/contact/">Book the review</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Support matrix</span>
+          <h2>What registers today, and what needs config.</h2>
+        </div>
+        <p class="section-lede">
+          No logo row without a path. This is the actual client support at v1.6.0.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Client</th><th>Registration</th><th>Status</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>Claude Code</td><td><code>castor install --client claude</code></td><td>Supported</td><td>Writes <code>~/.claude.json</code>.</td></tr>
+            <tr><td>Antigravity</td><td><code>castor install --client antigravity</code></td><td>Supported</td><td>Writes <code>~/.gemini/config/mcp_config.json</code>.</td></tr>
+            <tr><td>Cursor</td><td>Manual stdio MCP config</td><td>Documented</td><td>No installer target; the standard MCP block works.</td></tr>
+            <tr><td>Codex</td><td>Manual stdio MCP config</td><td>Documented</td><td>No installer target; the standard MCP block works.</td></tr>
+            <tr><td>opencode / goose / aider</td><td>Local orchestrator</td><td>Sovereign pilot</td><td>These hosts can run the whole loop locally, with no cloud architect.</td></tr>
+            <tr><td>Any stdio MCP client</td><td>Standard config</td><td>Supported</td><td>Three tools over stdio; no network listener.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="wrap split">
+      <div class="split-copy">
+        <span class="section-index">Try it first</span>
+        <h2>One command. No config file.</h2>
+        <p class="section-lede">
+          Install the MCP server, point it at your engine, and ask your cloud agent to use Castor.
+          If your engine is not on the default loopback port, set <code>CASTOR_BASE_URL</code>.
+        </p>
+        <ul class="checklist">
+          <li>24 GB VRAM for a 27B model at 4-bit; 16 GB for a low-bit 27B</li>
+          <li>Node 22+ for the npm shim; native Rust binary underneath</li>
+          <li>vLLM, llama.cpp, Ollama, LM Studio, or any OpenAI-compatible <code>/v1</code></li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn--dark" href={SITE.github}>GitHub</a>
+          <a class="btn btn--ghost" href={SITE.npm}>npm</a>
+        </div>
+      </div>
+      <div class="instrument">
+        <div class="instrument-head"><strong>Quickstart</strong><span>60 seconds</span></div>
+        <div class="instrument-body stack stack--sm">
+          <div>
+            <div class="inst-label">1 · install and register</div>
+            <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">npx -y mcp-castor install --client all</pre>
+          </div>
+          <div>
+            <div class="inst-label">2 · verify the engine</div>
+            <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">castor server status</pre>
+          </div>
+          <div>
+            <div class="inst-label">3 · inspect the ledger</div>
+            <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">castor stats</pre>
+          </div>
+        </div>
+        <div class="instrument-foot"><span>MCP over stdio</span><span>engine :18020 · status :18021 · proxy :18022</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap narrow">
+      <span class="section-index">FAQ</span>
+      <h2 class="mt-2">Before you wire it in.</h2>
+      <div class="stack mt-3">
+        {faq.map((item) => (
+          <div>
+            <h3 style="font-size:1.05rem;">{item.q}</h3>
+            <p class="small muted mt-1">{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap cta-band">
+    <div class="stack stack--sm">
+      <span class="section-index">Next</span>
+      <h2>Put the loop on your card.</h2>
+      <p class="lede">Start with the free review, or install it yourself and bring us the numbers.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/contact/?offer=hybrid">Plan a rollout</a>
+      <a class="btn btn--ghost" href="/contact/">Book a review</a>
+    </div>
+  </section>
+</Layout>

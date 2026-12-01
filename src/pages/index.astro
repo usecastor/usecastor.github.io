@@ -1,33 +1,432 @@
 ---
-// Castor V3 — Flagship single-author homepage.
-// Four cinematic acts, each an isolated React 19 island:
-//   ACT 1  HeroCinema       (client:load — LCP above-the-fold)
-//   ACT 2  DualEngineBeam   (client:visible)
-//   ACT 3  SavingsInstrument(client:visible)
-//   ACT 4  DeployDeck       (client:visible)
-// plus the sleek dark-glass Header and minimal obsidian Footer.
-
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import HeroCinema from '../components/v3/HeroCinema';
-import DualEngineBeam from '../components/v3/DualEngineBeam';
-import SavingsInstrument from '../components/v3/SavingsInstrument';
-import DeployDeck from '../components/v3/DeployDeck';
+import Finder from '../components/Finder.astro';
+import Calculator from '../components/Calculator.astro';
+import LedgerTabs from '../components/LedgerTabs.astro';
+import ServiceCards from '../components/ServiceCards.astro';
+import { SITE, LEDGER, INDEPENDENT_BENCH, FAQ } from '../data/site';
+import { RECIPES } from '../data/recipes';
 
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const fmt = (n: number) => n.toLocaleString('en-US');
+
+const faqPage = {
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const services = {
+  '@type': 'ItemList',
+  name: 'Castor deployment services',
+  itemListElement: [
+    { '@type': 'Service', name: 'Deployment X-ray', offers: { '@type': 'Offer', price: '2500', priceCurrency: 'USD' } },
+    { '@type': 'Service', name: 'Performance sprint', offers: { '@type': 'Offer', price: '8500', priceCurrency: 'USD' } },
+    { '@type': 'Service', name: 'Sovereign pilot', offers: { '@type': 'Offer', price: '18000', priceCurrency: 'USD' } },
+  ],
+};
 ---
 
 <Layout
-  title="Castor — Cloud + Local Hybrid & 100% Local AI Coding Agents on Your GPU"
-  description="Pair Claude Code, Cursor, or Gemini with your own GPU, or run 100% local and air-gapped. Open-source engine, session KV cache at 93.8% hit, plus turnkey GPU & vLLM setup for teams."
+  title="Castor — the deployment bench for coding agents"
+  description="Hybrid and sovereign deployments for coding agents. Frontier reasoning in the cloud; file, shell, search, and test work on your GPU. 88-day ledger, independent benchmarks, fixed-scope services."
+  jsonLd={[faqPage, services]}
 >
-  <Header />
-  <main id="main-content">
-    <HeroCinema client:load base={base} />
-    <DualEngineBeam client:visible />
-    <SavingsInstrument client:visible />
-    <DeployDeck client:visible />
-  </main>
-  <Footer />
+  <!-- ── Hero ─────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="kicker">Deployment bench for coding agents</span>
+        <h1>Keep your frontier model. Put your local GPU to work.</h1>
+        <p class="hero-lede">
+          We deploy, tune, and prove coding agents on your hardware — hybrid today, sovereign as a
+          fixed-scope pilot. The frontier model plans. File reads, edits, searches, and tests run on
+          your GPU at $0.0033 per million tokens.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/contact/">Book a deployment review</a>
+          <a class="btn btn--ghost" href="#install">Run the 60-second install</a>
+        </div>
+        <div class="hero-note">
+          <span>88-day ledger</span>
+          <span>{LEDGER.totalTokensDisplay} tokens</span>
+          <span>{fmt(LEDGER.toolCalls)} tool calls</span>
+          <span>{LEDGER.toolSuccessPct}% success</span>
+        </div>
+      </div>
+
+      <div class="stack stack--sm">
+      <aside class="instrument" aria-label="Live ledger snapshot">
+        <div class="instrument-head">
+          <strong>Ledger snapshot</strong>
+          <span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span>
+        </div>
+        <div class="inst-grid">
+          <div class="inst-stat">
+            <div class="inst-label">Processed locally</div>
+            <div class="inst-num">{LEDGER.totalTokensDisplay}</div>
+            <div class="inst-sub">{fmt(LEDGER.turns)} turns · {fmt(LEDGER.sessions)} sessions</div>
+          </div>
+          <div class="inst-stat">
+            <div class="inst-label">Decode</div>
+            <div class="inst-num inst-num--amber">{LEDGER.decodeTps}<span class="inst-unit"> tok/s</span></div>
+            <div class="inst-sub">token-weighted · 88 days</div>
+          </div>
+          <div class="inst-stat">
+            <div class="inst-label">KV cache hit</div>
+            <div class="inst-num">{LEDGER.cacheHitPct}%</div>
+            <div class="inst-sub">{LEDGER.cachedTokensDisplay} of 3.16B eligible</div>
+          </div>
+          <div class="inst-stat">
+            <div class="inst-label">Local marginal cost</div>
+            <div class="inst-num" style="color:#ff9a62;">${LEDGER.localPerMillionUsd.toFixed(4)}</div>
+            <div class="inst-sub">per 1M tokens · electricity</div>
+          </div>
+        </div>
+        <div class="instrument-body">
+          <div class="bars">
+            <div class="bar-row"><span>bash</span><div class="bar-track"><div class="bar-fill" style="width:43%"></div></div><span class="bar-num">43.0%</span></div>
+            <div class="bar-row"><span>read_file</span><div class="bar-track"><div class="bar-fill" style="width:24.9%"></div></div><span class="bar-num">24.9%</span></div>
+            <div class="bar-row"><span>edit_file</span><div class="bar-track"><div class="bar-fill" style="width:12.4%"></div></div><span class="bar-num">12.4%</span></div>
+            <div class="bar-row"><span>search_code</span><div class="bar-track"><div class="bar-fill" style="width:7.5%"></div></div><span class="bar-num">7.5%</span></div>
+          </div>
+        </div>
+        <div class="instrument-foot">
+          <span>{LEDGER.gpu}</span>
+          <span>{LEDGER.model} · {LEDGER.engine}</span>
+        </div>
+      </aside>
+      <p class="small muted">Engine-reported vLLM metrics; backfilled turns are labelled. No synthetic trace.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── The split ────────────────────────────────────────────────── -->
+  <section class="section" id="split">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">01 — The split</span>
+          <h2>Your frontier model should think. Not grep.</h2>
+        </div>
+        <p class="section-lede">
+          A cloud agent re-bills the same files, logs, and test output on every turn. Castor splits
+          the loop: the frontier model keeps the plan and the review; the local model does the
+          reading, editing, searching, and testing inside a sandbox. The cloud sees a short result,
+          not a repository dump.
+        </p>
+      </div>
+
+      <div class="split">
+        <div class="split-copy">
+          <div class="flow">
+            <div class="flow-row">
+              <span class="flow-key">Cloud</span>
+              <div class="flow-val">
+                <strong>Architect</strong>
+                Plans the change, reviews the diff, makes the judgement call.
+              </div>
+            </div>
+            <div class="flow-row">
+              <span class="flow-key">Local</span>
+              <div class="flow-val">
+                <strong>Worker</strong>
+                Reads files, greps, edits, runs the suite, reports the result.
+              </div>
+            </div>
+            <div class="flow-row">
+              <span class="flow-key">Boundary</span>
+              <div class="flow-val">
+                <strong>5-layer sandbox</strong>
+                Path containment, shell scanner, AST gate, binary sniffer, loopback-only engine.
+              </div>
+            </div>
+            <div class="flow-row">
+              <span class="flow-key">Result</span>
+              <div class="flow-val">
+                <strong>Short and verified</strong>
+                The cloud context stays clean; the token bill stops compounding.
+              </div>
+            </div>
+          </div>
+          <p class="small muted">
+            The open-source engine is free under AGPL-3.0. The services are how we pay for the work:
+            deployment, tuning, hardening, and support.
+          </p>
+        </div>
+
+        <div class="stack">
+          <a class="card" href="/services/hybrid/">
+            <span class="card-kicker">Mode 01 · available today</span>
+            <h3 class="card-title">Hybrid</h3>
+            <p class="small">
+              Frontier brain, local hands. Claude Code, Antigravity, Cursor, or Codex keeps the
+              plan; Castor runs the loop on a 24 GB card.
+            </p>
+            <span class="mono small" style="color:var(--amber);">$5,500 rollout →</span>
+          </a>
+          <a class="card" href="/services/sovereign/">
+            <span class="card-kicker">Mode 02 · pilot engagement</span>
+            <h3 class="card-title">Sovereign</h3>
+            <p class="small">
+              Everything inside your walls. Air-gapped build, local orchestrator, hash-chained
+              audit ledger, egress attestation. Fixed-scope pilot.
+            </p>
+            <span class="mono small" style="color:var(--amber);">$18,000 pilot →</span>
+          </a>
+          <a class="card" href="/services/inference/">
+            <span class="card-kicker">Mode 03 · service only</span>
+            <h3 class="card-title">Inference tuning</h3>
+            <p class="small">
+              Keep your agent. We find the right engine, quantisation, and context recipe for your
+              GPU, then prove it on your workload.
+            </p>
+            <span class="mono small" style="color:var(--amber);">$2,500 X-ray →</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Receipts ─────────────────────────────────────────────────── -->
+  <section class="section section--paper" id="receipts">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">02 — The receipts</span>
+          <h2>Eighty-eight days. Not a demo.</h2>
+        </div>
+        <p class="section-lede">
+          This is the actual session ledger from the RTX 3090 that runs this site's benchmark
+          workload: {LEDGER.totalTokensDisplay} tokens, {fmt(LEDGER.turns)} turns, {fmt(LEDGER.toolCalls)}{' '}
+          tool calls. Engine-reported timings, labelled backfill, and every assumption published.
+        </p>
+      </div>
+      <LedgerTabs />
+      <div class="row mt-3">
+        <a class="btn btn--ghost" href="/proof/">Read the full ledger and method</a>
+        <a class="btn btn--ghost" href="/notes/peak-vs-average/">Why 127 tok/s and 111.2 tok/s are both true</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Deployment bench ─────────────────────────────────────────── -->
+  <section class="section" id="bench">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">03 — The bench</span>
+          <h2>Pick the card. We'll show you the recipe.</h2>
+        </div>
+        <p class="section-lede">
+          HyperQwen, ninfer, vLLM, llama.cpp, and the community builds worth running. Every card
+          carries an evidence badge and a caveat. No recipe without a source; no throughput number
+          without a method.
+        </p>
+      </div>
+      <Finder />
+      <div class="row mt-3">
+        <a class="btn btn--ghost" href="/deployments/">Browse all {RECIPES.length} recipes</a>
+        <a class="btn btn--ghost" href="/services/inference/">Have us validate one</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Services ─────────────────────────────────────────────────── -->
+  <section class="section section--paper" id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">04 — Services</span>
+          <h2>Three ways to deploy. Fixed scope, published price.</h2>
+        </div>
+        <p class="section-lede">
+          Start with a free review. If the numbers do not support local, we say so. If they do, the
+          X-ray becomes the first paid step and the fee is credited toward the sprint.
+        </p>
+      </div>
+      <ServiceCards ids={['xray', 'sprint', 'sovereign']} />
+      <div class="row mt-3">
+        <a class="btn btn--primary" href="/contact/">Book the free review</a>
+        <a class="btn btn--ghost" href="/pricing/">See every price and exclusion</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Proof ────────────────────────────────────────────────────── -->
+  <section class="section" id="proof">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">05 — Proof</span>
+          <h2>Independent numbers, next to the vendor column.</h2>
+        </div>
+        <p class="section-lede">
+          SWE-bench Verified is saturated at the frontier and was archived by Vals in September
+          2026. It is still the cleanest public discriminator for a single-GPU model. We publish
+          the independent run and the vendor card separately — never blended.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>Model</th><th>Lab</th><th class="num">SWE-bench Verified</th><th class="num">Cost / test</th><th>Note</th></tr>
+          </thead>
+          <tbody>
+            {INDEPENDENT_BENCH.map((row) => (
+              <tr class:list={[row.highlight && 'is-highlight']}>
+                <td>{row.model}</td>
+                <td>{row.lab}</td>
+                <td class="num">{row.score.toFixed(1)}%</td>
+                <td class="num">${row.cost.toFixed(2)}</td>
+                <td>{row.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout mt-3">
+        <strong>The number that matters for a 24 GB card:</strong> Qwen3.8-27B scores 86.0% on
+        Vals' independent Mini-SWE-agent harness. The vendor card reports 73.0 on Terminal-Bench 2.1;
+        Vals measured 58.4. The gap is why we run your workload before we recommend a stack.{' '}
+        <a href="/notes/vendor-vs-independent/">Read the benchmark note →</a>
+      </div>
+
+      <div class="row mt-3">
+        <a class="btn btn--ghost" href="/proof/#benchmarks">Full benchmark table</a>
+        <a class="btn btn--ghost" href="/proof/#method">Method and sources</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Sovereign ────────────────────────────────────────────────── -->
+  <section class="section section--dark" id="sovereign">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">06 — Sovereign</span>
+          <h2>For teams that cannot send code out.</h2>
+        </div>
+        <p class="section-lede">
+          A sovereign deployment is a pilot, not a checkbox. We build the air-gapped stack with
+          you: the local orchestrator, the audit ledger, the egress test, and the runbook. The
+          open-source core runs today; the enterprise packaging is the engagement.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="stack">
+          <h3>Included in the pilot</h3>
+          <ul class="checklist">
+            <li>Build profile with outbound web tools excluded</li>
+            <li>Local orchestrator integration: opencode, goose, aider, or yours</li>
+            <li>Hash-chained audit ledger with a verification command</li>
+            <li>Egress attestation: socket capture, loopback-only ports, signed runbook</li>
+            <li>SSO/SAML integration for the pilot seats</li>
+            <li>90 days of support and a handover</li>
+          </ul>
+          <div class="btn-row mt-2">
+            <a class="btn btn--primary" href="/contact/?offer=sovereign">Scope a sovereign pilot</a>
+            <a class="btn btn--ghost" style="border-color:var(--instrument-line); color:var(--instrument-ink);" href="/security/">Read the security model</a>
+          </div>
+        </div>
+        <div class="stack">
+          <h3>Ships today</h3>
+          <ul class="checklist">
+            <li>Open-source Castor core under AGPL-3.0</li>
+            <li>No telemetry beacon and no auto-updater</li>
+            <li>Engine, status, and proxy ports bound to loopback</li>
+            <li>Append-only JSONL session ledger</li>
+            <li>5-layer path sandbox, shell scanner, AST gate</li>
+            <li>137 sandbox vectors: 123 blocked, 14 allowed</li>
+          </ul>
+          <p class="small" style="color:var(--instrument-muted);">
+            That distinction is deliberate. We label what is in the binary and what the pilot
+            delivers. An auditor should never have to guess which one a sentence means.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Calculator ───────────────────────────────────────────────── -->
+  <section class="section" id="math">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">07 — The math</span>
+          <h2>Run the math on your team.</h2>
+        </div>
+        <p class="section-lede">
+          Cache-aware, tiered, and honest about hardware. Change the cloud model, the cache hit
+          rate, the local share, and the GPU price. The default is Sonnet 5.5 at list, not the most
+          expensive model on the board.
+        </p>
+      </div>
+      <Calculator />
+    </div>
+  </section>
+
+  <!-- ── Install ──────────────────────────────────────────────────── -->
+  <section class="section section--paper" id="install">
+    <div class="wrap split">
+      <div class="split-copy">
+        <span class="section-index">08 — Install</span>
+        <h2>Sixty seconds to a local worker.</h2>
+        <p class="section-lede">
+          Install the MCP server, point it at your engine, and ask your cloud agent to use Castor.
+          The default engine endpoint is <code>127.0.0.1:18020</code>; if yours is elsewhere, set
+          <code>CASTOR_BASE_URL</code>.
+        </p>
+        <ul class="checklist">
+          <li>Node 22+ for the npm shim; the binary is a native Rust build</li>
+          <li>24 GB VRAM for a 27B model at 4-bit; 16 GB for a low-bit 27B</li>
+          <li>vLLM, llama.cpp, Ollama, LM Studio, or any OpenAI-compatible <code>/v1</code></li>
+          <li>Windows, Linux, or macOS</li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn--dark" href={SITE.github}>GitHub</a>
+          <a class="btn btn--ghost" href={SITE.npm}>npm</a>
+        </div>
+      </div>
+      <div class="instrument">
+        <div class="instrument-head"><strong>Quickstart</strong><span>copy each block</span></div>
+        <div class="instrument-body stack stack--sm">
+          <div>
+            <div class="inst-label">1 · install and register</div>
+            <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">npx -y mcp-castor install --client all</pre>
+          </div>
+          <div>
+            <div class="inst-label">2 · verify the engine</div>
+            <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">castor server status</pre>
+          </div>
+          <div>
+            <div class="inst-label">3 · inspect the ledger</div>
+            <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">castor stats</pre>
+          </div>
+        </div>
+        <div class="instrument-foot"><span>MCP over stdio</span><span>engine :18020 · status :18021 · proxy :18022</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Final CTA ────────────────────────────────────────────────── -->
+  <section class="wrap cta-band">
+    <div class="stack stack--sm">
+      <span class="section-index">09 — Next</span>
+      <h2>Bring us your GPU. We'll bring the receipts.</h2>
+      <p class="lede">
+        A 30-minute review, no deck. Tell us the card, the model, the agent, and the workload.
+        We'll tell you whether local is worth it — and what it would take.
+      </p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/contact/">Book a deployment review</a>
+      <a class="btn btn--ghost" href={`mailto:${SITE.email}`}>Email us</a>
+    </div>
+  </section>
 </Layout>
