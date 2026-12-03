@@ -2,9 +2,10 @@
 
 The public site for **Castor**, the deployment bench for coding agents.
 
-Static Astro site: warm paper, graphite ink, one signal accent, and dark instrument
-panels reserved for real telemetry. No gradients, no glows, no scroll hijacking,
-no synthetic "AI" terminal.
+Static Astro site in the **Alpine Mineral & Glacial Cobalt** design system: bright
+glacial alabaster ground, deep slate granite ink, glacial cobalt accent, and
+dark alpine-night instrument panels reserved for real telemetry. No synthetic
+"AI" terminal, no glow slop.
 
 ## Stack
 
@@ -76,17 +77,17 @@ On Windows, the scripts run without POSIX env syntax. The old
 
 ## Design system
 
-- **Paper:** `#f4f1ea` ground, `#fffdf8` sheet, `#eeeadf` recessed.
-- **Ink:** `#121419` / `#3e4550` / `#626a78`.
-- **Signal:** International Orange `#c2410c`; cobalt `#1d4ed8` only for the cloud side.
-- **Instrument:** `#0b0d12` panels, 1px hairline, no glow.
+- **Ground:** `#f7f9fc` alabaster ground, `#ffffff` surface, `#edf2f7` recessed, `#e2e8f0` stone.
+- **Ink:** `#0b1324` / `#334155` / `#526075`.
+- **Accent:** Glacial Cobalt `#0f52ee` (`#0a3ec2` hover, `#e8f0fe` soft).
+- **Instrument:** `#0a101d` alpine-night panels (`#111a2e` / `#17233b`), 1px hairline, `#38bdf8` river accent, `#34d399` ok.
 - **Type:** Archivo display; IBM Plex Sans body; IBM Plex Mono numerals. Sentence case;
   body ≥16px; labels ≥11px and never the only carrier of meaning.
-- **Layout:** 12-column mental model, asymmetric 7/5 or 8/4, hairline rules, 3px radius.
+- **Layout:** 12-column mental model, asymmetric 7/5 or 8/4, hairline rules, 8–16px radius.
 - **Motion:** CSS transitions only, 120–240ms; `prefers-reduced-motion` respected.
 
-The homepage and the benchmark/proof page use the same language: paper for the
-argument, dark instrument only where real data lives.
+The homepage and subpages share the same language: glacial alabaster for the
+argument, dark alpine-night instrument panels only where real data lives.
 
 ## Deploy
 
