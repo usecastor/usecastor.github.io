@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import PageArt from '../../components/PageArt.astro';
 import { NOTES } from '../../data/notes';
+import { LEDGER } from '../../data/site';
 
 const featured = NOTES.find((n) => n.featured) || NOTES[0];
 const rest = NOTES.filter((n) => n.slug !== featured.slug);
@@ -23,7 +24,7 @@ const categories = ['All', 'Economics', 'Security', 'Architecture', 'Inference',
       </p>
       <div class="hero-note mt-3">
         <span>{NOTES.length} articles</span>
-        <span>Measured 88-day telemetry</span>
+        <span>Measured {LEDGER.days}-day telemetry</span>
         <span>Updated for late-2026 hardware &amp; models</span>
       </div>
     </div>

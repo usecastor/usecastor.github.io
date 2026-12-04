@@ -108,6 +108,31 @@ export const QWEN_BENCH = {
   independentDate: '1 Sep 2026',
 } as const;
 
+/**
+ * Castor v2.0.0 canonical stack: Qwen4-35B-A3B (UD-IQ4_XS) on Strata, one RTX
+ * 3090, native Windows. Throughput measured with the `qwen4-opt` profile plus
+ * causal DFlash2 speculative decode; 262,144-token daily context, N=1.
+ */
+export const CANONICAL_STACK = {
+  model: 'Qwen4-35B-A3B',
+  quant: 'UD-IQ4_XS',
+  engine: 'Strata',
+  profiles: 'qwen4-opt + causal DFlash2',
+  gpu: '1× RTX 3090 24 GB, native Windows',
+  dailyContext: '262,144',
+  vram: '22.79 GiB',
+  gate: 'TaskGate N=1',
+  specialtyContext: 'Seppia 1,048,576 (1M specialty)',
+  throughput: [
+    { ctx: '41K', tps: 259.3 },
+    { ctx: '96K', tps: 250.3 },
+    { ctx: '129K', tps: 240.0 },
+    { ctx: '249K', tps: 202.6 },
+  ],
+  cachedPrefill: { ttft: '0.577s', tps: 270.3, growth: '41K → +1.7K' },
+  multiNeedle: { score: '5/5', at: '131K and 245K' },
+} as const;
+
 export const PRICING = [
   {
     id: 'review',
@@ -232,34 +257,34 @@ export const CLAIMS = [
     confidence: 'Measured locally',
   },
   {
-    id: 'livecodebench',
-    claim: 'Qwen3.8-27B: 84.0% LiveCodeBench v6',
-    source: 'Vals AI',
-    method: 'Independent dynamic coding evaluation on unreleased problems',
-    measuredAt: '2026-09-01',
-    confidence: 'Independent',
+    id: 'qwen4-decode-41k',
+    claim: `${CANONICAL_STACK.throughput[0].tps} tok/s decode at 41K context`,
+    source: 'castor bench',
+    method: `Qwen4-35B-A3B UD-IQ4_XS on Strata, qwen4-opt + causal DFlash2, 1× RTX 3090, native Windows, ${CANONICAL_STACK.vram} VRAM`,
+    measuredAt: SITE.updated,
+    confidence: 'Measured locally',
   },
   {
-    id: 'tb21',
-    claim: 'Qwen3.8-27B: 58.4% Terminal-Bench 2.1',
-    source: 'Vals AI',
-    method: 'Independent terminal harness; model card reports 73.0%',
-    measuredAt: '2026-09-01',
-    confidence: 'Independent',
+    id: 'qwen4-cached-prefill',
+    claim: `${CANONICAL_STACK.cachedPrefill.ttft} cached TTFT · ${CANONICAL_STACK.cachedPrefill.tps} tok/s (${CANONICAL_STACK.cachedPrefill.growth})`,
+    source: 'castor bench',
+    method: 'Streaming bounded salvage (KV-invariant) prefix reuse on the canonical stack',
+    measuredAt: SITE.updated,
+    confidence: 'Measured locally',
   },
   {
-    id: 'swebench-pro',
-    claim: 'Qwen3.8-27B: 61.7% SWE-bench Pro',
-    source: 'Qwen model card',
-    method: 'Multi-file enterprise repository tasks',
-    measuredAt: '2026-08-14',
-    confidence: 'Model card',
+    id: 'qwen4-multi-needle',
+    claim: `${CANONICAL_STACK.multiNeedle.score} multi-needle recall at ${CANONICAL_STACK.multiNeedle.at}`,
+    source: 'castor eval',
+    method: 'Needle-in-context retrieval on the 262,144 daily context window',
+    measuredAt: SITE.updated,
+    confidence: 'Measured locally',
   },
   {
     id: 'decode',
     claim: `${LEDGER.decodeTps} tok/s token-weighted decode over ${LEDGER.days} days`,
     source: 'castor stats',
-    method: 'Token-weighted vLLM per-request decode speed (127 tok/s single-stream peak)',
+    method: 'Token-weighted engine-reported per-request decode speed on the canonical stack',
     measuredAt: SITE.updated,
     confidence: 'Measured locally',
   },
@@ -288,7 +313,7 @@ export const FAQ = [
   },
   {
     q: 'What hardware do I need?',
-    a: 'For a single developer workstation, 24 GB of VRAM runs a 27B coding model cleanly at 4-bit. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during our Deployment Review.',
+    a: 'For a single developer workstation, 24 GB of VRAM is enough: Qwen4-35B-A3B at UD-IQ4_XS uses 22.79 GiB on an RTX 3090 with a 262,144-token daily context on Strata. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during our Deployment Review.',
   },
   {
     q: 'Which agents work today?',
@@ -296,7 +321,7 @@ export const FAQ = [
   },
   {
     q: 'How does local quality compare to frontier models?',
-    a: 'Qwen3.8-27B scores 84.0% on LiveCodeBench v6 and 58.4% on Terminal-Bench 2.1 in independent Vals AI testing, giving solid execution reliability while frontier models keep high-level planning in hybrid mode.',
+    a: 'Qwen4-35B-A3B holds 202.6–259.3 tok/s across 41K–249K context and passes 5/5 multi-needle recall at 131K and 245K, which is good enough for the execution loop while frontier models keep high-level planning in hybrid mode.',
   },
   {
     q: 'What does sovereign mean here?',

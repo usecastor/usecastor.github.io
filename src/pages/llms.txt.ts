@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, INDEPENDENT_BENCH, PRICING } from '../data/site';
+import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, PRICING } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -12,13 +12,17 @@ export const GET: APIRoute = () => {
   lines.push('## What Castor is');
   lines.push('');
   lines.push(
-    'Castor builds private LLM infrastructure without the cloud tax. Four core offers: (1) Cloud-to-private migration and GPU sizing, (2) Inference tuning and GPU saturation (vLLM/SGLang prefix caching, quantization, continuous batching), (3) Castor Hybrid (frontier reasoning in the cloud; file, shell, search, and test work on local or VPC GPUs inside a 5-layer sandbox), and (4) Castor Sovereign (air-gapped coding and analyst systems pairing minimal auditable local harnesses such as pi or OpenCode with Castor and on-prem serving).',
+    'Castor builds private LLM infrastructure without the cloud tax. The worker speaks a backend-agnostic OpenAI wire contract: Strata, Seppia, llama.cpp, vLLM, SGLang, Ollama, or any OpenAI API, with a flat `config.json` (deny_unknown_fields, extra_body), native Windows and POSIX support (zero WSL), a FIFO TaskGate (N=1 default), Job Object / POSIX tree kill with 2s drain, streaming bounded salvage (KV-invariant), and an 85% observation mask. Four core offers: (1) Cloud-to-private migration and GPU sizing, (2) Inference tuning and GPU saturation (prefix caching, quantization, continuous batching), (3) Castor Hybrid (frontier reasoning in the cloud; file, shell, search, and test work on local or VPC GPUs inside a 5-layer sandbox), and (4) Castor Sovereign (air-gapped coding and analyst systems pairing minimal auditable local harnesses such as pi or OpenCode with Castor and on-prem serving).',
   );
   lines.push('');
   lines.push('## Current ledger');
   lines.push('');
   lines.push(
-    `${LEDGER.windowStart} to ${LEDGER.windowEnd}: ${LEDGER.totalTokensDisplay} tokens, ${LEDGER.turns.toLocaleString('en-US')} turns, ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls (${LEDGER.toolSuccessPct}% success), ${LEDGER.cacheHitPct}% KV cache hit, ${LEDGER.decodeTps} tok/s token-weighted decode, ${LEDGER.prefillTps} tok/s fresh prefill.`,
+    `${LEDGER.windowStart} to ${LEDGER.windowEnd}: ${LEDGER.totalTokensDisplay} tokens, ${LEDGER.turns.toLocaleString('en-US')} turns across ${LEDGER.sessions.toLocaleString('en-US')} sessions, ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls (${LEDGER.toolSuccessPct}% success), ${LEDGER.cacheHitPct}% KV cache hit, ${LEDGER.decodeTps} tok/s token-weighted decode, ${LEDGER.prefillTps} tok/s fresh prefill.`,
+  );
+  lines.push('');
+  lines.push(
+    `Canonical stack: Qwen4-35B-A3B (UD-IQ4_XS) on Strata with qwen4-opt + causal DFlash2, 262,144-token daily context, TaskGate N=1, 22.79 GiB VRAM on one RTX 3090 (native Windows); Seppia serves a 1,048,576-token specialty context. Throughput: ${CANONICAL_STACK.throughput.map((r) => `${r.tps} tok/s @ ${r.ctx}`).join(', ')}; cached TTFT ${CANONICAL_STACK.cachedPrefill.ttft} at ${CANONICAL_STACK.cachedPrefill.tps} tok/s (${CANONICAL_STACK.cachedPrefill.growth}); ${CANONICAL_STACK.multiNeedle.score} multi-needle recall at ${CANONICAL_STACK.multiNeedle.at}.`,
   );
   lines.push(
     `Cloud counterfactual $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} vs $${LEDGER.electricityUsd.toFixed(2)} local electricity; ${LEDGER.netSavingsPct}% below list. Local marginal cost $${LEDGER.localPerMillionUsd.toFixed(4)} per 1M tokens.`,
@@ -32,7 +36,7 @@ export const GET: APIRoute = () => {
     lines.push(`- ${row.model}: ${row.score.toFixed(1)}% ($${row.cost.toFixed(2)}/test) — ${row.note}`);
   }
   lines.push('');
-  lines.push('Vendor vs independent for Qwen3.8-27B: Terminal-Bench 2.1 is 73.0 vendor vs 58.4 independent; LiveCodeBench v6 is 90.3 vs 84.0. Do not blend the columns.');
+  lines.push('Cross-column comparison guidance: independent harness scores often land below model-card numbers for the same model. Do not blend vendor and independent columns; cite the harness.');
   lines.push('');
   lines.push('## Services and prices');
   lines.push('');

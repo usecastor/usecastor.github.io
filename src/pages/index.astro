@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import InferenceStream from '../components/InferenceStream.astro';
-import { SITE, LEDGER, QWEN_BENCH, FAQ } from '../data/site';
+import { SITE, LEDGER, CANONICAL_STACK, FAQ } from '../data/site';
 import { NOTES } from '../data/notes';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -26,12 +26,11 @@ const services = {
   ],
 };
 
-const lcbRow = QWEN_BENCH.independent.find((r) => r.suite === 'LiveCodeBench v6')!;
 const featuredNotes = [
+  NOTES.find((n) => n.slug === 'castor-v2-architecture'),
   NOTES.find((n) => n.slug === 'cutting-enterprise-gpu-waste'),
   NOTES.find((n) => n.slug === 'inside-castor-sandbox'),
   NOTES.find((n) => n.slug === 'prefix-caching-multiplier'),
-  NOTES.find((n) => n.slug === 'sparse-moe-memory-math'),
 ].filter((n): n is NonNullable<typeof n> => Boolean(n));
 ---
 
@@ -141,7 +140,7 @@ const featuredNotes = [
             <div class="stat-cell">
               <div class="stat-val stat-val--accent">{LEDGER.decodeTps} tok/s</div>
               <div class="stat-name">Weighted decode speed</div>
-              <div class="stat-src">127 tok/s single-stream peak</div>
+              <div class="stat-src">259.3 tok/s peak @ 41K on Strata</div>
             </div>
             <div class="stat-cell">
               <div class="stat-val">{LEDGER.cacheHitPct}%</div>
@@ -149,9 +148,9 @@ const featuredNotes = [
               <div class="stat-src">Prefix reuse across turns</div>
             </div>
             <div class="stat-cell">
-              <div class="stat-val">{lcbRow.score.toFixed(1)}%</div>
-              <div class="stat-name">LiveCodeBench v6</div>
-              <div class="stat-src">Vals AI dynamic coding eval</div>
+              <div class="stat-val">{CANONICAL_STACK.throughput[0].tps} tok/s</div>
+              <div class="stat-name">Peak decode @ 41K</div>
+              <div class="stat-src">Qwen4-35B-A3B on Strata · 5/5 needles @ 131K</div>
             </div>
           </div>
           <div class="row">

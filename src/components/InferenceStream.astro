@@ -34,7 +34,7 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
   <div class="stream-strip">
     <div class="stream-stat">
       <div class="stream-stat-val">{LEDGER.decodeTps} tok/s</div>
-      <div class="stream-stat-label">Weighted decode (127 peak)</div>
+      <div class="stream-stat-label">Weighted decode (259.3 peak @ 41K)</div>
     </div>
     <div class="stream-stat">
       <div class="stream-stat-val stream-stat-val--cobalt">{LEDGER.cacheHitPct}%</div>
@@ -61,8 +61,8 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const cachePct = Number(root.dataset.cachePct || '93.9');
-    const weightedDecode = Number(root.dataset.decodeTps || '111.1');
+    const cachePct = Number(root.dataset.cachePct || '94.2');
+    const weightedDecode = Number(root.dataset.decodeTps || '111.2');
 
     // Bright Alpine Mineral & Glacial Cobalt Palette
     const C = {

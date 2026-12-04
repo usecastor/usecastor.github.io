@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, INDEPENDENT_BENCH, QWEN_BENCH, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
+import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -11,11 +11,11 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('## 1. Product');
   lines.push('');
-  lines.push('Castor is an in-process agent microkernel written in Rust. It exposes three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease), and `castor_server` (engine lifecycle). Filesystem, shell, AST, web, and paper tools are internal to the worker loop.');
+  lines.push('Castor is an in-process agent microkernel written in Rust. It exposes three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease), and `castor_server` (engine lifecycle). Filesystem, shell, AST, and web tools are internal to the worker loop.');
   lines.push('');
-  lines.push('The worker runs against any OpenAI-compatible `/v1` endpoint on loopback. Default ports: engine 18020, status 18021, SSE proxy 18022. State lives under `~/.castor`.');
+  lines.push('Architecture at v2.0.0: a backend-agnostic OpenAI wire contract (Strata, Seppia, llama.cpp, vLLM, SGLang, Ollama, or any OpenAI API), a flat `config.json` parsed with `deny_unknown_fields` plus per-request `extra_body`, native Windows and POSIX support (zero WSL), a FIFO `TaskGate` (`N=1` default), Job Object / POSIX process-tree kill with a 2s drain, refusal of `nohup` / `setsid` / `disown` escapes, streaming bounded salvage (KV-invariant), and an 85% observation mask. State lives under `~/.castor`.');
   lines.push('');
-  lines.push('## 2. Ledger (88 days)');
+  lines.push(`## 2. Ledger (${LEDGER.days} days)`);
   lines.push('');
   lines.push(`Window: ${LEDGER.windowStart} to ${LEDGER.windowEnd}.`);
   lines.push('');
@@ -29,9 +29,9 @@ export const GET: APIRoute = () => {
   lines.push(`- Cloud counterfactual: $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} (Sonnet 5 list, 5-min TTL)`);
   lines.push(`- Local electricity: $${LEDGER.electricityUsd.toFixed(2)} (${LEDGER.electricityKwh} kWh @ $${LEDGER.electricityRateUsdPerKwh}/kWh, ${LEDGER.powerWatts} W)`);
   lines.push(`- Net: $${LEDGER.netSavingsUsd.toFixed(2)} (${LEDGER.netSavingsPct}%)`);
-  lines.push(`- Marginal cost: $${LEDGER.cloudPerMillionUsd.toFixed(3)}/1M cloud vs $${LEDGER.localPerMillionUsd.toFixed(4)}/1M local (${LEDGER.localMultiple}x)`);
+  lines.push(`- Marginal cost: $${LEDGER.cloudPerMillionUsd.toFixed(3)}/1M cloud vs $${LEDGER.localPerMillionUsd.toFixed(4)}/1M local (${LEDGER.localMultiple}x lower)`);
   lines.push('');
-  lines.push('Hardware: RTX 3090 24 GB, Qwen3.8-27B-W4A16-AutoRound-fast, vLLM 0.33.0, max_model_len 150,000.');
+  lines.push(`Hardware: RTX 3090 24 GB, ${CANONICAL_STACK.model} (${CANONICAL_STACK.quant}) on ${CANONICAL_STACK.engine} with ${CANONICAL_STACK.profiles}, ${CANONICAL_STACK.dailyContext}-token daily context, ${CANONICAL_STACK.vram} VRAM, native Windows.`);
   lines.push('');
   lines.push('## 3. Benchmarks');
   lines.push('');
@@ -40,15 +40,13 @@ export const GET: APIRoute = () => {
     lines.push(`- ${row.model}: ${row.score.toFixed(1)}% at $${row.cost.toFixed(2)}/test`);
   }
   lines.push('');
-  lines.push('Qwen3.8-27B vendor card (2026-08-14):');
-  for (const row of QWEN_BENCH.vendor) {
-    lines.push(`- ${row.suite}: ${row.score.toFixed(1)}`);
+  lines.push(`${CANONICAL_STACK.model} on ${CANONICAL_STACK.engine} (measured, ${SITE.updatedLabel}):`);
+  for (const row of CANONICAL_STACK.throughput) {
+    lines.push(`- Decode @ ${row.ctx}: ${row.tps} tok/s`);
   }
-  lines.push('');
-  lines.push('Qwen3.8-27B independent (Vals AI, 2026-09-01):');
-  for (const row of QWEN_BENCH.independent) {
-    lines.push(`- ${row.suite}: ${row.score.toFixed(1)}`);
-  }
+  lines.push(`- Cached TTFT: ${CANONICAL_STACK.cachedPrefill.ttft} at ${CANONICAL_STACK.cachedPrefill.tps} tok/s (${CANONICAL_STACK.cachedPrefill.growth}, streaming bounded salvage)`);
+  lines.push(`- Multi-needle recall: ${CANONICAL_STACK.multiNeedle.score} at ${CANONICAL_STACK.multiNeedle.at}`);
+  lines.push(`- Specialty context: ${CANONICAL_STACK.specialtyContext}`);
   lines.push('');
   lines.push('## 4. Deployment atlas');
   lines.push('');

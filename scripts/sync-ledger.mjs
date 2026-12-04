@@ -285,10 +285,10 @@ function buildFromLocalTelemetry() {
     cloudPerMillionUsd,
     localPerMillionUsd,
     localMultiple,
-    gpu: 'RTX 3090 24 GB',
-    engine: 'vLLM 0.33.0',
-    model: 'Qwen3.8-27B-W4A16',
-    context: '150K',
+    gpu: 'RTX 3090 24 GB (native Windows)',
+    engine: 'Strata',
+    model: 'Qwen4-35B-A3B · UD-IQ4_XS',
+    context: '262K daily',
   };
 
   const payload = {

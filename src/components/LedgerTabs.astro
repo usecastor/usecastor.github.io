@@ -40,10 +40,10 @@ const fmt = (n: number) => n.toLocaleString('en-US');
         <div class="instrument-head"><strong>Token mix</strong><span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span></div>
         <div class="instrument-body">
           <div class="bars">
-            <div class="bar-row"><span>Prompt</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">3.19B</span></div>
-            <div class="bar-row"><span>Cached</span><div class="bar-track"><div class="bar-fill" style="width:92.9%"></div></div><span class="bar-num">2.97B</span></div>
-            <div class="bar-row"><span>Completion</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:2.3%"></div></div><span class="bar-num">72.1M</span></div>
-            <div class="bar-row"><span>Reasoning</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:1.9%"></div></div><span class="bar-num">59.3M</span></div>
+            <div class="bar-row"><span>Prompt</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">3.64B</span></div>
+            <div class="bar-row"><span>Cached</span><div class="bar-track"><div class="bar-fill" style="width:94.2%"></div></div><span class="bar-num">3.39B</span></div>
+            <div class="bar-row"><span>Completion</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:2.3%"></div></div><span class="bar-num">76.7M</span></div>
+            <div class="bar-row"><span>Reasoning</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:1.9%"></div></div><span class="bar-num">61.6M</span></div>
           </div>
           <p class="small mt-2" style="color:var(--instrument-muted);">
             {LEDGER.cacheHitPct}% of cache-eligible prompt tokens were already resident in the KV pool.
@@ -80,7 +80,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
             in the paged KV cache.
           </p>
           <div class="inst-grid">
-            <div class="inst-stat"><div class="inst-label">Max context</div><div class="inst-num">{LEDGER.context}</div><div class="inst-sub">vLLM max_model_len</div></div>
+            <div class="inst-stat"><div class="inst-label">Max context</div><div class="inst-num">{LEDGER.context}</div><div class="inst-sub">262,144 daily · 1M on Seppia</div></div>
             <div class="inst-stat"><div class="inst-label">Decode</div><div class="inst-num">{LEDGER.decodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">token-weighted</div></div>
             <div class="inst-stat"><div class="inst-label">Prefill</div><div class="inst-num">{LEDGER.prefillTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">fresh tokens</div></div>
             <div class="inst-stat"><div class="inst-label">Ingestion</div><div class="inst-num">12.8k<span class="inst-unit"> tok/s</span></div><div class="inst-sub">including cache reads</div></div>
@@ -110,19 +110,19 @@ const fmt = (n: number) => n.toLocaleString('en-US');
         </p>
       </div>
       <div class="instrument">
-        <div class="instrument-head"><strong>Cost per million tokens</strong><span>88-day ledger</span></div>
+        <div class="instrument-head"><strong>Cost per million tokens</strong><span>{LEDGER.days}-day ledger</span></div>
         <div class="instrument-body">
           <div class="calc-big">${LEDGER.localPerMillionUsd.toFixed(4)}<small> / 1M local tokens</small></div>
           <div class="bars mt-3">
-            <div class="bar-row"><span>Cloud</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">$0.555</span></div>
-            <div class="bar-row"><span>Local</span><div class="bar-track"><div class="bar-fill" style="width:0.6%"></div></div><span class="bar-num">$0.0033</span></div>
+            <div class="bar-row"><span>Cloud</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">$0.780</span></div>
+            <div class="bar-row"><span>Local</span><div class="bar-track"><div class="bar-fill" style="width:0.6%"></div></div><span class="bar-num">$0.0003</span></div>
           </div>
           <p class="small mt-2" style="color:var(--instrument-muted);">
             The local number is electricity only. It excludes the GPU, the staff, and the model
             qualification. The calculator includes those so you can see the real break-even.
           </p>
         </div>
-        <div class="instrument-foot"><span>171× lower marginal cost</span><span>not a TCO claim</span></div>
+        <div class="instrument-foot"><span>{LEDGER.localMultiple}× lower marginal cost</span><span>not a TCO claim</span></div>
       </div>
     </div>
   </div>

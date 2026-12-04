@@ -1,104 +1,104 @@
 {
-  "updated": "2026-12-03",
-  "updatedLabel": "3 December 2026",
+  "updated": "2026-12-04",
+  "updatedLabel": "4 December 2026",
   "source": "~/.castor/telemetry (disk ledger + archived baseline)",
   "ledger": {
     "windowStart": "4 Sep 2026",
-    "windowEnd": "3 Dec 2026",
-    "days": 90,
-    "turns": 61679,
-    "sessions": 1499,
+    "windowEnd": "4 Dec 2026",
+    "days": 92,
+    "turns": 64693,
+    "sessions": 1519,
     "historicalSessions": 432,
-    "tasks": 427,
-    "toolCalls": 85492,
-    "toolErrors": 2283,
-    "toolSuccessPct": 97.3,
-    "totalTokens": 3452374245,
-    "totalTokensDisplay": "3.45B",
-    "promptTokens": 3376403603,
-    "promptTokensDisplay": "3.38B",
-    "cachedTokens": 3137975320,
-    "cachedTokensDisplay": "3.14B",
-    "cacheEligibleTokens": 3343092159,
-    "cacheHitPct": 93.9,
-    "completionTokens": 75970642,
-    "completionTokensDisplay": "75.97M",
-    "reasoningTokens": 61504878,
-    "reasoningTokensDisplay": "61.50M",
-    "reasoningSharePct": 81,
+    "tasks": 448,
+    "toolCalls": 89285,
+    "toolErrors": 2351,
+    "toolSuccessPct": 97.4,
+    "totalTokens": 3712276757,
+    "totalTokensDisplay": "3.71B",
+    "promptTokens": 3635530724,
+    "promptTokensDisplay": "3.64B",
+    "cachedTokens": 3393743336,
+    "cachedTokensDisplay": "3.39B",
+    "cacheEligibleTokens": 3602219280,
+    "cacheHitPct": 94.2,
+    "completionTokens": 76746033,
+    "completionTokensDisplay": "76.75M",
+    "reasoningTokens": 61606079,
+    "reasoningTokensDisplay": "61.61M",
+    "reasoningSharePct": 80.3,
     "decodeTps": 111.2,
     "prefillTps": 914,
-    "ingestionTps": 3850,
-    "cloudCounterfactualUsd": 2796.24,
+    "ingestionTps": 4140,
+    "cloudCounterfactualUsd": 2894.68,
     "electricityUsd": 1.08,
     "electricityKwh": 6,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 2795.16,
+    "netSavingsUsd": 2893.6,
     "netSavingsPct": 99.96,
-    "cloudPerMillionUsd": 0.81,
+    "cloudPerMillionUsd": 0.78,
     "localPerMillionUsd": 0.0003,
-    "localMultiple": 2700,
-    "gpu": "RTX 3090 24 GB",
-    "engine": "vLLM 0.33.0",
-    "model": "Qwen3.8-27B-W4A16",
-    "context": "150K"
+    "localMultiple": 2600,
+    "gpu": "RTX 3090 24 GB (native Windows)",
+    "engine": "Strata",
+    "model": "Qwen4-35B-A3B · UD-IQ4_XS",
+    "context": "262K daily"
   },
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 36520,
-      "share": 42.7,
-      "errors": 55
+      "calls": 38879,
+      "share": 43.5,
+      "errors": 58
     },
     {
       "name": "read_file",
-      "calls": 21605,
-      "share": 25.3,
-      "errors": 901
+      "calls": 22247,
+      "share": 24.9,
+      "errors": 902
     },
     {
       "name": "edit_file",
-      "calls": 10530,
-      "share": 12.3,
-      "errors": 632
+      "calls": 11048,
+      "share": 12.4,
+      "errors": 686
     },
     {
       "name": "search_code",
-      "calls": 6325,
-      "share": 7.4,
-      "errors": 48
+      "calls": 6415,
+      "share": 7.2,
+      "errors": 52
     },
     {
       "name": "write_file",
-      "calls": 2627,
-      "share": 3.1,
-      "errors": 67
+      "calls": 2644,
+      "share": 3,
+      "errors": 69
     },
     {
       "name": "list_dir",
-      "calls": 2609,
-      "share": 3.1,
+      "calls": 2628,
+      "share": 2.9,
       "errors": 53
     },
     {
       "name": "web_search",
-      "calls": 1967,
+      "calls": 2033,
       "share": 2.3,
       "errors": 111
     },
     {
       "name": "web_fetch",
-      "calls": 1980,
+      "calls": 2036,
       "share": 2.3,
-      "errors": 354
+      "errors": 358
     },
     {
       "name": "other",
-      "calls": 1329,
-      "share": 1.6,
+      "calls": 1355,
+      "share": 1.5,
       "errors": 62
     }
   ],
-  "sha256": "641271b8b09d34e6"
+  "sha256": "e7a71995488bce50"
 }
