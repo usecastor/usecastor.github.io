@@ -1,5 +1,5 @@
 ---
-import { LEDGER, TOOL_DISTRIBUTION } from '../data/site';
+import { LEDGER, COUNTERFACTUAL_TIERS, TOOL_DISTRIBUTION } from '../data/site';
 const fmt = (n: number) => n.toLocaleString('en-US');
 ---
 
@@ -40,9 +40,9 @@ const fmt = (n: number) => n.toLocaleString('en-US');
         <div class="instrument-head"><strong>Token mix</strong><span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span></div>
         <div class="instrument-body">
           <div class="bars">
-            <div class="bar-row"><span>Prompt</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">3.64B</span></div>
-            <div class="bar-row"><span>Cached</span><div class="bar-track"><div class="bar-fill" style="width:94.2%"></div></div><span class="bar-num">3.39B</span></div>
-            <div class="bar-row"><span>Completion</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:2.3%"></div></div><span class="bar-num">76.7M</span></div>
+            <div class="bar-row"><span>Prompt</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">3.65B</span></div>
+            <div class="bar-row"><span>Cached</span><div class="bar-track"><div class="bar-fill" style="width:94.2%"></div></div><span class="bar-num">3.41B</span></div>
+            <div class="bar-row"><span>Completion</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:2.3%"></div></div><span class="bar-num">76.8M</span></div>
             <div class="bar-row"><span>Reasoning</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:1.9%"></div></div><span class="bar-num">61.6M</span></div>
           </div>
           <p class="small mt-2" style="color:var(--instrument-muted);">
@@ -83,7 +83,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
             <div class="inst-stat"><div class="inst-label">Max context</div><div class="inst-num">{LEDGER.context}</div><div class="inst-sub">262,144 daily · 1M on Seppia</div></div>
             <div class="inst-stat"><div class="inst-label">Decode</div><div class="inst-num">{LEDGER.decodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">token-weighted</div></div>
             <div class="inst-stat"><div class="inst-label">Prefill</div><div class="inst-num">{LEDGER.prefillTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">fresh tokens</div></div>
-            <div class="inst-stat"><div class="inst-label">Ingestion</div><div class="inst-num">12.8k<span class="inst-unit"> tok/s</span></div><div class="inst-sub">including cache reads</div></div>
+            <div class="inst-stat"><div class="inst-label">Ingestion</div><div class="inst-num">4.2k<span class="inst-unit"> tok/s</span></div><div class="inst-sub">including cache reads</div></div>
           </div>
         </div>
       </div>
@@ -103,10 +103,11 @@ const fmt = (n: number) => n.toLocaleString('en-US');
           </tbody>
         </table>
         <p class="small muted">
-          Cloud counterfactual: Claude Sonnet 5 list price, 5-minute cache TTL, engine-reported
-          cache reads and writes. Local: {LEDGER.electricityKwh} kWh at ${LEDGER.electricityRateUsdPerKwh}/kWh,
-          {LEDGER.powerWatts} W over session wall clock. It is an upper bound on electricity,
-          not a full cost of ownership.
+          Cloud counterfactual: Claude Sonnet 5 list ($2.00/M in, $0.20/M cache read, $2.50/M
+          5-minute-TTL cache write, $10.00/M out) over engine-reported cache reads and writes —
+          the same formula <code>castor stats</code> bills. Local: {LEDGER.electricityKwh} kWh at
+          ${LEDGER.electricityRateUsdPerKwh}/kWh, session wall clock at {LEDGER.powerWatts} W. It is
+          an upper bound on electricity, not a full cost of ownership.
         </p>
       </div>
       <div class="instrument">
@@ -114,8 +115,8 @@ const fmt = (n: number) => n.toLocaleString('en-US');
         <div class="instrument-body">
           <div class="calc-big">${LEDGER.localPerMillionUsd.toFixed(4)}<small> / 1M local tokens</small></div>
           <div class="bars mt-3">
-            <div class="bar-row"><span>Cloud</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">$0.780</span></div>
-            <div class="bar-row"><span>Local</span><div class="bar-track"><div class="bar-fill" style="width:0.6%"></div></div><span class="bar-num">$0.0003</span></div>
+            <div class="bar-row"><span>Cloud</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">${LEDGER.cloudPerMillionUsd.toFixed(3)}</span></div>
+            <div class="bar-row"><span>Local</span><div class="bar-track"><div class="bar-fill" style="width:0.6%"></div></div><span class="bar-num">${LEDGER.localPerMillionUsd.toFixed(4)}</span></div>
           </div>
           <p class="small mt-2" style="color:var(--instrument-muted);">
             The local number is electricity only. It excludes the GPU, the staff, and the model
@@ -124,6 +125,22 @@ const fmt = (n: number) => n.toLocaleString('en-US');
         </div>
         <div class="instrument-foot"><span>{LEDGER.localMultiple}× lower marginal cost</span><span>not a TCO claim</span></div>
       </div>
+    </div>
+    <div class="table-wrap mt-3">
+      <table class="tbl">
+        <thead><tr><th>Offload tier</th><th>Models</th><th class="num">In / read / write / out per 1M</th><th class="num">This workload</th></tr></thead>
+        <tbody>
+          {COUNTERFACTUAL_TIERS.map((t) => (
+            <tr class:list={[t.id === 'peer-coding' && 'is-highlight']}>
+              <td>{t.name}<div class="small muted">{t.role}</div></td>
+              <td>{t.model}</td>
+              <td class="num">${t.inPerMillion.toFixed(2)} / ${t.readPerMillion.toFixed(2)} / ${t.writePerMillion.toFixed(2)} / ${t.outPerMillion.toFixed(2)}</td>
+              <td class="num">${t.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="small muted mt-1">Same {LEDGER.totalTokensDisplay}-token workload, same 5-minute cache-write/read split, three real Dec 2026 API tiers.</p>
     </div>
   </div>
 

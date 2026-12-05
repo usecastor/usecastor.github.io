@@ -1,10 +1,10 @@
 /**
  * Castor — single source of truth for the site.
  *
- * `LEDGER` and `TOOL_DISTRIBUTION` are synced automatically from
- * `~/.castor/telemetry/` via `pnpm run sync:ledger` into `./ledger.json`.
- * Benchmark rows are labelled by who ran them: "independent" means a
- * third-party harness, "vendor" means the model card.
+ * `LEDGER`, `COUNTERFACTUAL_TIERS`, and `TOOL_DISTRIBUTION` are synced
+ * automatically from `~/.castor/telemetry/` via `pnpm run sync:ledger` into
+ * `./ledger.json`. Benchmark rows are labelled by who ran them: "independent"
+ * means a third-party harness, "vendor" means the model card.
  */
 
 import ledgerData from './ledger.json';
@@ -25,6 +25,21 @@ export const SITE = {
 } as const;
 
 export const LEDGER = ledgerData.ledger;
+
+/** Offload savings ladder: the same live workload priced at three Dec 2026 API tiers. */
+export const COUNTERFACTUAL_TIERS = (ledgerData as { counterfactualTiers?: CounterfactualTier[] }).counterfactualTiers ?? [];
+
+export interface CounterfactualTier {
+  id: string;
+  name: string;
+  model: string;
+  role: string;
+  inPerMillion: number;
+  readPerMillion: number;
+  writePerMillion: number;
+  outPerMillion: number;
+  totalUsd: number;
+}
 
 export const TOOL_DISTRIBUTION = ledgerData.toolDistribution;
 
@@ -132,6 +147,58 @@ export const CANONICAL_STACK = {
   cachedPrefill: { ttft: '0.577s', tps: 270.3, growth: '41K → +1.7K' },
   multiNeedle: { score: '5/5', at: '131K and 245K' },
 } as const;
+
+/**
+ * Repository-level coding benchmarks for the canonical stack, against real
+ * contamination-free task sets. "Peer band" is the range the flagship peer
+ * models score on the same suite.
+ */
+export const REPO_BENCHMARKS = [
+  {
+    suite: 'DeepSWE v1.1',
+    harness: 'Datacurve',
+    detail: '113 contamination-free tasks across 91 repos (Rust, Python, TS, Go, JS)',
+    qwen4: 61.8,
+    peerBand: '54–65',
+    peers: 'Claude Sonnet 5 / Claude Opus 4.8 / GPT-5.5',
+    comparators: [
+      { model: 'Qwen3.8-Flash-Next (125B)', score: 58.7 },
+      { model: 'Inkling 2 Mini', score: 48.2 },
+      { model: 'Qwen3.8-27B (dense)', score: 42.2 },
+    ],
+  },
+  {
+    suite: 'NL2Repo',
+    harness: 'Independent',
+    detail: 'Natural language → multi-file repository implementation and bug fixes',
+    qwen4: 51.7,
+    peerBand: '41–49.8',
+    peers: 'Claude Opus 4.6 / Qwen3.7-Max / GPT-5.4 / GLM-5.1',
+    comparators: [
+      { model: 'Claude Opus 4.6', score: 49.8 },
+      { model: 'Qwen3.7-Max', score: 47.6 },
+      { model: 'GPT-5.4 / GLM-5.1', score: 43.0 },
+    ],
+  },
+  {
+    suite: 'Terminal-Bench 4.1',
+    harness: 'Independent',
+    detail: 'Terminal agent tasks; Qwen4 is nearly 4× Qwen3.8-27B (5.6%)',
+    qwen4: 21.2,
+    peerBand: '—',
+    peers: '',
+    comparators: [{ model: 'Qwen3.8-27B (dense)', score: 5.6 }],
+  },
+  {
+    suite: 'APEX-Agents v1.1',
+    harness: 'Independent',
+    detail: 'Agentic multi-step task suite',
+    qwen4: 59.0,
+    peerBand: '—',
+    peers: '',
+    comparators: [],
+  },
+] as const;
 
 export const PRICING = [
   {
@@ -297,10 +364,26 @@ export const CLAIMS = [
     confidence: 'Measured locally',
   },
   {
+    id: 'deepswe',
+    claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[0].qwen4}% on DeepSWE v1.1, inside the ${REPO_BENCHMARKS[0].peerBand}% ${REPO_BENCHMARKS[0].peers} band`,
+    source: 'Datacurve DeepSWE v1.1',
+    method: '113 contamination-free tasks across 91 repos (Rust, Python, TS, Go, JS)',
+    measuredAt: SITE.updated,
+    confidence: 'Independent',
+  },
+  {
+    id: 'nl2repo',
+    claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[1].qwen4}% on NL2Repo, above Claude Opus 4.6 (${REPO_BENCHMARKS[1].comparators[0].score}%)`,
+    source: 'NL2Repo',
+    method: 'Natural language → multi-file repository implementation and bug fixes',
+    measuredAt: SITE.updated,
+    confidence: 'Independent',
+  },
+  {
     id: 'cost',
     claim: `$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud list price vs $${LEDGER.electricityUsd.toFixed(2)} local electricity`,
     source: 'castor stats',
-    method: 'Claude Sonnet 5 list price ($3/$0.30/$15), $0.18/kWh, 250 W',
+    method: 'Claude Sonnet 5 list ($2.00 in / $0.20 cache read / $2.50 5-min cache write / $10.00 out), session wall clock at 250 W × $0.18/kWh',
     measuredAt: SITE.updated,
     confidence: 'Derived; assumptions published',
   },

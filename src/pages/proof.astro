@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
-import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, TOOL_DISTRIBUTION, CLAIMS } from '../data/site';
+import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, TOOL_DISTRIBUTION, CLAIMS } from '../data/site';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 const stats = [
@@ -111,9 +111,10 @@ const stats = [
             </tbody>
           </table>
           <p class="small muted">
-            Derived using Sonnet 5 list rates ($3.00/M uncached input, $0.30/M cache read, $15.00/M
-            output) against {LEDGER.powerWatts} W local draw. Hardware amortization is modeled in the
-            break-even calculator.
+            Derived using Claude Sonnet 5 list rates ($2.00/M uncached input, $0.20/M cache read,
+            $2.50/M 5-minute-TTL cache write, $10.00/M output) against a conservative
+            {LEDGER.powerWatts} W session-wall-clock power basis at ${LEDGER.electricityRateUsdPerKwh}/kWh.
+            Hardware amortization is modeled in the break-even calculator.
           </p>
         </div>
         <div class="instrument">
@@ -130,6 +131,36 @@ const stats = [
           <div class="instrument-foot"><span>Not a TCO claim</span><span>Hardware excluded</span></div>
         </div>
       </div>
+
+      <div class="section-head mt-3">
+        <div class="stack stack--sm">
+          <span class="section-index">Offload savings ladder</span>
+          <h2>The same workload, priced at three API tiers.</h2>
+        </div>
+        <p class="section-lede">
+          Not every loop you offload runs at peer-coding prices. This is the same {LEDGER.totalTokensDisplay}-token
+          workload billed at three real Dec 2026 tiers, all using the same 5-minute cache-write/read split.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Tier</th><th>Models</th><th class="num">In / read / write / out per 1M</th><th class="num">This workload</th></tr></thead>
+          <tbody>
+            {COUNTERFACTUAL_TIERS.map((t) => (
+              <tr class:list={[t.id === 'peer-coding' && 'is-highlight']}>
+                <td>{t.name}<div class="small muted">{t.role}</div></td>
+                <td>{t.model}</td>
+                <td class="num">${t.inPerMillion.toFixed(2)} / ${t.readPerMillion.toFixed(2)} / ${t.writePerMillion.toFixed(2)} / ${t.outPerMillion.toFixed(2)}</td>
+                <td class="num">${t.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted mt-1">
+        Peer-coding rates match <code>castor stats</code> to the dollar. Flagship tiers are what you
+        avoid when the architect seat delegates out of Claude Opus 5.5 or GPT-6.2-Astra class APIs.
+      </p>
     </div>
   </section>
 
@@ -197,6 +228,46 @@ const stats = [
         </div>
       </div>
 
+      <div class="section-head mt-3">
+        <div class="stack stack--sm">
+          <span class="section-index">Repo-level coding suites</span>
+          <h2>Contamination-free task sets, not leaderboard rows.</h2>
+        </div>
+        <p class="section-lede">
+          These suites are built from original tasks that never appeared in public corpora, so the
+          scores reflect engineering, not memorization.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Suite</th><th>What it measures</th><th class="num">Qwen4-35B-A3B</th><th>Peer band</th></tr></thead>
+          <tbody>
+            {REPO_BENCHMARKS.map((row) => (
+              <tr class:list={[row.suite === 'DeepSWE v1.1' && 'is-highlight']}>
+                <td>{row.suite}<div class="small muted">{row.harness}</div></td>
+                <td>{row.detail}</td>
+                <td class="num">{row.qwen4.toFixed(1)}%</td>
+                <td>{row.peerBand === '—' ? '—' : `${row.peerBand}% (${row.peers})`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-2 mt-2">
+        {REPO_BENCHMARKS.filter((row) => row.comparators.length > 0).map((row) => (
+          <div>
+            <h3>{row.suite} · comparators</h3>
+            <table class="tbl mt-1">
+              <tbody>
+                {row.comparators.map((c) => (
+                  <tr><td>{c.model}</td><td class="num">{c.score.toFixed(1)}%</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+
       <div class="callout mt-3">
         Agentic benchmarks are harness-sensitive, which is why the X-ray measures your workload on
         your engine instead of quoting a leaderboard.
@@ -232,9 +303,11 @@ const stats = [
           </p>
           <h3>Cost</h3>
           <p class="small muted">
-            Cloud: Claude Sonnet 5 list price ($3/$0.30/$15) over observed cache-read shares.
-            Local: {LEDGER.electricityKwh} kWh at ${LEDGER.electricityRateUsdPerKwh}/kWh over active
-            compute at {LEDGER.powerWatts} W.
+            Cloud: Claude Sonnet 5 list ($2.00/M in, $0.20/M cache read, $2.50/M 5-minute-TTL cache
+            write, $10.00/M out) over engine-reported cache-read and cache-write tokens — the same
+            formula <code>castor stats</code> bills. Local: {LEDGER.electricityKwh} kWh at
+            ${LEDGER.electricityRateUsdPerKwh}/kWh, session wall clock at {LEDGER.powerWatts} W — the
+            conservative basis, not active-GPU-only.
           </p>
         </div>
         <div class="stack">

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, PRICING } from '../data/site';
+import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, PRICING } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -37,6 +37,16 @@ export const GET: APIRoute = () => {
   }
   lines.push('');
   lines.push('Cross-column comparison guidance: independent harness scores often land below model-card numbers for the same model. Do not blend vendor and independent columns; cite the harness.');
+  lines.push('');
+  lines.push('Repo-level coding suites (contamination-free, original tasks):');
+  for (const row of REPO_BENCHMARKS) {
+    lines.push(`- ${row.suite}: ${row.qwen4.toFixed(1)}% (${row.detail})`);
+  }
+  lines.push('');
+  lines.push('Offload savings ladder (same workload, three Dec 2026 API tiers):');
+  for (const t of COUNTERFACTUAL_TIERS) {
+    lines.push(`- ${t.name} (${t.model}): $${t.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+  }
   lines.push('');
   lines.push('## Services and prices');
   lines.push('');

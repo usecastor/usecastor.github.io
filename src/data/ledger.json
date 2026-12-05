@@ -1,67 +1,102 @@
 {
-  "updated": "2026-12-04",
-  "updatedLabel": "4 December 2026",
+  "updated": "2026-12-05",
+  "updatedLabel": "5 December 2026",
   "source": "~/.castor/telemetry (disk ledger + archived baseline)",
   "ledger": {
     "windowStart": "4 Sep 2026",
-    "windowEnd": "4 Dec 2026",
+    "windowEnd": "5 Dec 2026",
     "days": 92,
-    "turns": 64693,
-    "sessions": 1519,
+    "turns": 64908,
+    "sessions": 1523,
     "historicalSessions": 432,
-    "tasks": 448,
-    "toolCalls": 89285,
-    "toolErrors": 2351,
+    "tasks": 453,
+    "toolCalls": 89577,
+    "toolErrors": 2360,
     "toolSuccessPct": 97.4,
-    "totalTokens": 3712276757,
-    "totalTokensDisplay": "3.71B",
-    "promptTokens": 3635530724,
-    "promptTokensDisplay": "3.64B",
-    "cachedTokens": 3393743336,
-    "cachedTokensDisplay": "3.39B",
-    "cacheEligibleTokens": 3602219280,
+    "totalTokens": 3730088802,
+    "totalTokensDisplay": "3.73B",
+    "promptTokens": 3653285797,
+    "promptTokensDisplay": "3.65B",
+    "cachedTokens": 3411280140,
+    "cachedTokensDisplay": "3.41B",
+    "cacheEligibleTokens": 3619974353,
     "cacheHitPct": 94.2,
-    "completionTokens": 76746033,
-    "completionTokensDisplay": "76.75M",
-    "reasoningTokens": 61606079,
+    "completionTokens": 76803005,
+    "completionTokensDisplay": "76.80M",
+    "reasoningTokens": 61609890,
     "reasoningTokensDisplay": "61.61M",
-    "reasoningSharePct": 80.3,
+    "reasoningSharePct": 80.2,
     "decodeTps": 111.2,
     "prefillTps": 914,
-    "ingestionTps": 4140,
-    "cloudCounterfactualUsd": 2894.68,
-    "electricityUsd": 1.08,
-    "electricityKwh": 6,
+    "ingestionTps": 4160,
+    "cloudCounterfactualUsd": 1979.49,
+    "electricityUsd": 11.34,
+    "electricityKwh": 62.99,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 2893.6,
-    "netSavingsPct": 99.96,
-    "cloudPerMillionUsd": 0.78,
-    "localPerMillionUsd": 0.0003,
-    "localMultiple": 2600,
+    "netSavingsUsd": 1968.15,
+    "netSavingsPct": 99.43,
+    "cloudPerMillionUsd": 0.531,
+    "localPerMillionUsd": 0.003,
+    "localMultiple": 177,
     "gpu": "RTX 3090 24 GB (native Windows)",
     "engine": "Strata",
     "model": "Qwen4-35B-A3B · UD-IQ4_XS",
     "context": "262K daily"
   },
+  "counterfactualTiers": [
+    {
+      "id": "peer-coding",
+      "name": "Peer Coding Equivalent",
+      "model": "Claude Sonnet 5 / GPT-6.2-Sol",
+      "role": "Primary headline baseline",
+      "inPerMillion": 2,
+      "readPerMillion": 0.2,
+      "writePerMillion": 2.5,
+      "outPerMillion": 10,
+      "totalUsd": 1979.49
+    },
+    {
+      "id": "flagship-architect",
+      "name": "Flagship Architect Offload",
+      "model": "Claude Opus 5.5 / Gemini 4 Argon",
+      "role": "What you avoid when delegating out of a flagship cloud architect",
+      "inPerMillion": 4,
+      "readPerMillion": 0.2,
+      "writePerMillion": 5,
+      "outPerMillion": 20,
+      "totalUsd": 3280.65
+    },
+    {
+      "id": "heavy-flagship",
+      "name": "Heavy / Fast Flagship Offload",
+      "model": "GPT-6.2-Astra / Opus 5.5 Fast",
+      "role": "Heavy flagship delegation",
+      "inPerMillion": 8,
+      "readPerMillion": 0.4,
+      "writePerMillion": 10,
+      "outPerMillion": 40,
+      "totalUsd": 6561.29
+    }
+  ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 38879,
+      "calls": 38997,
       "share": 43.5,
-      "errors": 58
+      "errors": 62
     },
     {
       "name": "read_file",
-      "calls": 22247,
+      "calls": 22330,
       "share": 24.9,
       "errors": 902
     },
     {
       "name": "edit_file",
-      "calls": 11048,
+      "calls": 11133,
       "share": 12.4,
-      "errors": 686
+      "errors": 691
     },
     {
       "name": "search_code",
@@ -77,7 +112,7 @@
     },
     {
       "name": "list_dir",
-      "calls": 2628,
+      "calls": 2629,
       "share": 2.9,
       "errors": 53
     },
@@ -95,10 +130,10 @@
     },
     {
       "name": "other",
-      "calls": 1355,
+      "calls": 1360,
       "share": 1.5,
       "errors": 62
     }
   ],
-  "sha256": "e7a71995488bce50"
+  "sha256": "f4e865af6cf7516d"
 }

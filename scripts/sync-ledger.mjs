@@ -4,6 +4,17 @@
  * `~/.castor/telemetry/` files (disk-only, never touches the GPU) or from an
  * explicit `--json <path>` export.
  *
+ * Cloud counterfactual rates mirror `castor stats` (src/telemetry/mod.rs):
+ * Claude Sonnet 5 list with a 5-minute cache TTL — $2.00/M uncached input,
+ * $0.20/M cache read, $2.50/M expired-TTL cache write, $10.00/M output.
+ * Cache read/write token counts come from the engine-reported
+ * `cloud_cache_read_tokens` / `cloud_cache_write_tokens` fields, exactly as
+ * `rollup.rs` bills them; only when those fields are absent does it fall back
+ * to treating every cached token as a read.
+ *
+ * Local electricity uses the conservative `castor stats` basis: session wall
+ * clock at 250 W × $0.18/kWh (never the active-GPU-only lower bound).
+ *
  * When `~/.castor/telemetry` is absent (for example in CI), validates the
  * committed `src/data/ledger.json` and exits 0.
  */
@@ -27,6 +38,64 @@ function readJsonIfExists(p) {
     console.warn(`[sync:ledger] Failed reading ${p}: ${err.message}`);
   }
   return null;
+}
+
+// Claude Sonnet 5 list rates (USD per million tokens), mirroring castor's
+// src/telemetry/mod.rs constants. Cache reads pay 0.1x base input; expired
+// 5-minute-TTL prefixes are re-billed as 1.25x cache writes.
+const PROMPT_COST_PER_MILLION = 2.0;
+const CACHE_READ_COST_PER_MILLION = 0.2;
+const CACHE_WRITE_COST_PER_MILLION = 2.5;
+const COMPLETION_COST_PER_MILLION = 10.0;
+// Conservative session-wall-time power basis (castor stats): full 250 W draw
+// across session wall clock at $0.18/kWh.
+const SYSTEM_POWER_WATTS = 250;
+const ELECTRICITY_RATE_USD_PER_KWH = 0.18;
+
+// Dec 2026 API tiers for the offload savings ladder. Same workload, same
+// 5-min cache-write/read split as the primary baseline; `id` keys the ledger.
+const COUNTERFACTUAL_TIERS = [
+  {
+    id: 'peer-coding',
+    name: 'Peer Coding Equivalent',
+    model: 'Claude Sonnet 5 / GPT-6.2-Sol',
+    role: 'Primary headline baseline',
+    in: PROMPT_COST_PER_MILLION,
+    read: CACHE_READ_COST_PER_MILLION,
+    write: CACHE_WRITE_COST_PER_MILLION,
+    out: COMPLETION_COST_PER_MILLION,
+  },
+  {
+    id: 'flagship-architect',
+    name: 'Flagship Architect Offload',
+    model: 'Claude Opus 5.5 / Gemini 4 Argon',
+    role: 'What you avoid when delegating out of a flagship cloud architect',
+    in: 4.0,
+    read: 0.2,
+    write: 5.0,
+    out: 20.0,
+  },
+  {
+    id: 'heavy-flagship',
+    name: 'Heavy / Fast Flagship Offload',
+    model: 'GPT-6.2-Astra / Opus 5.5 Fast',
+    role: 'Heavy flagship delegation',
+    in: 8.0,
+    read: 0.4,
+    write: 10.0,
+    out: 40.0,
+  },
+];
+
+function counterfactualFor(tokens, tier) {
+  const cached = Math.min(tokens.cachedTokens, tokens.promptTokens);
+  const uncached = Math.max(0, tokens.promptTokens - cached);
+  const reads = Math.min(tokens.cacheReadTokens, cached);
+  const writes = Math.min(tokens.cacheWriteTokens, Math.max(0, cached - reads));
+  return Number(
+    ((uncached * tier.in + reads * tier.read + writes * tier.write + tokens.completionTokens * tier.out) /
+      1_000_000).toFixed(2),
+  );
 }
 
 function fmtBillionsOrMillions(n) {
@@ -79,6 +148,8 @@ function buildFromLocalTelemetry() {
     tool_errors: 0,
     duration_ms: 0,
     inference_compute_ms: 0,
+    cloud_cache_read_tokens: null,
+    cloud_cache_write_tokens: 0,
     tool_calls_by_name: {},
     tool_errors_by_name: {},
   };
@@ -103,6 +174,9 @@ function buildFromLocalTelemetry() {
     decodeMs: 0,
     prefillTokens: 0,
     prefillMs: 0,
+    durationMs: 0,
+    cacheRead: null,
+    cacheWrite: 0,
     tools: {},
     toolErrorsMap: {},
   };
@@ -119,6 +193,15 @@ function buildFromLocalTelemetry() {
       active.toolCalls += a.tool_calls || 0;
       active.toolErrors += a.tool_errors || 0;
       active.inferenceMs += a.inference_compute_ms || 0;
+      active.durationMs += a.duration_ms || 0;
+      if (a.cloud_cache_read_tokens != null) {
+        active.cacheRead = (active.cacheRead || 0) + a.cloud_cache_read_tokens;
+      } else {
+        // Older session aggregates without the read/write split: bill cached
+        // tokens as reads, same as the archived-baseline rule in rollup.rs.
+        active.cacheRead = (active.cacheRead || 0) + (a.cached_tokens || 0);
+      }
+      active.cacheWrite += a.cloud_cache_write_tokens || 0;
       if (a.last_ms && a.last_ms > active.lastMs) active.lastMs = a.last_ms;
 
       const bf = backfill?.sessions?.[sid];
@@ -149,6 +232,9 @@ function buildFromLocalTelemetry() {
     active.toolCalls = stats.total_tool_calls || 0;
     active.toolErrors = stats.total_tool_errors || 0;
     active.inferenceMs = stats.inference_compute_ms || 0;
+    active.durationMs = stats.total_duration_ms || 0;
+    active.cacheRead = stats.cloud_cache_read_tokens ?? null;
+    active.cacheWrite = stats.cloud_cache_write_tokens || 0;
     active.tools = stats.tool_calls || {};
     active.toolErrorsMap = stats.tool_errors || {};
   }
@@ -172,6 +258,17 @@ function buildFromLocalTelemetry() {
   const totalTokens = promptTokens + completionTokens;
   const toolCalls = (base.tool_calls || 0) + active.toolCalls;
   const toolErrors = (base.tool_errors || 0) + active.toolErrors;
+  // Session wall clock (conservative power basis), mirroring rollup.rs's
+  // total_duration_ms = archived baseline duration + active session durations.
+  const totalDurationMs = (base.duration_ms || 0) + active.durationMs;
+  // Engine-reported cache read/write split. The archived baseline has no such
+  // fields; rollup.rs bills its cached tokens as reads there, so mirror that.
+  const baseCacheRead = base.cloud_cache_read_tokens ?? base.cached_tokens ?? 0;
+  const baseCacheWrite = base.cloud_cache_write_tokens || 0;
+  // Mirror rollup.rs's clamps: reads and writes can never exceed the cached
+  // pool (counterfactualFor also re-clamps against the final cached total).
+  const cacheReadTokens = Math.min(active.cacheRead ?? 0, cachedTokens) + Math.min(baseCacheRead, base.cached_tokens || 0);
+  const cacheWriteTokens = active.cacheWrite + baseCacheWrite;
 
   const firstMs = base.first_ms || Date.parse(stats?.first_recorded_session || '2026-09-04T22:58:00Z');
   const lastMs = active.lastMs;
@@ -186,17 +283,35 @@ function buildFromLocalTelemetry() {
       ? Math.round(active.prefillTokens / (active.prefillMs / 1000))
       : Math.round(backfill?.calibration?.prefill_tps || 914);
 
+  // Conservative session-wall-time power basis, matching `castor stats`:
+  // full system draw across session wall clock — never the active-GPU-only
+  // lower bound. (rollup.rs additionally blends an idle tier for engine-timed
+  // sessions; wall clock at full draw is the upper bound and is what we bill.)
   const totalComputeMs = (base.inference_compute_ms || 0) + active.inferenceMs;
-  const powerWatts = stats?.system_power_watts || 250;
-  const ratePerKwh = stats?.electricity_rate_usd || 0.18;
-  const electricityKwh = Number(((totalComputeMs / 3_600_000) * (powerWatts / 1000)).toFixed(1));
+  const powerWatts = stats?.system_power_watts || SYSTEM_POWER_WATTS;
+  const ratePerKwh = stats?.electricity_rate_usd || ELECTRICITY_RATE_USD_PER_KWH;
+  const wallHours = totalDurationMs / 3_600_000;
+  const wallKwh = wallHours * (powerWatts / 1000);
+  const computeKwh = (totalComputeMs / 3_600_000) * (powerWatts / 1000);
+  const electricityKwh = Number(Math.max(wallKwh, computeKwh).toFixed(2));
   const electricityUsd = Number((electricityKwh * ratePerKwh).toFixed(2));
 
-  // Cache-aware cloud counterfactual at Claude Sonnet 5 list ($3/M uncached in, $0.30/M cached in, $15/M out)
-  const uncachedPrompt = Math.max(0, promptTokens - cachedTokens);
-  const cloudCounterfactualUsd = Number(
-    ((uncachedPrompt * 3.0 + cachedTokens * 0.3 + completionTokens * 15.0) / 1_000_000).toFixed(2),
-  );
+  // Cache-aware cloud counterfactual at Claude Sonnet 5 list ($2.00/M
+  // uncached in, $0.20/M cache read, $2.50/M 5-min-TTL cache write, $10.00/M
+  // out), billed exactly as rollup.rs bills it.
+  const tokens = { promptTokens, cachedTokens, completionTokens, cacheReadTokens, cacheWriteTokens };
+  const cloudCounterfactualUsd = counterfactualFor(tokens, COUNTERFACTUAL_TIERS[0]);
+  const counterfactualTiers = COUNTERFACTUAL_TIERS.map((tier) => ({
+    id: tier.id,
+    name: tier.name,
+    model: tier.model,
+    role: tier.role,
+    inPerMillion: tier.in,
+    readPerMillion: tier.read,
+    writePerMillion: tier.write,
+    outPerMillion: tier.out,
+    totalUsd: counterfactualFor(tokens, tier),
+  }));
   const netSavingsUsd = Number((cloudCounterfactualUsd - electricityUsd).toFixed(2));
   const netSavingsPct = Number(((netSavingsUsd / cloudCounterfactualUsd) * 100).toFixed(2));
 
@@ -296,6 +411,7 @@ function buildFromLocalTelemetry() {
     updatedLabel: formatFullDateLabel(lastMs),
     source: '~/.castor/telemetry (disk ledger + archived baseline)',
     ledger,
+    counterfactualTiers,
     toolDistribution,
   };
 

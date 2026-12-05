@@ -43,7 +43,7 @@ export const NOTES: Note[] = [
 <p>A single FIFO <code>TaskGate</code> (default <code>N=1</code>) keeps a workstation deterministic: tasks queue, run to completion, and release in order. Mid-stream failures are handled by <strong>streaming bounded salvage</strong> — a KV-invariant recovery path that keeps the shared prefix intact — under an <strong>85% observation mask</strong> so partial generations can be salvaged without corrupting the cached context.</p>
 
 <h2>What the numbers look like</h2>
-<p>The 92-day telemetry ledger (4 Sep → 4 Dec 2026) records <strong>64,693 turns</strong> across <strong>1,519 sessions</strong>, <strong>89,285 tool calls at 97.4% success</strong>, and <strong>3.71B tokens at 94.2% cache hit</strong>. Against a $2,894.68 cloud counterfactual, local power cost was <strong>$1.08</strong> — <strong>$2,893.60 saved</strong>, 99.96% lower, 2,600× cheaper per token. Throughput on the canonical stack: <strong>259.3 tok/s @ 41K</strong>, 250.3 @ 96K, 240.0 @ 129K, 202.6 @ 249K, with <strong>0.577s cached TTFT at 270.3 tok/s</strong> and <strong>5/5 multi-needle recall at 131K and 245K</strong>.</p>
+<p>The 92-day telemetry ledger (4 Sep → 5 Dec 2026) records <strong>64,908 turns</strong> across <strong>1,523 sessions</strong>, <strong>89,577 tool calls at 97.4% success</strong>, and <strong>3.73B tokens at 94.2% cache hit</strong>. Against a $1,979.49 Claude Sonnet 5 cloud counterfactual (same rates <code>castor stats</code> bills: $2.00 in / $0.20 cache read / $2.50 5-min cache write / $10.00 out), local power cost was <strong>$11.34</strong> on the conservative session-wall-clock basis — <strong>$1,968.15 saved</strong>, 99.43% lower, 177× cheaper per token. Throughput on the canonical stack: <strong>259.3 tok/s @ 41K</strong>, 250.3 @ 96K, 240.0 @ 129K, 202.6 @ 249K, with <strong>0.577s cached TTFT at 270.3 tok/s</strong> and <strong>5/5 multi-needle recall at 131K and 245K</strong>.</p>
 
 <p><a href="/proof/">Inspect the ledger and benchmark method →</a></p>
 `,
@@ -121,24 +121,24 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'prefix-caching-multiplier',
-    title: 'Inside 92 days and 3.71B tokens: why KV prefix caching is the real multiplier',
+    title: 'Inside 92 days and 3.73B tokens: why KV prefix caching is the real multiplier',
     category: 'Architecture',
-    date: '2026-12-04',
-    dateLabel: '4 December 2026',
+    date: '2026-12-05',
+    dateLabel: '5 December 2026',
     summary:
-      'Across 64,693 real coding turns, 94.2% of eligible prompt tokens hit the KV cache. Here is how prompt stability determines both local throughput and cloud bills.',
+      'Across 64,908 real coding turns, 94.2% of eligible prompt tokens hit the KV cache. Here is how prompt stability determines both local throughput and cloud bills.',
     reading: '7 min',
     body: `
 <p>When teams evaluate local LLM serving, they almost always benchmark raw decode tokens per second on a short 500-token prompt. In real coding and analyst agents, raw decode accounts for less than half of perceived waiting time. The hidden bottleneck is repeated prefill.</p>
 
-<h2>What 64,693 agent turns look like</h2>
-<p>Across our 92-day telemetry ledger (4 September to 4 December 2026), a single RTX 3090 workstation on native Windows processed <strong>3.71 billion tokens</strong> across <strong>64,693 turns</strong> and <strong>89,285 tool calls</strong> at 97.4% success. Notice the tool breakdown:</p>
+<h2>What 64,908 agent turns look like</h2>
+<p>Across our 92-day telemetry ledger (4 September to 5 December 2026), a single RTX 3090 workstation on native Windows processed <strong>3.73 billion tokens</strong> across <strong>64,908 turns</strong> and <strong>89,577 tool calls</strong> at 97.4% success. Notice the tool breakdown:</p>
 <ul>
   <li><strong>43%</strong> of all actions were shell runs (builds, compilers, test gates, git status checks).</li>
   <li><strong>33%</strong> were file reads and targeted code searches.</li>
   <li><strong>82.2%</strong> of output tokens went to explicit model reasoning before emitting final patches or answers.</li>
 </ul>
-<p>Every tool call appends a short result to a shared multi-turn prompt whose base — system prompt, tool schemas, project map, and opened files — remains byte-identical turn after turn. Out of 3.64 billion prompt tokens, <strong>3.39 billion (94.2% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>12,827 tok/s</strong>. On the v2.0.0 stack, cached prefill turns in <strong>0.577s TTFT at 270.3 tok/s</strong> under streaming bounded salvage.</p>
+<p>Every tool call appends a short result to a shared multi-turn prompt whose base — system prompt, tool schemas, project map, and opened files — remains byte-identical turn after turn. Out of 3.65 billion prompt tokens, <strong>3.41 billion (94.2% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>4,160 tok/s</strong>. On the v2.0.0 stack, cached prefill turns in <strong>0.577s TTFT at 270.3 tok/s</strong> under streaming bounded salvage.</p>
 
 <h2>Why naive prompts break prefix reuse</h2>
 <p>Even small formatting mistakes destroy prefix caching. Injecting a changing wall-clock timestamp at the top of a system prompt, reordering tool definitions dynamically, or summarizing older messages early invalidates every downstream KV block. Keeping immutable system instructions and workspace structure pinned at the start of the conversation lets vLLM PagedAttention and SGLang RadixAttention skip redundant matrix multiplications across turns.</p>
@@ -211,6 +211,9 @@ export const NOTES: Note[] = [
 <p>For a single developer or small 2–10 seat team on 24 GB to 80 GB hardware, <strong>Qwen4-35B-A3B</strong> (~3B active, UD-IQ4_XS on a single 24 GB RTX 3090) or <strong>gpt-oss-120b</strong> quantized to MXFP4 on an 80 GB H100 beats CPU-offloaded giant MoEs by an order of magnitude in predictability and tail latency.</p>
 <p>Once an organization has multi-GPU 4×–8× 80 GB infrastructure or 192 GB+ unified memory capacity, sparse flash MoEs unlock frontier-grade intelligence at near-tiny-model decode speeds — provided you launch them with Expert Parallelism enabled and reserve explicit KV headroom.</p>
 
+<h2>Active parameters and real repo tasks agree</h2>
+<p>The memory math shows up in contamination-free coding suites, not just leaderboards. On <strong>DeepSWE v1.1</strong> — 113 original tasks across 91 repos in Rust, Python, TS, Go, and JS — <strong>Qwen4-35B-A3B scores 61.8%</strong>, squarely inside the 54–65% band of Claude Sonnet 5, Claude Opus 4.8, and GPT-5.5, while crushing dense Qwen3.8-27B (42.2%) and even the 125B Qwen3.8-Flash-Next (58.7%). On <strong>NL2Repo</strong> (natural language → multi-file repository implementation and bug fixes) it scores <strong>51.7%</strong>, above Claude Opus 4.6's 49.8%. A ~3B-active model is not borrowing frontier capability; it is spending its active compute where the task actually is.</p>
+
 <p><a href="/deployments/">Compare all 8 validated hardware envelopes →</a></p>
 `,
   },
@@ -218,8 +221,8 @@ export const NOTES: Note[] = [
     slug: 'peak-vs-average',
     title: 'Peak single-stream speed vs 92-day weighted throughput.',
     category: 'Benchmarks',
-    date: '2026-12-04',
-    dateLabel: '4 December 2026',
+    date: '2026-12-05',
+    dateLabel: '5 December 2026',
     summary:
       'Controlled single-stream benchmarks measure peak kernel speed (259.3 tok/s at 41K). A multi-month ledger measures what real agent sessions deliver (111.2 tok/s weighted).',
     reading: '5 min',
@@ -232,12 +235,40 @@ export const NOTES: Note[] = [
 <p>Live engineering sessions carry growing 50K–250K context histories, asynchronous test-suite pauses, mixed shell outputs, and varying reasoning depths. As KV occupancy grows, decode velocity responds proportionally.</p>
 
 <h2>What 111.2 tok/s measures</h2>
-<p>Our 92-day ledger computes token-weighted decode speed across every completion token over 64,693 production turns on a single RTX 3090 running native Windows. Weighting by completion tokens ensures 4,000-token file rewrites and 80-token tool calls contribute proportionally to real wall-clock developer wait time.</p>
+<p>Our 92-day ledger computes token-weighted decode speed across every completion token over 64,908 production turns on a single RTX 3090 running native Windows. Weighting by completion tokens ensures 4,000-token file rewrites and 80-token tool calls contribute proportionally to real wall-clock developer wait time.</p>
 
 <h2>How we test client stacks</h2>
 <p>During every 5-day Deployment X-ray, we run reproducible concurrency sweeps against your engine of choice — Strata, vLLM, SGLang, or llama.cpp — behind the same OpenAI wire contract, paired with <code>nvidia-smi</code> power traces on anonymized prompt shapes from your own repository, reporting TTFT p50/p95 alongside sustained decode.</p>
 
 <p><a href="/services/inference/">Explore the Deployment X-ray →</a></p>
+`,
+  },
+  {
+    slug: 'contamination-free-repo-benchmarks',
+    title: 'Why we benchmark on contamination-free repo suites: DeepSWE, NL2Repo, and the Qwen4 numbers',
+    category: 'Benchmarks',
+    date: '2026-12-05',
+    dateLabel: '5 December 2026',
+    summary:
+      'Qwen4-35B-A3B scores 61.8% on DeepSWE v1.1 and 51.7% on NL2Repo — both built from original tasks that never appeared in public corpora. Here is what those suites measure that leaderboards miss.',
+    reading: '6 min',
+    body: `
+<p>A score is only as good as the gap between the benchmark tasks and the model's training corpus. Once a suite's problems leak into public code, a model can pass by recall instead of engineering. Contamination-free suites close that gap by construction.</p>
+
+<h2>DeepSWE v1.1 (Datacurve)</h2>
+<p>DeepSWE v1.1 is 113 original tasks across 91 repositories in Rust, Python, TypeScript, Go, and JavaScript. None of the tasks exist in public corpora, so the score reflects actual repository engineering: reading unfamiliar code, making multi-file changes, and passing the repo's own tests.</p>
+<p><strong>Qwen4-35B-A3B scores 61.8%</strong> — inside the 54–65% band that Claude Sonnet 5, Claude Opus 4.8, and GPT-5.5 post on the same suite. It beats dense Qwen3.8-27B (42.2%) by nearly 20 points and the 125B Qwen3.8-Flash-Next (58.7%) despite being a fraction of its total size. Inkling 2 Mini lands at 48.2%.</p>
+
+<h2>NL2Repo</h2>
+<p>NL2Repo takes a natural-language description and asks for a multi-file repository implementation or bug fix — the shape of real work requests, not isolated functions. <strong>Qwen4-35B-A3B scores 51.7%</strong>, above Claude Opus 4.6 (49.8%) and Qwen3.7-Max (47.6%), with GPT-5.4 and GLM-5.1 in the 41–43% range.</p>
+
+<h2>Terminal-Bench 4.1 and APEX-Agents v1.1</h2>
+<p>On Terminal-Bench 4.1, Qwen4-35B-A3B scores <strong>21.2%</strong> — nearly 4× dense Qwen3.8-27B's 5.6%. On APEX-Agents v1.1 it scores <strong>59.0%</strong>. Terminal suites remain the hardest row on this site: multi-step shell loops punish minor tool-call quirks that static suites never see.</p>
+
+<h2>What we take from this</h2>
+<p>The pattern across all four suites is consistent: active-parameter efficiency buys real repo capability, and the gaps between harnesses are wide enough that no single number should be quoted alone. That is why our X-ray measures a 30-task slice of your repository on your harness before any rollout decision.</p>
+
+<p><a href="/proof/#benchmarks">See the full benchmark tables →</a></p>
 `,
   },
   {

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
+import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -26,10 +26,14 @@ export const GET: APIRoute = () => {
   lines.push(`- Tool calls: ${LEDGER.toolCalls.toLocaleString('en-US')} at ${LEDGER.toolSuccessPct}% success (${LEDGER.toolErrors.toLocaleString('en-US')} errors)`);
   lines.push(`- Decode: ${LEDGER.decodeTps} tok/s token-weighted; prefill: ${LEDGER.prefillTps} tok/s; ingestion: ${LEDGER.ingestionTps.toLocaleString('en-US')} tok/s`);
   lines.push(`- KV cache hit: ${LEDGER.cacheHitPct}% of cache-eligible prompt tokens`);
-  lines.push(`- Cloud counterfactual: $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} (Sonnet 5 list, 5-min TTL)`);
-  lines.push(`- Local electricity: $${LEDGER.electricityUsd.toFixed(2)} (${LEDGER.electricityKwh} kWh @ $${LEDGER.electricityRateUsdPerKwh}/kWh, ${LEDGER.powerWatts} W)`);
+  lines.push(`- Cloud counterfactual: $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} (Claude Sonnet 5 list: $2.00/M in, $0.20/M cache read, $2.50/M 5-min-TTL cache write, $10.00/M out — same formula as castor stats)`);
+  lines.push(`- Local electricity: $${LEDGER.electricityUsd.toFixed(2)} (${LEDGER.electricityKwh} kWh @ $${LEDGER.electricityRateUsdPerKwh}/kWh, ${LEDGER.powerWatts} W, session wall clock)`);
   lines.push(`- Net: $${LEDGER.netSavingsUsd.toFixed(2)} (${LEDGER.netSavingsPct}%)`);
   lines.push(`- Marginal cost: $${LEDGER.cloudPerMillionUsd.toFixed(3)}/1M cloud vs $${LEDGER.localPerMillionUsd.toFixed(4)}/1M local (${LEDGER.localMultiple}x lower)`);
+  lines.push('- Offload savings ladder (same workload, three Dec 2026 API tiers):');
+  for (const t of COUNTERFACTUAL_TIERS) {
+    lines.push(`  - ${t.name} (${t.model}): $${t.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} — $${t.inPerMillion.toFixed(2)}/$${t.readPerMillion.toFixed(2)}/$${t.writePerMillion.toFixed(2)}/$${t.outPerMillion.toFixed(2)} per 1M in/read/write/out`);
+  }
   lines.push('');
   lines.push(`Hardware: RTX 3090 24 GB, ${CANONICAL_STACK.model} (${CANONICAL_STACK.quant}) on ${CANONICAL_STACK.engine} with ${CANONICAL_STACK.profiles}, ${CANONICAL_STACK.dailyContext}-token daily context, ${CANONICAL_STACK.vram} VRAM, native Windows.`);
   lines.push('');
@@ -47,6 +51,12 @@ export const GET: APIRoute = () => {
   lines.push(`- Cached TTFT: ${CANONICAL_STACK.cachedPrefill.ttft} at ${CANONICAL_STACK.cachedPrefill.tps} tok/s (${CANONICAL_STACK.cachedPrefill.growth}, streaming bounded salvage)`);
   lines.push(`- Multi-needle recall: ${CANONICAL_STACK.multiNeedle.score} at ${CANONICAL_STACK.multiNeedle.at}`);
   lines.push(`- Specialty context: ${CANONICAL_STACK.specialtyContext}`);
+  lines.push('');
+  lines.push('Repo-level coding suites (contamination-free, original tasks):');
+  for (const row of REPO_BENCHMARKS) {
+    lines.push(`- ${row.suite} (${row.harness}): ${row.qwen4.toFixed(1)}% — ${row.detail}${row.peerBand !== '—' ? `; peer band ${row.peerBand}% (${row.peers})` : ''}`);
+    for (const c of row.comparators) lines.push(`  - ${c.model}: ${c.score.toFixed(1)}%`);
+  }
   lines.push('');
   lines.push('## 4. Deployment atlas');
   lines.push('');
