@@ -21,7 +21,7 @@ const faq = [
   },
   {
     q: 'Will the local model be good enough?',
-    a: 'Qwen3.8-27B scores 86.0% on Vals’ independent SWE-bench Verified harness. That is not frontier quality; it is good enough for the execution loop while the plan stays with a human or a local planner. The pilot includes a 30-task quality check on your repository.',
+    a: 'Qwen4-35B-A3B at UD-IQ4_XS passes 5/5 multi-needle recall at 131K and 245K tokens and holds 202.6–259.3 tok/s across that range on one RTX 3090. That is not frontier quality; it is good enough for the execution loop while the plan stays with a human or a local planner. The pilot includes a 30-task quality check on your repository.',
   },
 ];
 
@@ -84,9 +84,9 @@ const service = {
 
       <div class="grid-2">
         <ul class="checklist">
-          <li>Local model served by vLLM or llama.cpp on your GPU</li>
+          <li>Local model served by Strata, Seppia, vLLM, or llama.cpp on your GPU</li>
           <li>Local orchestrator: opencode, goose, aider, or your host</li>
-          <li>Castor worker over stdio; loopback-only engine, status, and proxy ports</li>
+          <li>Castor worker over stdio; loopback-only OpenAI wire contract endpoints</li>
           <li>Build profile with outbound web tools excluded</li>
         </ul>
         <ul class="checklist">
@@ -185,7 +185,7 @@ const service = {
         </p>
         <ul class="checklist">
           <li>Build the sovereign profile with the web feature excluded</li>
-          <li>Capture listeners: only loopback on 18020–18022</li>
+          <li>Capture listeners: only loopback on your configured engine ports</li>
           <li>Capture outbound sockets during a full agent loop</li>
           <li>Verify the ledger hash chain from the first event to the last</li>
           <li>Record the model, the engine, and the flags in the runbook</li>
@@ -197,9 +197,8 @@ const service = {
           <div>
             <div class="inst-label">Linux</div>
             <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">ss -ltnp | grep -E '1802[0-2]'
-# 127.0.0.1:18020  vllm
-# 127.0.0.1:18021  castor
-# 127.0.0.1:18022  castor</pre>
+# 127.0.0.1:18020  strata
+# 127.0.0.1:18021  castor</pre>
           </div>
           <div>
             <div class="inst-label">Windows</div>

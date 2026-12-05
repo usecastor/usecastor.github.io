@@ -32,7 +32,7 @@ kilobytes of interaction.
 | `/services/hybrid/` | `src/pages/services/hybrid.astro` | Cloud + local rollout, support matrix |
 | `/services/sovereign/` | `src/pages/services/sovereign.astro` | Local-only pilot, claim ladder |
 | `/pricing/` | `src/pages/pricing.astro` | Published prices and exclusions |
-| `/proof/` | `src/pages/proof.astro` | 88-day ledger, benchmarks, method, claims |
+| `/proof/` | `src/pages/proof.astro` | Ledger, benchmarks, method, claims |
 | `/security/` | `src/pages/security.astro` | Threat model, controls, egress boundary |
 | `/about/` | `src/pages/about.astro` | Story, principles, contact |
 | `/contact/` | `src/pages/contact.astro` | Review request form (opens an email draft) |
@@ -59,7 +59,7 @@ Rules:
 - Independent and vendor benchmark rows are separate columns. Never blend them.
 - "Shipped" means present tense and verifiable. "Pilot" means delivered in the
   sovereign engagement. "Roadmap" never appears in a comparison table.
-- The ledger is an 88-day `castor stats --json` snapshot (1 Dec 2026). If it is
+- The ledger is a `castor stats --json` snapshot of the current telemetry window. If it is
   refreshed, update `LEDGER` and the `updated` date together.
 
 ## Commands

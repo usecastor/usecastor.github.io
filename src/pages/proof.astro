@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
-import { LEDGER, INDEPENDENT_BENCH, QWEN_BENCH, TOOL_DISTRIBUTION, CLAIMS } from '../data/site';
+import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, TOOL_DISTRIBUTION, CLAIMS } from '../data/site';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 const stats = [
@@ -34,6 +34,7 @@ const stats = [
         <span>{LEDGER.gpu}</span>
         <span>{LEDGER.model}</span>
         <span>{LEDGER.engine}</span>
+        <span>{CANONICAL_STACK.profiles}</span>
       </div>
     </div>
     <PageArt variant="basin" />
@@ -164,33 +165,41 @@ const stats = [
 
       <div class="grid-2 mt-3">
         <div>
-          <h3>Qwen3.8-27B · vendor</h3>
+          <h3>Canonical stack · {CANONICAL_STACK.model} ({CANONICAL_STACK.quant})</h3>
+          <p class="small muted mt-1">
+            {CANONICAL_STACK.engine} with {CANONICAL_STACK.profiles} · {CANONICAL_STACK.dailyContext}-token daily
+            context · {CANONICAL_STACK.gate} · {CANONICAL_STACK.vram} VRAM.
+            Specialty long context: {CANONICAL_STACK.specialtyContext}.
+          </p>
           <table class="tbl mt-1">
             <tbody>
-              {QWEN_BENCH.vendor.map((row) => (
-                <tr><td>{row.suite}</td><td class="num">{row.score.toFixed(1)}</td></tr>
+              {CANONICAL_STACK.throughput.map((row) => (
+                <tr><td>Decode @ {row.ctx}</td><td class="num">{row.tps} tok/s</td></tr>
               ))}
+              <tr><td>Cached TTFT</td><td class="num">{CANONICAL_STACK.cachedPrefill.ttft} @ {CANONICAL_STACK.cachedPrefill.tps} tok/s</td></tr>
+              <tr><td>Multi-needle recall</td><td class="num">{CANONICAL_STACK.multiNeedle.score} @ {CANONICAL_STACK.multiNeedle.at}</td></tr>
             </tbody>
           </table>
-          <p class="small muted mt-1">Model card, {QWEN_BENCH.vendorDate}. Vendor-reported.</p>
+          <p class="small muted mt-1">Engine-reported, {SITE.updatedLabel}. Streaming bounded salvage (KV-invariant) under the 85% observation mask.</p>
         </div>
         <div>
-          <h3>Qwen3.8-27B · independent</h3>
-          <table class="tbl mt-1">
-            <tbody>
-              {QWEN_BENCH.independent.map((row) => (
-                <tr><td>{row.suite}</td><td class="num">{row.score.toFixed(1)}</td></tr>
-              ))}
-            </tbody>
-          </table>
-          <p class="small muted mt-1">Vals AI, {QWEN_BENCH.independentDate}. Independent harness.</p>
+          <h3>One wire contract, every backend</h3>
+          <p class="small muted mt-1">
+            The worker speaks a backend-agnostic OpenAI wire contract. The same agent loop runs against
+            Strata, Seppia, llama.cpp, vLLM, SGLang, Ollama, or any OpenAI API — engine swaps are a
+            flat <code>config.json</code> change, not a code change.
+          </p>
+          <p class="small muted mt-1">
+            Cached prefill grew {CANONICAL_STACK.cachedPrefill.growth} on the canonical stack: the
+            prefix stays resident between turns, so a warm session resumes in 0.577s.
+          </p>
+          <p class="small muted mt-1">All measured on native Windows — zero WSL.</p>
         </div>
       </div>
 
       <div class="callout mt-3">
-        The Terminal-Bench gap is the important one: 73.0 vendor vs 58.4 independent. Agentic
-        benchmarks are harness-sensitive. That is why the X-ray measures your workload instead of
-        quoting a leaderboard.
+        Agentic benchmarks are harness-sensitive, which is why the X-ray measures your workload on
+        your engine instead of quoting a leaderboard.
       </div>
     </div>
   </section>
@@ -212,8 +221,9 @@ const stats = [
         <div class="stack">
           <h3>Velocity</h3>
           <p class="small muted">
-            Measured from engine-reported vLLM per-request timings, llama.cpp <code>timings</code>,
-            and SGLang <code>meta_info</code>, calibrated across {LEDGER.turns.toLocaleString('en-US')} turns.
+            Measured from engine-reported per-request timings behind the OpenAI wire contract
+            (Strata, vLLM <code>bench serve</code>, SGLang <code>meta_info</code>, llama.cpp
+            <code>timings</code>), calibrated across {LEDGER.turns.toLocaleString('en-US')} turns.
           </p>
           <h3>Cache</h3>
           <p class="small muted">

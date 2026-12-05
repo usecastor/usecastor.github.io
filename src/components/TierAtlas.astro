@@ -15,15 +15,15 @@ const TIERS: TierData[] = [
     label: 'Workstation · 12–32 GB',
     title: 'Single-developer private workstation',
     summary:
-      'Dedicated consumer and workstation GPUs run dense 14B–27.8B models locally with zero subscription caps, keeping full repository reads and multi-turn edits inside Castor.',
+      'Dedicated consumer and workstation GPUs run the canonical Qwen4-35B-A3B stack locally with zero subscription caps, keeping full repository reads and multi-turn edits inside Castor on native Windows or POSIX.',
     specs: [
       { label: 'Target team', value: '1 active developer' },
-      { label: 'GPU footprint', value: '1× RTX 4070 / 3090 / 4090 / 5090' },
-      { label: 'Serving stack', value: 'vLLM / SGLang · llama.cpp / MLX' },
+      { label: 'GPU footprint', value: '1× RTX 3090 / 4090 / 5090' },
+      { label: 'Serving stack', value: 'Strata · Seppia · llama.cpp / vLLM / SGLang / Ollama' },
       { label: 'Operating cost', value: 'Owned hardware or ~$180/mo equiv.' },
     ],
     models: [
-      { name: 'Qwen3.8-27B', slug: 'qwen38-27b-workstation', note: '111.1 tok/s weighted · 24–32 GB VRAM' },
+      { name: 'Qwen4-35B-A3B', slug: 'qwen4-35b-strata-workstation', note: '259.3 tok/s @ 41K · 22.79 GiB · Strata' },
       { name: 'Qwen3-14B / Phi-4', slug: 'qwen3-14b-compact', note: 'Fast compact tier · 12–16 GB VRAM' },
     ],
     highlights: [
@@ -41,11 +41,11 @@ const TIERS: TierData[] = [
     specs: [
       { label: 'Target team', value: '2–20 concurrent seats' },
       { label: 'GPU footprint', value: '1× L40S 48 GB or 1× H100 80 GB' },
-      { label: 'Serving stack', value: 'SGLang RadixAttention / vLLM FP8' },
+      { label: 'Serving stack', value: 'Strata / SGLang RadixAttention / vLLM FP8' },
       { label: 'Typical monthly TCO', value: '$1,450–$3,900/mo incl. ops floor' },
     ],
     models: [
-      { name: 'Qwen3.8-27B (Team Node)', slug: 'qwen38-27b-team', note: 'FP8 / BF16 · 2–20 concurrent seats' },
+      { name: 'Qwen4-35B-A3B (Team Node)', slug: 'qwen4-35b-team', note: 'UD-IQ4_XS / FP8 · 2–20 concurrent seats' },
       { name: 'gpt-oss-120b', slug: 'gpt-oss-120b-single80', note: '120B MoE · MXFP4 on 1× 80 GB' },
     ],
     highlights: [
@@ -67,7 +67,7 @@ const TIERS: TierData[] = [
       { label: 'Typical monthly TCO', value: '75–90% below unoptimized clusters' },
     ],
     models: [
-      { name: 'Qwen3.8-Flash-Next', slug: 'qwen38-flash-next', note: '125B+51B MoE · ~6B active per token' },
+      { name: 'Qwen3.8-Flash-Next', slug: 'qwen38-flash-next', note: '125B+51B MoE · ~6B active per token · Strata / vLLM EP' },
       { name: 'GLM-5.3-Flash', slug: 'glm53-flash-cluster', note: '320B total / 18B active · SQL & code' },
       { name: 'DeepSeek V4.1 Flash', slug: 'deepseek-v41-flash', note: '552B MoE · 8B/16B active · MIT' },
       { name: 'DeepSeek V4 Pro / Kimi K3', slug: 'deepseek-v4-pro-kimi-k3', note: '1.6T+ frontier cluster · 1M+ context' },
