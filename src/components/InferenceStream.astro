@@ -1,10 +1,11 @@
 ---
 import { LEDGER, V2_ENGINE_COHORT } from '../data/site';
 
-const fmt = (n: number) => n.toLocaleString('en-US');
 const v2 = V2_ENGINE_COHORT;
 const decodeTps = v2 ? v2.decodeTps : LEDGER.decodeTps;
 const cacheHitPct = v2 ? v2.cacheHitPct : LEDGER.cacheHitPct;
+const effPrefillTps = v2 ? v2.ingestionTps : LEDGER.ingestionTps;
+const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
 ---
 
 <div
@@ -36,21 +37,19 @@ const cacheHitPct = v2 ? v2.cacheHitPct : LEDGER.cacheHitPct;
   <div class="stream-strip">
     <div class="stream-stat">
       <div class="stream-stat-val">{decodeTps} tok/s</div>
-      <div class="stream-stat-label">
-        Live decode{v2 ? ` · ${v2.peakDecodeTps} peak` : ` · ${LEDGER.prefillTps} tok/s prefill`}
-      </div>
+      <div class="stream-stat-label">Decode · Qwen4 on Strata</div>
+    </div>
+    <div class="stream-stat">
+      <div class="stream-stat-val">{effPrefillDisplay} tok/s</div>
+      <div class="stream-stat-label">Effective prefill</div>
     </div>
     <div class="stream-stat">
       <div class="stream-stat-val stream-stat-val--cobalt">{cacheHitPct}%</div>
-      <div class="stream-stat-label">Warm KV cache hit</div>
+      <div class="stream-stat-label">KV cache hit</div>
     </div>
     <div class="stream-stat">
       <div class="stream-stat-val">{LEDGER.totalTokensDisplay}</div>
       <div class="stream-stat-label">Tokens · {LEDGER.days}-day ledger</div>
-    </div>
-    <div class="stream-stat">
-      <div class="stream-stat-val">{fmt(LEDGER.turns)}</div>
-      <div class="stream-stat-label">Turns · {LEDGER.toolSuccessPct}% tool pass</div>
     </div>
   </div>
 </div>
@@ -173,7 +172,7 @@ const cacheHitPct = v2 ? v2.cacheHitPct : LEDGER.cacheHitPct;
     const reqs: LaneReq[] = [];
 
     // Synthetic lane rates stay inside the published v2 cohort envelope:
-    // tuned decode centered on the live weighted rate (165-265 tok/s typical,
+    // tuned decode centered on the live engine rate (165-265 tok/s typical,
     // p95 and peak as published), TTFT 320-480 ms warm; cold lanes crawl at
     // 28-42 tok/s with 680-1100 ms TTFT behind a cold prefill.
     function makeReq(band: 'base' | 'tuned', lane: number, startProg?: number): LaneReq {

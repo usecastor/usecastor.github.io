@@ -96,8 +96,8 @@ const cols = [
       </span>
       <span>
         {V2_ENGINE_COHORT
-          ? `Certified Qwen4 · Strata: ${V2_ENGINE_COHORT.decodeTps} tok/s decode · ${V2_ENGINE_COHORT.cacheHitPct}% KV hit`
-          : `Qwen4 · Strata: ${LEDGER.decodeTps} tok/s decode · ${LEDGER.cacheHitPct}% KV hit`}
+          ? `Qwen4 · Strata: ${V2_ENGINE_COHORT.decodeTps} tok/s decode · ${(V2_ENGINE_COHORT.ingestionTps / 1000).toFixed(1)}k tok/s effective prefill · ${V2_ENGINE_COHORT.cacheHitPct}% KV hit`
+          : `Qwen4 · Strata: ${LEDGER.decodeTps} tok/s decode · ${(LEDGER.ingestionTps / 1000).toFixed(1)}k tok/s effective prefill · ${LEDGER.cacheHitPct}% KV hit`}
       </span>
       <span>AGPL-3.0 open source and commercial deployments</span>
       <span>© {new Date().getFullYear()} {SITE.legalName}</span>

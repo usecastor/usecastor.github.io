@@ -12,16 +12,16 @@ const stats = [
   { label: 'Agent turns', value: fmt(LEDGER.turns), sub: `${fmt(LEDGER.sessions)} sessions · ${fmt(LEDGER.tasks)} tasks` },
   { label: 'Tool calls', value: fmt(LEDGER.toolCalls), sub: `${LEDGER.toolSuccessPct}% success · ${fmt(LEDGER.toolErrors)} errors` },
   { label: 'Cloud counterfactual', value: `$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, sub: `$${LEDGER.electricityUsd.toFixed(2)} power · Sonnet 5 list, 5-min TTL` },
-  { label: 'Decode', value: v2 ? `${v2.decodeTps}` : `${LEDGER.decodeTps}`, sub: v2 ? `tok/s · ${v2.peakDecodeTps} peak · ${cohortSub}` : `tok/s · ${cohortSub}` },
-  { label: 'Prefill', value: v2 ? v2.prefillTps.toLocaleString('en-US') : `${LEDGER.prefillTps}`, sub: v2 ? `tok/s · uncached · ${cohortSub}` : `tok/s · ${cohortSub}` },
-  { label: 'KV cache hit', value: v2 ? `${v2.cacheHitPct}%` : `${LEDGER.cacheHitPct}%`, sub: v2 ? cohortSub : `${LEDGER.cachedTokensDisplay} of eligible` },
-  { label: 'Median TTFT', value: v2?.medianTtftMs != null ? `${Math.round(v2.medianTtftMs)} ms` : '—', sub: v2 ? `p95 decode ${v2.p95DecodeTps} tok/s · ${cohortSub}` : cohortSub },
+  { label: 'Decode', value: v2 ? `${v2.decodeTps}` : `${LEDGER.decodeTps}`, sub: v2 ? 'tok/s · Qwen4 · Strata' : `tok/s · ${cohortSub}` },
+  { label: 'Effective prefill', value: v2 ? `${(v2.ingestionTps / 1000).toFixed(1)}k` : `${(LEDGER.ingestionTps / 1000).toFixed(1)}k`, sub: v2 ? `tok/s · at ${v2.cacheHitPct}% KV hit` : 'tok/s' },
+  { label: 'KV cache hit', value: v2 ? `${v2.cacheHitPct}%` : `${LEDGER.cacheHitPct}%`, sub: v2 ? `Qwen4 · Strata · ${v2.sessions} sessions` : `${LEDGER.cachedTokensDisplay} of eligible` },
+  { label: 'Median TTFT', value: v2?.medianTtftMs != null ? `${Math.round(v2.medianTtftMs)} ms` : '—', sub: v2 ? 'warm prefix' : cohortSub },
 ];
 ---
 
 <Layout
   title={`Proof — the ${LEDGER.days}-day ledger, benchmarks, and method | Castor`}
-  description={`The full ${LEDGER.days}-day Castor ledger: ${LEDGER.totalTokensDisplay} tokens, ${v2 ? `${v2.decodeTps} tok/s token-weighted decode with a ${v2.cacheHitPct}% KV cache hit` : `${LEDGER.cacheHitPct}% KV cache hit, ${LEDGER.decodeTps} tok/s token-weighted decode`}, $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud counterfactual vs $${LEDGER.electricityUsd.toFixed(2)} local. Plus independent benchmarks and every method note.`}
+  description={`The full ${LEDGER.days}-day Castor ledger: ${LEDGER.totalTokensDisplay} tokens, ${v2 ? `${v2.decodeTps} tok/s decode, ${(v2.ingestionTps / 1000).toFixed(1)}k tok/s effective prefill, and a ${v2.cacheHitPct}% KV cache hit` : `${LEDGER.cacheHitPct}% KV cache hit, ${LEDGER.decodeTps} tok/s decode`}, $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud counterfactual vs $${LEDGER.electricityUsd.toFixed(2)} local. Plus independent benchmarks and every method note.`}
   canonicalPath="/proof/"
 >
   <section class="section section--tight page-hero">

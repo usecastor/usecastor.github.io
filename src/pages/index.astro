@@ -7,6 +7,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const v2 = V2_ENGINE_COHORT;
 const decodeTps = v2 ? v2.decodeTps : LEDGER.decodeTps;
 const cacheHitPct = v2 ? v2.cacheHitPct : LEDGER.cacheHitPct;
+const effPrefillTps = v2 ? v2.ingestionTps : LEDGER.ingestionTps;
+const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
 
 const engagements = ['review', 'xray', 'sovereign']
   .map((id) => PRICING.find((p) => p.id === id))
@@ -26,7 +28,7 @@ const services = {
 
 <Layout
   title="Castor: Local inference at cloud speed"
-  description="Castor serves fast weighted decode and warm KV cache hits on a single 24 GB GPU, at a fraction of cloud API token cost."
+  description={`Castor serves ${decodeTps} tok/s decode, ${effPrefillDisplay} tok/s effective prefill, and ${cacheHitPct}% KV cache hits on a single 24 GB GPU, at a fraction of cloud API token cost.`}
   jsonLd={[services]}
 >
   <section class="hero-stage">
@@ -56,8 +58,8 @@ const services = {
         <span class="kicker">Qwen4 · Strata · Single 24 GB GPU</span>
         <h1>Local inference at cloud speed.</h1>
         <p class="lede">
-          Castor serves {decodeTps} tok/s weighted decode and {cacheHitPct}% warm KV cache hits on one
-          RTX 3090 — {LEDGER.localMultiple}× cheaper than cloud APIs.
+          Castor serves {decodeTps} tok/s decode, {effPrefillDisplay} tok/s effective prefill, and{' '}
+          {cacheHitPct}% KV cache hits on one RTX 3090 — {LEDGER.localMultiple}× cheaper than cloud APIs.
         </p>
         <div class="btn-row">
           <a class="btn btn--primary" href="/contact/">Start a deployment</a>

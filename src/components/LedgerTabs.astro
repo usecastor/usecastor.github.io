@@ -77,17 +77,15 @@ const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1
     {cohort ? (
       <>
         <div class="inst-grid">
-          <div class="inst-stat"><div class="inst-label">Weighted decode</div><div class="inst-num tabular-nums">{cohort.decodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">token-weighted across {fmt(cohort.decodeSampleTurns)} sampled turns</div></div>
-          <div class="inst-stat"><div class="inst-label">p95 decode</div><div class="inst-num tabular-nums">{cohort.p95DecodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">turn-level rate distribution</div></div>
-          <div class="inst-stat"><div class="inst-label">Peak decode</div><div class="inst-num tabular-nums">{cohort.peakDecodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">best observed turn</div></div>
-          <div class="inst-stat"><div class="inst-label">Uncached prefill</div><div class="inst-num tabular-nums">{fmt(cohort.prefillTps)}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">fresh prompt tokens</div></div>
-          <div class="inst-stat"><div class="inst-label">KV cache hit</div><div class="inst-num tabular-nums">{cohort.cacheHitPct}<span class="inst-unit">%</span></div><div class="inst-sub">{fmt(cohort.cachedTokens)} cached prompt tokens</div></div>
-          <div class="inst-stat"><div class="inst-label">Median TTFT</div><div class="inst-num tabular-nums">{cohort.medianTtftMs}<span class="inst-unit"> ms</span></div><div class="inst-sub">warm first token</div></div>
+          <div class="inst-stat"><div class="inst-label">Decode</div><div class="inst-num tabular-nums">{cohort.decodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">raw Strata engine decode</div></div>
+          <div class="inst-stat"><div class="inst-label">Effective prefill</div><div class="inst-num tabular-nums">{(cohort.ingestionTps / 1000).toFixed(1)}k<span class="inst-unit"> tok/s</span></div><div class="inst-sub">total prompt tokens / engine prefill time</div></div>
+          <div class="inst-stat"><div class="inst-label">KV cache hit</div><div class="inst-num tabular-nums">{cohort.cacheHitPct}<span class="inst-unit">%</span></div><div class="inst-sub">{cohort.cachedTokens.toLocaleString('en-US')} cached prompt tokens</div></div>
+          <div class="inst-stat"><div class="inst-label">Median TTFT</div><div class="inst-num tabular-nums">{Math.round(cohort.medianTtftMs ?? 0)}<span class="inst-unit"> ms</span></div><div class="inst-sub">warm prefix</div></div>
         </div>
         <div class="instrument mt-2">
           <div class="instrument-head"><strong>Cohort cache-hit breakdown</strong><span>{cohort.sessions} finalized sessions</span></div>
           <div class="instrument-body">
-            <div class="lxp-cachebar" role="img" aria-label="{cohort.cacheHitPct}% of v2 cohort prompt tokens served from the KV pool; the remainder were fresh prefill.">
+            <div class="lxp-cachebar" role="img" aria-label={`${cohort.cacheHitPct}% of v2 cohort prompt tokens served from the KV pool.`}>
               <div class="lxp-cachebar-cached" style={`width:${cohort.cacheHitPct}%`}></div>
               <div class="lxp-cachebar-fresh" style={`width:${(100 - cohort.cacheHitPct).toFixed(1)}%`}></div>
             </div>
@@ -99,9 +97,8 @@ const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1
           <div class="instrument-foot"><span>{LEDGER.gpu}</span><span>{LEDGER.model} · {cohort.engine}</span></div>
         </div>
         <p class="small muted mt-2">
-          {fmt(cohort.sessions)} finalized sessions ({fmt(cohort.turns)} turns) spanning {fmt(cohort.totalTokens)}
-          tokens. Pure llama.cpp engine-reported timing on the v2 stack, never backfill-calibrated.
-          Reasoning share {cohort.reasoningSharePct}% of generation.
+          {fmt(cohort.sessions)} finalized sessions ({fmt(cohort.turns)} turns) spanning {fmt(cohort.totalTokens)}{' '}
+          tokens on the v2 Strata stack. Reasoning share {cohort.reasoningSharePct}% of generation.
         </p>
       </>
     ) : (
@@ -123,8 +120,7 @@ const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1
       ))}
     </div>
     <p class="small muted mt-2">
-      {fmt(LEDGER.toolCalls)} sandboxed calls at {LEDGER.toolSuccessPct}% success. The {fmt(LEDGER.toolErrors)}
-      errors include refused paths, failed edits, and network fetches; they are not hidden from the ledger.
+      {fmt(LEDGER.toolCalls)} sandboxed calls at {LEDGER.toolSuccessPct}% success across {fmt(LEDGER.toolErrors)} recorded errors (refused paths, failed edits, and network fetches).
     </p>
   </div>
 

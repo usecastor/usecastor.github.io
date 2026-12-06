@@ -390,9 +390,9 @@ export const CLAIMS = [
   },
   {
     id: 'decode',
-    claim: `${LEDGER.decodeTps} tok/s token-weighted decode over ${LEDGER.days} days`,
+    claim: `${LEDGER.decodeTps} tok/s decode over ${LEDGER.days} days, cumulative multi-engine history`,
     source: 'castor stats',
-    method: 'Token-weighted engine-reported per-request decode speed on the canonical stack',
+    method: 'Cumulative engine-reported per-request decode speed across all engines in the window',
     measuredAt: SITE.updated,
     confidence: 'Measured locally',
   },
