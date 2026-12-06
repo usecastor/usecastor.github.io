@@ -1,24 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
-import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, TOOL_DISTRIBUTION, CLAIMS } from '../data/site';
+import LedgerTabs from '../components/LedgerTabs.astro';
+import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, QWEN_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, CLAIMS } from '../data/site';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
+const v2 = V2_ENGINE_COHORT;
+const cohortSub = v2 ? `Qwen4 · Strata · ${fmt(v2.sessions)} sessions` : 'Qwen4 · Strata certified';
 const stats = [
   { label: 'Total processed', value: LEDGER.totalTokensDisplay, sub: `${fmt(LEDGER.totalTokens)} tokens` },
   { label: 'Agent turns', value: fmt(LEDGER.turns), sub: `${fmt(LEDGER.sessions)} sessions · ${fmt(LEDGER.tasks)} tasks` },
   { label: 'Tool calls', value: fmt(LEDGER.toolCalls), sub: `${LEDGER.toolSuccessPct}% success · ${fmt(LEDGER.toolErrors)} errors` },
-  { label: 'Decode', value: `${LEDGER.decodeTps}`, sub: 'tok/s · token-weighted' },
-  { label: 'Prefill', value: `${LEDGER.prefillTps}`, sub: 'tok/s · fresh tokens' },
-  { label: 'KV cache hit', value: `${LEDGER.cacheHitPct}%`, sub: `${LEDGER.cachedTokensDisplay} of eligible` },
-  { label: 'Cloud counterfactual', value: `$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, sub: 'Sonnet 5 list, 5-min TTL' },
-  { label: 'Local electricity', value: `$${LEDGER.electricityUsd.toFixed(2)}`, sub: `${LEDGER.electricityKwh} kWh · ${LEDGER.powerWatts} W` },
+  { label: 'Cloud counterfactual', value: `$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, sub: `$${LEDGER.electricityUsd.toFixed(2)} power · Sonnet 5 list, 5-min TTL` },
+  { label: 'Decode', value: v2 ? `${v2.decodeTps}` : `${LEDGER.decodeTps}`, sub: v2 ? `tok/s · ${v2.peakDecodeTps} peak · ${cohortSub}` : `tok/s · ${cohortSub}` },
+  { label: 'Prefill', value: v2 ? v2.prefillTps.toLocaleString('en-US') : `${LEDGER.prefillTps}`, sub: v2 ? `tok/s · uncached · ${cohortSub}` : `tok/s · ${cohortSub}` },
+  { label: 'KV cache hit', value: v2 ? `${v2.cacheHitPct}%` : `${LEDGER.cacheHitPct}%`, sub: v2 ? cohortSub : `${LEDGER.cachedTokensDisplay} of eligible` },
+  { label: 'Median TTFT', value: v2?.medianTtftMs != null ? `${Math.round(v2.medianTtftMs)} ms` : '—', sub: v2 ? `p95 decode ${v2.p95DecodeTps} tok/s · ${cohortSub}` : cohortSub },
 ];
 ---
 
 <Layout
   title={`Proof — the ${LEDGER.days}-day ledger, benchmarks, and method | Castor`}
-  description={`The full ${LEDGER.days}-day Castor ledger: ${LEDGER.totalTokensDisplay} tokens, ${LEDGER.cacheHitPct}% KV cache hit, ${LEDGER.decodeTps} tok/s token-weighted decode, $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud counterfactual vs $${LEDGER.electricityUsd.toFixed(2)} local. Plus independent benchmarks and every method note.`}
+  description={`The full ${LEDGER.days}-day Castor ledger: ${LEDGER.totalTokensDisplay} tokens, ${v2 ? `${v2.decodeTps} tok/s token-weighted decode with a ${v2.cacheHitPct}% KV cache hit` : `${LEDGER.cacheHitPct}% KV cache hit, ${LEDGER.decodeTps} tok/s token-weighted decode`}, $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud counterfactual vs $${LEDGER.electricityUsd.toFixed(2)} local. Plus independent benchmarks and every method note.`}
   canonicalPath="/proof/"
 >
   <section class="section section--tight page-hero">
@@ -26,8 +29,8 @@ const stats = [
       <span class="kicker">Proof</span>
       <h1 class="mt-2">Measured telemetry and coding benchmarks.</h1>
       <p class="lede mt-2">
-        One RTX 3090 workstation across {LEDGER.days} days of active coding-agent sessions, alongside
-        independent late-2026 coding evaluations and full cost assumptions.
+        {LEDGER.days} days of live coding-agent sessions on one RTX 3090, plus independent
+        late-2026 evaluations.
       </p>
       <div class="hero-note mt-3">
         <span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span>
@@ -37,7 +40,7 @@ const stats = [
         <span>{CANONICAL_STACK.profiles}</span>
       </div>
     </div>
-    <PageArt variant="basin" />
+    <PageArt variant="proof" />
   </section>
 
   <section class="section section--paper section--tight">
@@ -59,31 +62,16 @@ const stats = [
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">01 — Ledger</span>
-          <h2>What {LEDGER.totalTokensDisplay} tokens actually look like.</h2>
+          <h2>What {LEDGER.totalTokensDisplay} tokens look like.</h2>
         </div>
         <p class="section-lede">
-          The ledger is the session event stream plus terminal task records. It is not a synthetic
-          benchmark and it is not a single happy path. It includes failed edits, refused paths,
-          cancelled tasks, and a 82.2% reasoning share.
+          {LEDGER.totalTokensDisplay} tokens across {LEDGER.turns.toLocaleString('en-US')} agent
+          turns. {LEDGER.reasoningSharePct}% reasoning.
         </p>
       </div>
 
-      <div class="table-wrap">
-        <table class="tbl">
-          <tbody>
-            <tr><td>Window</td><td class="num">{LEDGER.windowStart} → {LEDGER.windowEnd} ({LEDGER.days} days)</td></tr>
-            <tr><td>Prompt tokens</td><td class="num">{LEDGER.promptTokensDisplay} · {fmt(LEDGER.promptTokens)}</td></tr>
-            <tr><td>Cached prompt tokens</td><td class="num">{LEDGER.cachedTokensDisplay} · {fmt(LEDGER.cachedTokens)}</td></tr>
-            <tr><td>Cache-eligible prompt tokens</td><td class="num">{fmt(LEDGER.cacheEligibleTokens)}</td></tr>
-            <tr><td>Completion tokens</td><td class="num">{LEDGER.completionTokensDisplay} · {fmt(LEDGER.completionTokens)}</td></tr>
-            <tr><td>Reasoning tokens</td><td class="num">{LEDGER.reasoningTokensDisplay} · {LEDGER.reasoningSharePct}% of generation</td></tr>
-            <tr><td>Decode / prefill / ingestion</td><td class="num">{LEDGER.decodeTps} / {LEDGER.prefillTps} / {fmt(LEDGER.ingestionTps)} tok/s</td></tr>
-            <tr><td>Tool calls / errors</td><td class="num">{fmt(LEDGER.toolCalls)} / {fmt(LEDGER.toolErrors)}</td></tr>
-            <tr><td>Sessions / historical</td><td class="num">{fmt(LEDGER.sessions)} / {fmt(LEDGER.historicalSessions)}</td></tr>
-            <tr><td>Tasks</td><td class="num">{fmt(LEDGER.tasks)}</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <LedgerTabs />
+
     </div>
   </section>
 
@@ -92,12 +80,11 @@ const stats = [
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">02 — Cost</span>
-          <h2>The counterfactual, with the assumptions attached.</h2>
+          <h2>Cloud cost comparison.</h2>
         </div>
         <p class="section-lede">
-          The cloud number is what the same token volume would list at Claude Sonnet 5 prices with
-          a 5-minute cache TTL. The local number is electricity, not total cost of ownership. Both
-          matter; neither is the whole story.
+          The same token volume at Claude Sonnet 5 list prices with a 5-minute cache TTL, against
+          the metered electricity cost on one RTX 3090.
         </p>
       </div>
 
@@ -111,10 +98,8 @@ const stats = [
             </tbody>
           </table>
           <p class="small muted">
-            Derived using Claude Sonnet 5 list rates ($2.00/M uncached input, $0.20/M cache read,
-            $2.50/M 5-minute-TTL cache write, $10.00/M output) against a conservative
-            {LEDGER.powerWatts} W session-wall-clock power basis at ${LEDGER.electricityRateUsdPerKwh}/kWh.
-            Hardware amortization is modeled in the break-even calculator.
+            Claude Sonnet 5 list rates ($2.00/M in, $0.20/M cache read, $2.50/M cache write,
+            $10.00/M out) at a {LEDGER.powerWatts} W session basis, ${LEDGER.electricityRateUsdPerKwh}/kWh.
           </p>
         </div>
         <div class="instrument">
@@ -128,39 +113,10 @@ const stats = [
               <div class="calc-row"><span>Electricity</span><span>{LEDGER.electricityKwh} kWh @ ${LEDGER.electricityRateUsdPerKwh}</span></div>
             </div>
           </div>
-          <div class="instrument-foot"><span>Not a TCO claim</span><span>Hardware excluded</span></div>
+          <div class="instrument-foot"><span>Marginal cost basis</span><span>{LEDGER.localMultiple}× vs cloud</span></div>
         </div>
       </div>
 
-      <div class="section-head mt-3">
-        <div class="stack stack--sm">
-          <span class="section-index">Offload savings ladder</span>
-          <h2>The same workload, priced at three API tiers.</h2>
-        </div>
-        <p class="section-lede">
-          Not every loop you offload runs at peer-coding prices. This is the same {LEDGER.totalTokensDisplay}-token
-          workload billed at three real Dec 2026 tiers, all using the same 5-minute cache-write/read split.
-        </p>
-      </div>
-      <div class="table-wrap">
-        <table class="tbl">
-          <thead><tr><th>Tier</th><th>Models</th><th class="num">In / read / write / out per 1M</th><th class="num">This workload</th></tr></thead>
-          <tbody>
-            {COUNTERFACTUAL_TIERS.map((t) => (
-              <tr class:list={[t.id === 'peer-coding' && 'is-highlight']}>
-                <td>{t.name}<div class="small muted">{t.role}</div></td>
-                <td>{t.model}</td>
-                <td class="num">${t.inPerMillion.toFixed(2)} / ${t.readPerMillion.toFixed(2)} / ${t.writePerMillion.toFixed(2)} / ${t.outPerMillion.toFixed(2)}</td>
-                <td class="num">${t.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p class="small muted mt-1">
-        Peer-coding rates match <code>castor stats</code> to the dollar. Flagship tiers are what you
-        avoid when the architect seat delegates out of Claude Opus 5.5 or GPT-6.2-Astra class APIs.
-      </p>
     </div>
   </section>
 
@@ -172,19 +128,20 @@ const stats = [
           <h2>Independent first. Vendor second.</h2>
         </div>
         <p class="section-lede">
-          All rows below are SWE-bench Verified on Vals' Mini-SWE-agent harness, updated 1 Sep
-          2026, except the vendor rows which are labelled. Cost is Vals' reported cost per test.
+          Independent rows are SWE-bench Verified on Vals' Mini-SWE-agent harness; cost is Vals'
+          reported cost per test.
         </p>
       </div>
 
       <div class="table-wrap">
         <table class="tbl">
-          <thead><tr><th>Model</th><th>Lab</th><th class="num">Score</th><th class="num">Cost / test</th><th>Note</th></tr></thead>
+          <thead><tr><th>Model</th><th>Lab</th><th>Benchmark</th><th class="num">Score</th><th class="num">Cost / test</th><th>Note</th></tr></thead>
           <tbody>
             {INDEPENDENT_BENCH.map((row) => (
               <tr class:list={[row.highlight && 'is-highlight']}>
                 <td>{row.model}</td>
                 <td>{row.lab}</td>
+                <td>{row.benchmark}</td>
                 <td class="num">{row.score.toFixed(1)}%</td>
                 <td class="num">${row.cost.toFixed(2)}</td>
                 <td>{row.note}</td>
@@ -192,6 +149,41 @@ const stats = [
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div class="section-head mt-3">
+        <div class="stack stack--sm">
+          <span class="section-index">Canonical stack suites</span>
+          <h2>Vendor and independent columns, kept apart.</h2>
+        </div>
+        <p class="section-lede">
+          Model cards and independent harnesses disagree. We publish them as separate columns:
+          vendor {QWEN_BENCH.vendorDate}, independent {QWEN_BENCH.independentDate}.
+        </p>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h3>Vendor-reported</h3>
+          <table class="tbl mt-1">
+            <tbody>
+              {QWEN_BENCH.vendor.map((row) => (
+                <tr><td>{row.suite}</td><td class="num">{row.score.toFixed(1)}%</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="small muted mt-1">Model-card column, {QWEN_BENCH.vendorDate}.</p>
+        </div>
+        <div>
+          <h3>Independent harness</h3>
+          <table class="tbl mt-1">
+            <tbody>
+              {QWEN_BENCH.independent.map((row) => (
+                <tr><td>{row.suite}</td><td class="num">{row.score.toFixed(1)}%</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="small muted mt-1">Independent column, {QWEN_BENCH.independentDate}.</p>
+        </div>
       </div>
 
       <div class="grid-2 mt-3">
@@ -216,26 +208,25 @@ const stats = [
         <div>
           <h3>One wire contract, every backend</h3>
           <p class="small muted mt-1">
-            The worker speaks a backend-agnostic OpenAI wire contract. The same agent loop runs against
-            Strata, Seppia, llama.cpp, vLLM, SGLang, Ollama, or any OpenAI API — engine swaps are a
-            flat <code>config.json</code> change, not a code change.
+            One backend-agnostic OpenAI wire contract across Strata, Seppia, llama.cpp, vLLM,
+            SGLang, Ollama, or any OpenAI API. Engine swaps are a <code>config.json</code> change.
           </p>
           <p class="small muted mt-1">
-            Cached prefill grew {CANONICAL_STACK.cachedPrefill.growth} on the canonical stack: the
-            prefix stays resident between turns, so a warm session resumes in 0.577s.
+            Cached prefill grew {CANONICAL_STACK.cachedPrefill.growth}: the prefix stays resident
+            between turns, so a warm session resumes in {CANONICAL_STACK.cachedPrefill.ttft}.
           </p>
-          <p class="small muted mt-1">All measured on native Windows — zero WSL.</p>
+          <p class="small muted mt-1">All measured on native Windows, zero WSL.</p>
         </div>
       </div>
 
       <div class="section-head mt-3">
         <div class="stack stack--sm">
           <span class="section-index">Repo-level coding suites</span>
-          <h2>Contamination-free task sets, not leaderboard rows.</h2>
+          <h2>Fresh repository suites built from real tasks.</h2>
         </div>
         <p class="section-lede">
-          These suites are built from original tasks that never appeared in public corpora, so the
-          scores reflect engineering, not memorization.
+          Original, uncontaminated tasks measuring real code generation — none of them appeared in
+          public corpora.
         </p>
       </div>
       <div class="table-wrap">
@@ -269,8 +260,7 @@ const stats = [
       </div>
 
       <div class="callout mt-3">
-        Agentic benchmarks are harness-sensitive, which is why the X-ray measures your workload on
-        your engine instead of quoting a leaderboard.
+        The X-ray measures your workload on your engine, no leaderboard quoting.
       </div>
     </div>
   </section>
@@ -283,8 +273,8 @@ const stats = [
           <h2>How each number is produced.</h2>
         </div>
         <p class="section-lede">
-          The short version: engine-reported where possible, labelled backfill where not, and a
-          published assumption for every derived figure.
+          Engine-reported where possible, labelled backfill where not, one published assumption per
+          derived figure.
         </p>
       </div>
 
@@ -303,11 +293,10 @@ const stats = [
           </p>
           <h3>Cost</h3>
           <p class="small muted">
-            Cloud: Claude Sonnet 5 list ($2.00/M in, $0.20/M cache read, $2.50/M 5-minute-TTL cache
-            write, $10.00/M out) over engine-reported cache-read and cache-write tokens — the same
-            formula <code>castor stats</code> bills. Local: {LEDGER.electricityKwh} kWh at
-            ${LEDGER.electricityRateUsdPerKwh}/kWh, session wall clock at {LEDGER.powerWatts} W — the
-            conservative basis, not active-GPU-only.
+            Cloud: Claude Sonnet 5 list ($2.00/M in, $0.20/M cache read, $2.50/M cache write,
+            $10.00/M out) over engine-reported tokens — the same formula <code>castor stats</code>
+            bills. Local: {LEDGER.electricityKwh} kWh at ${LEDGER.electricityRateUsdPerKwh}/kWh,
+            {LEDGER.powerWatts} W session wall clock.
           </p>
         </div>
         <div class="stack">
@@ -319,34 +308,9 @@ const stats = [
             <li>Every Deployment X-ray benchmarks your real repository slice before rollout.</li>
           </ul>
           <div class="callout">
-            Every figure on this page carries its measurement source, date, and evaluation harness.
+            Each figure is sourced, dated, and tied to its evaluation harness.
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="tools">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="stack stack--sm">
-          <span class="section-index">05 — Tools</span>
-          <h2>The work was not all edits.</h2>
-        </div>
-        <p class="section-lede">
-          43% of calls were shell commands. Reading and searching were another third. That mix is
-          why the cache hit rate matters: the same files and the same skeleton come back every turn.
-        </p>
-      </div>
-      <div class="table-wrap">
-        <table class="tbl">
-          <thead><tr><th>Tool</th><th class="num">Calls</th><th class="num">Share</th><th class="num">Errors</th></tr></thead>
-          <tbody>
-            {TOOL_DISTRIBUTION.map((t) => (
-              <tr><td><code>{t.name}</code></td><td class="num">{fmt(t.calls)}</td><td class="num">{t.share}%</td><td class="num">{fmt(t.errors)}</td></tr>
-            ))}
-          </tbody>
-        </table>
       </div>
     </div>
   </section>
@@ -355,12 +319,11 @@ const stats = [
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
-          <span class="section-index">06 — Claims</span>
+          <span class="section-index">05 — Claims</span>
           <h2>Every headline, with its source.</h2>
         </div>
         <p class="section-lede">
-          This is the index we check before publishing. If a claim is not here, it does not belong
-          in a headline.
+          Every headline on this site maps to a sourced, dated row in this table.
         </p>
       </div>
       <div class="table-wrap">
@@ -380,8 +343,8 @@ const stats = [
         </table>
       </div>
       <p class="small muted mt-2">
-        The ledger JSON is available in the repository. Run <code>castor stats --verify</code> to
-        re-derive with the projection cache disabled and fail on drift.
+        The ledger JSON ships in the repository. Run <code>castor stats --verify</code> to
+        re-derive with the projection cache disabled.
       </p>
     </div>
   </section>
@@ -390,7 +353,7 @@ const stats = [
     <div class="stack stack--sm">
       <span class="section-index">Next</span>
       <h2>Want the same receipts for your repo?</h2>
-      <p class="lede">The X-ray measures your workload, not ours. Five days, three candidates, one report.</p>
+      <p class="lede">Five days, three candidates, one report.</p>
     </div>
     <div class="btn-row">
       <a class="btn btn--primary" href="/services/inference/">Book the X-ray</a>

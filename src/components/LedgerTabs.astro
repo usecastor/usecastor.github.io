@@ -1,49 +1,67 @@
 ---
-import { LEDGER, COUNTERFACTUAL_TIERS, TOOL_DISTRIBUTION } from '../data/site';
+import { LEDGER, V2_ENGINE_COHORT, COUNTERFACTUAL_TIERS, TOOL_DISTRIBUTION } from '../data/site';
+
 const fmt = (n: number) => n.toLocaleString('en-US');
+// Fresh (uncached) prompt tokens: prompt minus cached, compact like the
+// ledger display strings (4.21B / 258M).
+const uncachedTokens = LEDGER.promptTokens - LEDGER.cachedTokens;
+const uncachedDisplay =
+  uncachedTokens >= 1e9
+    ? `${(uncachedTokens / 1e9).toFixed(2)}B`
+    : `${Math.round(uncachedTokens / 1e6)}M`;
+const cohort = V2_ENGINE_COHORT;
+const maxTool = TOOL_DISTRIBUTION.reduce((m, t) => Math.max(m, t.calls), 1);
+const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1);
 ---
 
-<div data-ledger>
+<div class="ledger-explorer" data-ledger-explorer>
   <div class="tabs" role="tablist" aria-label="Ledger views">
-    <button class="tab" role="tab" aria-selected="true" aria-controls="panel-volume" id="tab-volume" data-tab="volume">Volume</button>
-    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-cache" id="tab-cache" data-tab="cache">Cache</button>
-    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-cost" id="tab-cost" data-tab="cost">Cost</button>
-    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-tools" id="tab-tools" data-tab="tools">Tools</button>
+    <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="lxp-engine" id="lxt-engine" data-panel="engine">Certified v2 Engine</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="lxp-ledger" id="lxt-ledger" data-panel="ledger" tabindex="-1">{LEDGER.days}-Day Cumulative Ledger</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="lxp-tools" id="lxt-tools" data-panel="tools" tabindex="-1">Tool Mix</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="lxp-ladder" id="lxt-ladder" data-panel="ladder" tabindex="-1">Counterfactual Ladder</button>
   </div>
 
-  <div class="tab-panel" role="tabpanel" id="panel-volume" aria-labelledby="tab-volume" data-panel="volume">
+  <div class="tab-panel" role="tabpanel" id="lxp-ledger" aria-labelledby="lxt-ledger" data-view="ledger" hidden>
+    <p class="small muted" style="margin-bottom:0.75rem;">
+      Cumulative multi-engine history — {LEDGER.windowStart} → {LEDGER.windowEnd} across every
+      engine in the window, backfill-calibrated. Current headline performance lives in the
+      Certified v2 Engine tab.
+    </p>
     <div class="split split--wide">
       <div class="stack">
         <div class="grid-2">
           <div>
             <div class="mono small muted">Total processed</div>
-            <div class="inst-num" style="color:var(--ink); font-size:2.4rem;">{LEDGER.totalTokensDisplay}</div>
-            <div class="small muted">{fmt(LEDGER.totalTokens)} tokens</div>
+            <div class="inst-num tabular-nums" style="color:var(--ink); font-size:2.4rem;">{LEDGER.totalTokensDisplay}</div>
+            <div class="small muted">{fmt(LEDGER.totalTokens)} tokens · {LEDGER.days} days</div>
           </div>
           <div>
             <div class="mono small muted">Agent turns</div>
-            <div class="inst-num" style="color:var(--ink); font-size:2.4rem;">{fmt(LEDGER.turns)}</div>
+            <div class="inst-num tabular-nums" style="color:var(--ink); font-size:2.4rem;">{fmt(LEDGER.turns)}</div>
             <div class="small muted">{fmt(LEDGER.sessions)} sessions · {fmt(LEDGER.tasks)} tasks</div>
           </div>
         </div>
         <table class="tbl">
           <tbody>
-            <tr><td>Prompt tokens</td><td class="num">{LEDGER.promptTokensDisplay}</td></tr>
-            <tr><td>Cached prompt tokens</td><td class="num">{LEDGER.cachedTokensDisplay}</td></tr>
-            <tr><td>Completion tokens</td><td class="num">{LEDGER.completionTokensDisplay}</td></tr>
-            <tr><td>Reasoning tokens</td><td class="num">{LEDGER.reasoningTokensDisplay} <span class="sub">{LEDGER.reasoningSharePct}% of generation</span></td></tr>
-            <tr><td>Tool calls</td><td class="num">{fmt(LEDGER.toolCalls)} <span class="sub">{LEDGER.toolSuccessPct}% success</span></td></tr>
+            <tr><td>Prompt tokens</td><td class="num tabular-nums">{LEDGER.promptTokensDisplay}</td></tr>
+            <tr><td>Cached prompt tokens</td><td class="num tabular-nums">{LEDGER.cachedTokensDisplay}</td></tr>
+            <tr><td>Completion tokens</td><td class="num tabular-nums">{LEDGER.completionTokensDisplay}</td></tr>
+            <tr><td>Reasoning share</td><td class="num tabular-nums">{LEDGER.reasoningTokensDisplay} · {LEDGER.reasoningSharePct}% of generation</td></tr>
+            <tr><td>Tool reliability</td><td class="num tabular-nums">{fmt(LEDGER.toolCalls)} calls · {LEDGER.toolSuccessPct}% success · {fmt(LEDGER.toolErrors)} errors</td></tr>
           </tbody>
         </table>
       </div>
       <div class="instrument">
-        <div class="instrument-head"><strong>Token mix</strong><span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span></div>
+        <div class="instrument-head"><strong>Cache-hit breakdown</strong><span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span></div>
         <div class="instrument-body">
-          <div class="bars">
-            <div class="bar-row"><span>Prompt</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">3.65B</span></div>
-            <div class="bar-row"><span>Cached</span><div class="bar-track"><div class="bar-fill" style="width:94.2%"></div></div><span class="bar-num">3.41B</span></div>
-            <div class="bar-row"><span>Completion</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:2.3%"></div></div><span class="bar-num">76.8M</span></div>
-            <div class="bar-row"><span>Reasoning</span><div class="bar-track"><div class="bar-fill bar-fill--cobalt" style="width:1.9%"></div></div><span class="bar-num">61.6M</span></div>
+          <div class="lxp-cachebar" role="img" aria-label="{LEDGER.cacheHitPct}% of cache-eligible prompt tokens served from the KV pool; the remainder were fresh prefill.">
+            <div class="lxp-cachebar-cached" style={`width:${LEDGER.cacheHitPct}%`}></div>
+            <div class="lxp-cachebar-fresh" style={`width:${(100 - LEDGER.cacheHitPct).toFixed(1)}%`}></div>
+          </div>
+          <div class="lxp-cachebar-legend mono small">
+            <span><i class="lxp-dot lxp-dot--cached"></i>cached {LEDGER.cachedTokensDisplay}</span>
+            <span><i class="lxp-dot lxp-dot--fresh"></i>uncached {uncachedDisplay}</span>
           </div>
           <p class="small mt-2" style="color:var(--instrument-muted);">
             {LEDGER.cacheHitPct}% of cache-eligible prompt tokens were already resident in the KV pool.
@@ -55,134 +73,113 @@ const fmt = (n: number) => n.toLocaleString('en-US');
     </div>
   </div>
 
-  <div class="tab-panel" role="tabpanel" id="panel-cache" aria-labelledby="tab-cache" data-panel="cache" hidden>
-    <div class="split">
-      <div class="stack">
-        <div>
-          <div class="mono small muted">Cache-eligible prompt tokens served from VRAM</div>
-          <div class="inst-num" style="color:var(--accent); font-size:3.5rem;">{LEDGER.cacheHitPct}%</div>
+  <div class="tab-panel" role="tabpanel" id="lxp-engine" aria-labelledby="lxt-engine" data-view="engine">
+    {cohort ? (
+      <>
+        <div class="inst-grid">
+          <div class="inst-stat"><div class="inst-label">Weighted decode</div><div class="inst-num tabular-nums">{cohort.decodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">token-weighted across {fmt(cohort.decodeSampleTurns)} sampled turns</div></div>
+          <div class="inst-stat"><div class="inst-label">p95 decode</div><div class="inst-num tabular-nums">{cohort.p95DecodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">turn-level rate distribution</div></div>
+          <div class="inst-stat"><div class="inst-label">Peak decode</div><div class="inst-num tabular-nums">{cohort.peakDecodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">best observed turn</div></div>
+          <div class="inst-stat"><div class="inst-label">Uncached prefill</div><div class="inst-num tabular-nums">{fmt(cohort.prefillTps)}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">fresh prompt tokens</div></div>
+          <div class="inst-stat"><div class="inst-label">KV cache hit</div><div class="inst-num tabular-nums">{cohort.cacheHitPct}<span class="inst-unit">%</span></div><div class="inst-sub">{fmt(cohort.cachedTokens)} cached prompt tokens</div></div>
+          <div class="inst-stat"><div class="inst-label">Median TTFT</div><div class="inst-num tabular-nums">{cohort.medianTtftMs}<span class="inst-unit"> ms</span></div><div class="inst-sub">warm first token</div></div>
         </div>
-        <p class="lede">
-          {LEDGER.cachedTokensDisplay} of {LEDGER.cacheEligibleTokens.toLocaleString('en-US')} eligible prompt
-          tokens were engine-reported cache reads across {fmt(LEDGER.turns)} turns.
-        </p>
-        <p class="small muted">
-          Cache-eligible excludes the first turn of a session and any prompt that does not share a
-          prefix. The engine reports the read; we do not infer it from a ratio.
-        </p>
-      </div>
-      <div class="instrument">
-        <div class="instrument-head"><strong>Why the hit rate is high</strong><span>session KV reuse</span></div>
-        <div class="instrument-body stack stack--sm">
-          <p class="small" style="color:var(--instrument-muted);">
-            The system prompt and workspace skeleton are byte-identical per workspace. Every turn
-            appends to the same prefix instead of rebuilding it. The engine keeps the shared blocks
-            in the paged KV cache.
-          </p>
-          <div class="inst-grid">
-            <div class="inst-stat"><div class="inst-label">Max context</div><div class="inst-num">{LEDGER.context}</div><div class="inst-sub">262,144 daily · 1M on Seppia</div></div>
-            <div class="inst-stat"><div class="inst-label">Decode</div><div class="inst-num">{LEDGER.decodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">token-weighted</div></div>
-            <div class="inst-stat"><div class="inst-label">Prefill</div><div class="inst-num">{LEDGER.prefillTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">fresh tokens</div></div>
-            <div class="inst-stat"><div class="inst-label">Ingestion</div><div class="inst-num">4.2k<span class="inst-unit"> tok/s</span></div><div class="inst-sub">including cache reads</div></div>
+        <div class="instrument mt-2">
+          <div class="instrument-head"><strong>Cohort cache-hit breakdown</strong><span>{cohort.sessions} finalized sessions</span></div>
+          <div class="instrument-body">
+            <div class="lxp-cachebar" role="img" aria-label="{cohort.cacheHitPct}% of v2 cohort prompt tokens served from the KV pool; the remainder were fresh prefill.">
+              <div class="lxp-cachebar-cached" style={`width:${cohort.cacheHitPct}%`}></div>
+              <div class="lxp-cachebar-fresh" style={`width:${(100 - cohort.cacheHitPct).toFixed(1)}%`}></div>
+            </div>
+            <div class="lxp-cachebar-legend mono small">
+              <span><i class="lxp-dot lxp-dot--cached"></i>cached {fmt(cohort.cachedTokens)}</span>
+              <span><i class="lxp-dot lxp-dot--fresh"></i>uncached {fmt(cohort.promptTokens - cohort.cachedTokens)}</span>
+            </div>
           </div>
+          <div class="instrument-foot"><span>{LEDGER.gpu}</span><span>{LEDGER.model} · {cohort.engine}</span></div>
         </div>
-      </div>
-    </div>
+        <p class="small muted mt-2">
+          {fmt(cohort.sessions)} finalized sessions ({fmt(cohort.turns)} turns) spanning {fmt(cohort.totalTokens)}
+          tokens. Pure llama.cpp engine-reported timing on the v2 stack, never backfill-calibrated.
+          Reasoning share {cohort.reasoningSharePct}% of generation.
+        </p>
+      </>
+    ) : (
+      <p class="small muted">The v2 engine cohort is unavailable in this build (no finalized sessions directory).</p>
+    )}
   </div>
 
-  <div class="tab-panel" role="tabpanel" id="panel-cost" aria-labelledby="tab-cost" data-panel="cost" hidden>
-    <div class="split">
-      <div class="stack">
-        <table class="tbl">
-          <tbody>
-            <tr><td>Cloud API at Sonnet list</td><td class="num">${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td></tr>
-            <tr><td>Local electricity</td><td class="num">${LEDGER.electricityUsd.toFixed(2)}</td></tr>
-            <tr class="is-highlight"><td>Net difference</td><td class="num">${LEDGER.netSavingsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} · {LEDGER.netSavingsPct}%</td></tr>
-            <tr><td>Cloud / 1M tokens</td><td class="num">${LEDGER.cloudPerMillionUsd.toFixed(3)}</td></tr>
-            <tr><td>Local / 1M tokens</td><td class="num">${LEDGER.localPerMillionUsd.toFixed(4)} · {LEDGER.localMultiple}× lower</td></tr>
-          </tbody>
-        </table>
-        <p class="small muted">
-          Cloud counterfactual: Claude Sonnet 5 list ($2.00/M in, $0.20/M cache read, $2.50/M
-          5-minute-TTL cache write, $10.00/M out) over engine-reported cache reads and writes —
-          the same formula <code>castor stats</code> bills. Local: {LEDGER.electricityKwh} kWh at
-          ${LEDGER.electricityRateUsdPerKwh}/kWh, session wall clock at {LEDGER.powerWatts} W. It is
-          an upper bound on electricity, not a full cost of ownership.
-        </p>
-      </div>
-      <div class="instrument">
-        <div class="instrument-head"><strong>Cost per million tokens</strong><span>{LEDGER.days}-day ledger</span></div>
-        <div class="instrument-body">
-          <div class="calc-big">${LEDGER.localPerMillionUsd.toFixed(4)}<small> / 1M local tokens</small></div>
-          <div class="bars mt-3">
-            <div class="bar-row"><span>Cloud</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">${LEDGER.cloudPerMillionUsd.toFixed(3)}</span></div>
-            <div class="bar-row"><span>Local</span><div class="bar-track"><div class="bar-fill" style="width:0.6%"></div></div><span class="bar-num">${LEDGER.localPerMillionUsd.toFixed(4)}</span></div>
+  <div class="tab-panel" role="tabpanel" id="lxp-tools" aria-labelledby="lxt-tools" data-view="tools" hidden>
+    <div class="lxp-bars">
+      {TOOL_DISTRIBUTION.map((t) => (
+        <div class="lxp-bar-row">
+          <span class="lxp-bar-name mono">{t.name}</span>
+          <div class="lxp-bar-track">
+            <div class="lxp-bar-fill" style={`width:${((t.calls / maxTool) * 100).toFixed(1)}%`}></div>
           </div>
-          <p class="small mt-2" style="color:var(--instrument-muted);">
-            The local number is electricity only. It excludes the GPU, the staff, and the model
-            qualification. The calculator includes those so you can see the real break-even.
-          </p>
+          <span class="lxp-bar-num tabular-nums">{fmt(t.calls)}</span>
+          <span class="lxp-bar-sub tabular-nums">{t.share}% · {fmt(t.errors)} err</span>
         </div>
-        <div class="instrument-foot"><span>{LEDGER.localMultiple}× lower marginal cost</span><span>not a TCO claim</span></div>
-      </div>
-    </div>
-    <div class="table-wrap mt-3">
-      <table class="tbl">
-        <thead><tr><th>Offload tier</th><th>Models</th><th class="num">In / read / write / out per 1M</th><th class="num">This workload</th></tr></thead>
-        <tbody>
-          {COUNTERFACTUAL_TIERS.map((t) => (
-            <tr class:list={[t.id === 'peer-coding' && 'is-highlight']}>
-              <td>{t.name}<div class="small muted">{t.role}</div></td>
-              <td>{t.model}</td>
-              <td class="num">${t.inPerMillion.toFixed(2)} / ${t.readPerMillion.toFixed(2)} / ${t.writePerMillion.toFixed(2)} / ${t.outPerMillion.toFixed(2)}</td>
-              <td class="num">${t.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="small muted mt-1">Same {LEDGER.totalTokensDisplay}-token workload, same 5-minute cache-write/read split, three real Dec 2026 API tiers.</p>
-    </div>
-  </div>
-
-  <div class="tab-panel" role="tabpanel" id="panel-tools" aria-labelledby="tab-tools" data-panel="tools" hidden>
-    <div class="table-wrap">
-      <table class="tbl">
-        <thead><tr><th>Tool</th><th class="num">Calls</th><th>Share</th><th class="num">Errors</th></tr></thead>
-        <tbody>
-          {TOOL_DISTRIBUTION.map((t) => (
-            <tr>
-              <td><code>{t.name}</code></td>
-              <td class="num">{t.calls.toLocaleString('en-US')}</td>
-              <td>
-                <div class="bar-track" style="background: var(--paper-deep); min-width: 120px;">
-                  <div class="bar-fill" style={`width:${Math.max(t.share, 0.8)}%`}></div>
-                </div>
-                <span class="sub">{t.share}%</span>
-              </td>
-              <td class="num">{t.errors.toLocaleString('en-US')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      ))}
     </div>
     <p class="small muted mt-2">
-      {fmt(LEDGER.toolCalls)} sandboxed calls at {LEDGER.toolSuccessPct}% success. The 2,153 errors
-      include refused paths, failed edits, and network fetches; they are not hidden from the ledger.
+      {fmt(LEDGER.toolCalls)} sandboxed calls at {LEDGER.toolSuccessPct}% success. The {fmt(LEDGER.toolErrors)}
+      errors include refused paths, failed edits, and network fetches; they are not hidden from the ledger.
+    </p>
+  </div>
+
+  <div class="tab-panel" role="tabpanel" id="lxp-ladder" aria-labelledby="lxt-ladder" data-view="ladder" hidden>
+    <div class="lxp-bars">
+      {COUNTERFACTUAL_TIERS.map((t) => (
+        <div class="lxp-bar-row">
+          <span class="lxp-bar-name">{t.name}<span class="lxp-bar-sub"> {t.model}</span></span>
+          <div class="lxp-bar-track lxp-bar-track--tall">
+            <div class="lxp-bar-fill lxp-bar-fill--cloud" style={`width:${((t.totalUsd / maxTier) * 100).toFixed(1)}%`}></div>
+          </div>
+          <span class="lxp-bar-num tabular-nums">${t.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+        </div>
+      ))}
+      <div class="lxp-bar-row">
+        <span class="lxp-bar-name">Local electricity<span class="lxp-bar-sub"> {LEDGER.electricityKwh} kWh @ ${LEDGER.electricityRateUsdPerKwh}</span></span>
+        <div class="lxp-bar-track lxp-bar-track--tall">
+          <div class="lxp-bar-fill lxp-bar-fill--local" style={`width:${Math.max(1, (LEDGER.electricityUsd / maxTier) * 100).toFixed(1)}%`}></div>
+        </div>
+        <span class="lxp-bar-num tabular-nums">${LEDGER.electricityUsd.toFixed(2)}</span>
+      </div>
+    </div>
+    <p class="small muted mt-2">
+      The same {LEDGER.totalTokensDisplay}-token workload priced at three real Dec 2026 API tiers.
+      Peer-coding rates match <code>castor stats</code> to the dollar.
     </p>
   </div>
 </div>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-ledger]');
-  if (root) {
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
-    const select = (name: string) => {
-      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
-      panels.forEach((p) => (p.hidden = p.dataset.panel !== name));
-    };
-    tabs.forEach((tab) =>
-      tab.addEventListener('click', () => select(tab.dataset.tab || 'volume')),
-    );
-  }
+  (() => {
+    const root = document.querySelector<HTMLElement>('[data-ledger-explorer]');
+    if (!root) return;
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-view]'));
+
+    function select(index: number, focus = false) {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p, i) => (p.hidden = i !== index));
+      if (focus) tabs[index]?.focus();
+      (window as any).castorTrack?.('ledger_explorer_view', { view: tabs[index]?.dataset.panel });
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!dir) return;
+        e.preventDefault();
+        select((i + dir + tabs.length) % tabs.length, true);
+      });
+    });
+  })();
 </script>

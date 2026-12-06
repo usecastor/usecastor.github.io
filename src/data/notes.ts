@@ -1,4 +1,14 @@
+import { LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, TOOL_DISTRIBUTION } from './site';
+
 export type NoteCategory = 'Economics' | 'Security' | 'Architecture' | 'Inference' | 'Benchmarks';
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+const toolShare = (name: string) => TOOL_DISTRIBUTION.find((t) => t.name === name)?.share ?? 0;
+const TOOL_BASH_SHARE = toolShare('bash');
+const TOOL_READ_SHARE = Number(
+  (toolShare('read_file') + toolShare('search_code')).toFixed(1),
+);
 
 export interface Note {
   slug: string;
@@ -43,7 +53,7 @@ export const NOTES: Note[] = [
 <p>A single FIFO <code>TaskGate</code> (default <code>N=1</code>) keeps a workstation deterministic: tasks queue, run to completion, and release in order. Mid-stream failures are handled by <strong>streaming bounded salvage</strong> — a KV-invariant recovery path that keeps the shared prefix intact — under an <strong>85% observation mask</strong> so partial generations can be salvaged without corrupting the cached context.</p>
 
 <h2>What the numbers look like</h2>
-<p>The 92-day telemetry ledger (4 Sep → 5 Dec 2026) records <strong>64,908 turns</strong> across <strong>1,523 sessions</strong>, <strong>89,577 tool calls at 97.4% success</strong>, and <strong>3.73B tokens at 94.2% cache hit</strong>. Against a $1,979.49 Claude Sonnet 5 cloud counterfactual (same rates <code>castor stats</code> bills: $2.00 in / $0.20 cache read / $2.50 5-min cache write / $10.00 out), local power cost was <strong>$11.34</strong> on the conservative session-wall-clock basis — <strong>$1,968.15 saved</strong>, 99.43% lower, 177× cheaper per token. Throughput on the canonical stack: <strong>259.3 tok/s @ 41K</strong>, 250.3 @ 96K, 240.0 @ 129K, 202.6 @ 249K, with <strong>0.577s cached TTFT at 270.3 tok/s</strong> and <strong>5/5 multi-needle recall at 131K and 245K</strong>.</p>
+<p>The ${LEDGER.days}-day telemetry ledger (${LEDGER.windowStart} → ${LEDGER.windowEnd}) records <strong>${fmt(LEDGER.turns)} turns</strong> across <strong>${fmt(LEDGER.sessions)} sessions</strong>, <strong>${fmt(LEDGER.toolCalls)} tool calls at ${LEDGER.toolSuccessPct}% success</strong>, and <strong>${LEDGER.totalTokensDisplay} tokens at ${LEDGER.cacheHitPct}% cache hit</strong>. Against a ${usd(LEDGER.cloudCounterfactualUsd)} Claude Sonnet 5 cloud counterfactual (same rates <code>castor stats</code> bills: $2.00 in / $0.20 cache read / $2.50 5-min cache write / $10.00 out), local power cost was <strong>${usd(LEDGER.electricityUsd)}</strong> on the conservative session-wall-clock basis — <strong>${usd(LEDGER.netSavingsUsd)} saved</strong>, ${LEDGER.netSavingsPct}% lower, ${LEDGER.localMultiple}× cheaper per token. Throughput on the canonical stack: <strong>${CANONICAL_STACK.throughput[0].tps} tok/s @ 41K</strong>, ${CANONICAL_STACK.throughput[1].tps} @ 96K, ${CANONICAL_STACK.throughput[2].tps} @ 129K, ${CANONICAL_STACK.throughput[3].tps} @ 249K, with <strong>${CANONICAL_STACK.cachedPrefill.ttft} cached TTFT at ${CANONICAL_STACK.cachedPrefill.tps} tok/s</strong> and <strong>${CANONICAL_STACK.multiNeedle.score} multi-needle recall at ${CANONICAL_STACK.multiNeedle.at}</strong>.</p>
 
 <p><a href="/proof/">Inspect the ledger and benchmark method →</a></p>
 `,
@@ -121,24 +131,23 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'prefix-caching-multiplier',
-    title: 'Inside 92 days and 3.73B tokens: why KV prefix caching is the real multiplier',
+    title: `Inside ${LEDGER.days} days and ${LEDGER.totalTokensDisplay} tokens: why KV prefix caching is the real multiplier`,
     category: 'Architecture',
     date: '2026-12-05',
     dateLabel: '5 December 2026',
-    summary:
-      'Across 64,908 real coding turns, 94.2% of eligible prompt tokens hit the KV cache. Here is how prompt stability determines both local throughput and cloud bills.',
+    summary: `Across ${fmt(LEDGER.turns)} real coding turns, ${LEDGER.cacheHitPct}% of eligible prompt tokens hit the KV cache. Here is how prompt stability determines both local throughput and cloud bills.`,
     reading: '7 min',
     body: `
 <p>When teams evaluate local LLM serving, they almost always benchmark raw decode tokens per second on a short 500-token prompt. In real coding and analyst agents, raw decode accounts for less than half of perceived waiting time. The hidden bottleneck is repeated prefill.</p>
 
-<h2>What 64,908 agent turns look like</h2>
-<p>Across our 92-day telemetry ledger (4 September to 5 December 2026), a single RTX 3090 workstation on native Windows processed <strong>3.73 billion tokens</strong> across <strong>64,908 turns</strong> and <strong>89,577 tool calls</strong> at 97.4% success. Notice the tool breakdown:</p>
+<h2>What ${fmt(LEDGER.turns)} agent turns look like</h2>
+<p>Across our ${LEDGER.days}-day telemetry ledger (${LEDGER.windowStart} to ${LEDGER.windowEnd}), a single RTX 3090 workstation on native Windows processed <strong>${LEDGER.totalTokensDisplay} tokens</strong> across <strong>${fmt(LEDGER.turns)} turns</strong> and <strong>${fmt(LEDGER.toolCalls)} tool calls</strong> at ${LEDGER.toolSuccessPct}% success. Notice the tool breakdown:</p>
 <ul>
-  <li><strong>43%</strong> of all actions were shell runs (builds, compilers, test gates, git status checks).</li>
-  <li><strong>33%</strong> were file reads and targeted code searches.</li>
-  <li><strong>82.2%</strong> of output tokens went to explicit model reasoning before emitting final patches or answers.</li>
+  <li><strong>${TOOL_BASH_SHARE}%</strong> of all actions were shell runs (builds, compilers, test gates, git status checks).</li>
+  <li><strong>${TOOL_READ_SHARE}%</strong> were file reads and targeted code searches.</li>
+  <li><strong>${LEDGER.reasoningSharePct}%</strong> of output tokens went to explicit model reasoning before emitting final patches or answers.</li>
 </ul>
-<p>Every tool call appends a short result to a shared multi-turn prompt whose base — system prompt, tool schemas, project map, and opened files — remains byte-identical turn after turn. Out of 3.65 billion prompt tokens, <strong>3.41 billion (94.2% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>4,160 tok/s</strong>. On the v2.0.0 stack, cached prefill turns in <strong>0.577s TTFT at 270.3 tok/s</strong> under streaming bounded salvage.</p>
+<p>Every tool call appends a short result to a shared multi-turn prompt whose base — system prompt, tool schemas, project map, and opened files — remains byte-identical turn after turn. Out of ${LEDGER.promptTokensDisplay} prompt tokens, <strong>${LEDGER.cachedTokensDisplay} (${LEDGER.cacheHitPct}% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>${fmt(LEDGER.ingestionTps)} tok/s</strong>. On the v2.0.0 stack, cached prefill turns in <strong>${CANONICAL_STACK.cachedPrefill.ttft} TTFT at ${CANONICAL_STACK.cachedPrefill.tps} tok/s</strong> under streaming bounded salvage.</p>
 
 <h2>Why naive prompts break prefix reuse</h2>
 <p>Even small formatting mistakes destroy prefix caching. Injecting a changing wall-clock timestamp at the top of a system prompt, reordering tool definitions dynamically, or summarizing older messages early invalidates every downstream KV block. Keeping immutable system instructions and workspace structure pinned at the start of the conversation lets vLLM PagedAttention and SGLang RadixAttention skip redundant matrix multiplications across turns.</p>
@@ -146,7 +155,7 @@ export const NOTES: Note[] = [
 <h2>The cloud TTL cliff</h2>
 <p>Frontier cloud APIs offer prompt caching too, typically with a 5-minute TTL. When a developer pauses for a coffee or waits 6 minutes for an integration test suite, the cloud cache expires and the next turn triggers a full uncached cache-write charge. On dedicated private hardware, your prefix stays resident in GPU memory until evicted by active competing traffic.</p>
 
-<p><a href="/proof/">Inspect all 92 days of ledger numbers →</a></p>
+<p><a href="/proof/">Inspect all ${LEDGER.days} days of ledger numbers →</a></p>
 `,
   },
   {
@@ -219,23 +228,23 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'peak-vs-average',
-    title: 'Peak single-stream speed vs 92-day weighted throughput.',
+    title: `Peak single-stream speed vs ${LEDGER.days}-day weighted throughput.`,
     category: 'Benchmarks',
     date: '2026-12-05',
     dateLabel: '5 December 2026',
-    summary:
-      'Controlled single-stream benchmarks measure peak kernel speed (259.3 tok/s at 41K). A multi-month ledger measures what real agent sessions deliver (111.2 tok/s weighted).',
+    summary: `Controlled single-stream benchmarks measure peak kernel speed (${CANONICAL_STACK.throughput[0].tps} tok/s at 41K). A multi-month ledger measures what real agent sessions deliver (${LEDGER.decodeTps} tok/s weighted).`,
     reading: '5 min',
     body: `
 <p>Controlled single-stream benchmarks and long-running production ledgers answer two different questions. Both belong in a serious deployment evaluation.</p>
 
-<h2>What 259.3 tok/s measures</h2>
+<h2>What ${CANONICAL_STACK.throughput[0].tps} tok/s measures</h2>
 <p>A single-stream test against a warm Strata server at a fixed GPU power cap measures peak kernel speed, memory-bandwidth efficiency, and causal DFlash2 speculative acceptance under clean, isolated conditions: 41K context, 96K, 129K, and 249K on the canonical Qwen4-35B-A3B stack.</p>
 
 <p>Live engineering sessions carry growing 50K–250K context histories, asynchronous test-suite pauses, mixed shell outputs, and varying reasoning depths. As KV occupancy grows, decode velocity responds proportionally.</p>
 
-<h2>What 111.2 tok/s measures</h2>
-<p>Our 92-day ledger computes token-weighted decode speed across every completion token over 64,908 production turns on a single RTX 3090 running native Windows. Weighting by completion tokens ensures 4,000-token file rewrites and 80-token tool calls contribute proportionally to real wall-clock developer wait time.</p>
+<h2>What ${LEDGER.decodeTps} tok/s measures</h2>
+<p>Our ${LEDGER.days}-day ledger computes token-weighted decode speed across every completion token over ${fmt(LEDGER.turns)} production turns on a single RTX 3090 running native Windows. Weighting by completion tokens ensures 4,000-token file rewrites and 80-token tool calls contribute proportionally to real wall-clock developer wait time.</p>
+${V2_ENGINE_COHORT ? `<p>On the finalized v2 Strata engine cohort alone — ${fmt(V2_ENGINE_COHORT.turns)} engine-timed turns — token-weighted decode reaches ${V2_ENGINE_COHORT.decodeTps} tok/s (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps}) with a ${V2_ENGINE_COHORT.medianTtftMs} ms median time to first token.</p>` : ''}
 
 <h2>How we test client stacks</h2>
 <p>During every 5-day Deployment X-ray, we run reproducible concurrency sweeps against your engine of choice — Strata, vLLM, SGLang, or llama.cpp — behind the same OpenAI wire contract, paired with <code>nvidia-smi</code> power traces on anonymized prompt shapes from your own repository, reporting TTFT p50/p95 alongside sustained decode.</p>
@@ -307,14 +316,13 @@ export const NOTES: Note[] = [
     category: 'Architecture',
     date: '2026-12-04',
     dateLabel: '4 December 2026',
-    summary:
-      'Qwen4-35B-A3B at UD-IQ4_XS fits a 262,144-token daily context in 22.79 GiB on a single 24 GB card. Once multiple engineers share an endpoint, KV eviction decides the upgrade threshold.',
+    summary: `Qwen4-35B-A3B at UD-IQ4_XS fits a ${CANONICAL_STACK.dailyContext}-token daily context in ${CANONICAL_STACK.vram} on a single 24 GB card. Once multiple engineers share an endpoint, KV eviction decides the upgrade threshold.`,
     reading: '6 min',
     body: `
 <p>Conversations about workstation AI usually start with parameter count. In production, they should start with how much VRAM remains left over for the KV cache.</p>
 
 <h2>The 24 GB solo developer budget</h2>
-<p>Qwen4-35B-A3B — a 35B MoE with about 3B active parameters — quantized to <strong>UD-IQ4_XS</strong> and served on Strata takes <strong>22.79 GiB</strong> of an RTX 3090's 24 GB while holding a <strong>262,144-token daily context</strong> with causal DFlash2 speculative decode: 259.3 tok/s at 41K, 202.6 tok/s at 249K, and 0.577s cached TTFT. One active developer runs full-repo edits and local test gates without leaving the card.</p>
+<p>Qwen4-35B-A3B — a 35B MoE with about 3B active parameters — quantized to <strong>UD-IQ4_XS</strong> and served on Strata takes <strong>${CANONICAL_STACK.vram}</strong> of an RTX 3090's 24 GB while holding a <strong>${CANONICAL_STACK.dailyContext}-token daily context</strong> with causal DFlash2 speculative decode: ${CANONICAL_STACK.throughput[0].tps} tok/s at 41K, ${CANONICAL_STACK.throughput[3].tps} tok/s at 249K, and ${CANONICAL_STACK.cachedPrefill.ttft} cached TTFT. One active developer runs full-repo edits and local test gates without leaving the card.</p>
 <p>Castor stays native on Windows and POSIX with zero WSL dependency, and the FIFO <code>TaskGate</code> keeps the workstation deterministic at its default <code>N=1</code>. Need a marathon context instead of a daily one? Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context.</p>
 <p>Drop to a 12–16 GB card, and you move down to a 14B checkpoint (Qwen3-14B or Phi-4) to preserve responsive context headroom.</p>
 

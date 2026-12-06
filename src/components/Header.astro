@@ -31,6 +31,23 @@ const isActive = (href: string) =>
     <a class="btn btn--primary btn--small header-cta" href="/contact/">Book a review</a>
 
     <button
+      class="theme-toggle"
+      type="button"
+      data-theme-toggle
+      aria-pressed="false"
+      aria-label="Switch to dark mode"
+      title="Switch theme"
+    >
+      <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2" />
+        <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19" />
+      </svg>
+      <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z" />
+      </svg>
+    </button>
+
+    <button
       class="menu-toggle"
       type="button"
       aria-expanded="false"
@@ -49,10 +66,18 @@ const isActive = (href: string) =>
 </header>
 
 <script>
+  import { initTheme, toggleTheme, syncToggle } from '../scripts/theme';
+
   const header = document.querySelector<HTMLElement>('[data-header]');
   if (header) {
+    let scrollQueued = false;
     const syncScroll = () => {
-      header.dataset.scrolled = window.scrollY > 12 ? 'true' : 'false';
+      if (scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame(() => {
+        scrollQueued = false;
+        header.dataset.scrolled = window.scrollY > 12 ? 'true' : 'false';
+      });
     };
     syncScroll();
     window.addEventListener('scroll', syncScroll, { passive: true });
@@ -74,4 +99,17 @@ const isActive = (href: string) =>
       }),
     );
   }
+
+  const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const theme = initTheme();
+  syncToggle(themeButton, theme);
+  themeButton?.addEventListener('click', () => {
+    toggleTheme();
+    syncToggle(themeButton, document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  });
+  // Keep the pressed state correct when the OS theme changes with no override.
+  window.addEventListener('castor:themechange', (e) => {
+    const next = (e as CustomEvent<{ theme: string }>).detail?.theme === 'dark' ? 'dark' : 'light';
+    syncToggle(themeButton, next);
+  });
 </script>

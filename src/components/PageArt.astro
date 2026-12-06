@@ -1,15 +1,74 @@
 ---
+/**
+ * PageArt — the approved alpine sub-ridge / sub-basin / sub-pass plates.
+ *
+ * Renders ONLY the user-approved faceted SVG artwork: the light plate in
+ * light mode and its exact-geometry nocturnal companion (-dark.svg) in dark
+ * mode, swapped purely by CSS (global.css `.art-light` / `.art-dark`). The
+ * top edge carries a soft mask fade into var(--bg) so the artwork melts
+ * cleanly into both #fafafa and #09090b with zero hard edges.
+ *
+ * `variant` accepts the canonical 'ridge' | 'basin' | 'pass' plus legacy
+ * page-name aliases from earlier revisions, mapped to the same three plates.
+ */
+type Variant = 'ridge' | 'basin' | 'pass';
+type VariantInput =
+  | Variant
+  // Legacy aliases (earlier per-page variants) mapped to the canonical set.
+  | 'proof'
+  | 'deployments'
+  | 'security'
+  | 'pricing'
+  | 'services'
+  | 'about'
+  | 'notes'
+  | 'contact'
+  | 'default'
+  // Backward-compatible `kind` prop alias.
+  | undefined;
+
 interface Props {
-  variant?: 'ridge' | 'basin' | 'pass';
+  variant?: VariantInput;
+  /** Legacy alias for `variant`; ignored when `variant` is provided. */
+  kind?: VariantInput;
 }
-const { variant = 'ridge' } = Astro.props;
+
+const { variant, kind } = Astro.props;
+
+const LEGACY: Record<string, Variant> = {
+  proof: 'basin',
+  deployments: 'basin',
+  pricing: 'ridge',
+  services: 'ridge',
+  about: 'pass',
+  contact: 'pass',
+  notes: 'pass',
+  security: 'pass',
+  default: 'ridge',
+};
+
+const requested = (variant ?? kind ?? 'ridge') as string;
+const resolved: Variant =
+  requested === 'ridge' || requested === 'basin' || requested === 'pass'
+    ? requested
+    : (LEGACY[requested] ?? 'ridge');
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <div class="page-art" aria-hidden="true">
   <img
-    class="page-art-img"
-    src={`${base}/assets/alpine-sub-${variant}.svg`}
+    class="page-art-img art-light"
+    src={`${base}/assets/alpine-sub-${resolved}.svg`}
+    alt=""
+    width="1376"
+    height="768"
+    loading="eager"
+    decoding="async"
+  />
+  <img
+    class="page-art-img art-dark"
+    src={`${base}/assets/alpine-sub-${resolved}-dark.svg`}
     alt=""
     width="1376"
     height="768"

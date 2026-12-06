@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageArt from '../components/PageArt.astro';
 import { SITE } from '../data/site';
 ---
 
@@ -8,7 +9,7 @@ import { SITE } from '../data/site';
   description="Castor's site does not set cookies, run analytics, or store form submissions. The contact form opens a prefilled email draft in your client."
   canonicalPath="/privacy/"
 >
-  <section class="section">
+  <section class="section section--tight page-hero">
     <div class="wrap narrow">
       <span class="kicker">Privacy</span>
       <h1 class="mt-2">No cookies. No trackers. No stored form.</h1>
@@ -16,8 +17,13 @@ import { SITE } from '../data/site';
         This is a static site. It does not set cookies, run an analytics script, embed a social
         tracker, or store contact-form submissions on a server.
       </p>
+    </div>
+    <PageArt variant="default" />
+  </section>
 
-      <div class="prose mt-3">
+  <section class="section">
+    <div class="wrap narrow">
+      <div class="prose">
         <h2>What the site collects</h2>
         <p>Nothing that identifies you. The pages are static HTML, CSS, and JavaScript served by GitHub Pages. GitHub may keep standard request logs (IP address, user agent, timestamp) under its own privacy policy; we do not receive or query them.</p>
 

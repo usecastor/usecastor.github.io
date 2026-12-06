@@ -13,7 +13,8 @@ import { SITE } from '../data/site';
 interface Props {
   title: string;
   description: string;
-  canonicalPath?: string;
+  /** Canonical URL path; pass null to emit no canonical tag (e.g. 404). */
+  canonicalPath?: string | null;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   bare?: boolean;
 }
@@ -24,7 +25,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const siteUrl = (Astro.site ? new URL(Astro.site) : new URL('https://usecastor.github.io'))
   .href.replace(/\/$/, '');
 const path = canonicalPath ?? Astro.url.pathname;
-const canonical = `${siteUrl}${path === '/' ? '/' : path.replace(/\/+$/, '') + '/'}`;
+const canonical =
+  canonicalPath === null
+    ? null
+    : `${siteUrl}${path === '/' ? '/' : path.replace(/\/+$/, '') + '/'}`;
 const ogImage = `${siteUrl}${base}/assets/og-card.png`;
 
 const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
@@ -67,12 +71,12 @@ const jsonLdGraph = { '@context': 'https://schema.org', '@graph': graph };
 
 const meta: Array<Record<string, string>> = [
   { name: 'description', content: description },
-  { name: 'theme-color', content: '#f7f9fc' },
+  { name: 'theme-color', content: '#fafafa' },
   { property: 'og:type', content: 'website' },
   { property: 'og:site_name', content: SITE.name },
   { property: 'og:title', content: title },
   { property: 'og:description', content: description },
-  { property: 'og:url', content: canonical },
+  ...(canonical ? [{ property: 'og:url', content: canonical }] : []),
   { property: 'og:image', content: ogImage },
   { property: 'og:image:width', content: '1200' },
   { property: 'og:image:height', content: '630' },
@@ -90,8 +94,35 @@ const meta: Array<Record<string, string>> = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <link rel="canonical" href={canonical} />
+    {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href={`${base}/assets/favicon.svg`} />
+    <script is:inline>
+      // Zero-FOUC theme resolution: runs before CSS paints so the correct
+      // alabaster / obsidian graphite ramp is on <html> from the first frame.
+      (() => {
+        const LIGHT = '#fafafa';
+        const DARK = '#09090b';
+        let stored = null;
+        try {
+          stored = localStorage.getItem('castor-theme');
+        } catch (e) {}
+        const theme =
+          stored === 'light' || stored === 'dark'
+            ? stored
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        let themeColor = document.querySelector('meta[name="theme-color"]');
+        if (!themeColor) {
+          themeColor = document.createElement('meta');
+          themeColor.setAttribute('name', 'theme-color');
+          document.head.appendChild(themeColor);
+        }
+        themeColor.setAttribute('content', theme === 'dark' ? DARK : LIGHT);
+      })();
+    </script>
     {meta.map((m) => <meta {...m} />)}
     <script type="application/ld+json" set:html={JSON.stringify(jsonLdGraph)} />
     <meta name="generator" content={Astro.generator} />

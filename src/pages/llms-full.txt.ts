@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -35,13 +35,22 @@ export const GET: APIRoute = () => {
     lines.push(`  - ${t.name} (${t.model}): $${t.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} — $${t.inPerMillion.toFixed(2)}/$${t.readPerMillion.toFixed(2)}/$${t.writePerMillion.toFixed(2)}/$${t.outPerMillion.toFixed(2)} per 1M in/read/write/out`);
   }
   lines.push('');
+  if (V2_ENGINE_COHORT) {
+    lines.push(`v2 engine cohort (${V2_ENGINE_COHORT.sessions} finalized sessions with llama.cpp engine timing on the v2 stack, ${V2_ENGINE_COHORT.turns.toLocaleString('en-US')} turns, engine-reported only):`);
+    lines.push(`- Tokens: ${V2_ENGINE_COHORT.totalTokens.toLocaleString('en-US')} (${V2_ENGINE_COHORT.promptTokens.toLocaleString('en-US')} prompt / ${V2_ENGINE_COHORT.completionTokens.toLocaleString('en-US')} completion); reasoning share ${V2_ENGINE_COHORT.reasoningSharePct}%`);
+    lines.push(`- KV cache hit: ${V2_ENGINE_COHORT.cacheHitPct}% of prompt tokens`);
+    lines.push(`- Weighted decode: ${V2_ENGINE_COHORT.decodeTps} tok/s (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps} over ${V2_ENGINE_COHORT.decodeSampleTurns.toLocaleString('en-US')} turns with ≥64 decode tokens)`);
+    lines.push(`- Uncached prefill: ${V2_ENGINE_COHORT.prefillTps.toLocaleString('en-US')} tok/s; ingestion ${V2_ENGINE_COHORT.ingestionTps.toLocaleString('en-US')} tok/s`);
+    lines.push(`- Median TTFT: ${V2_ENGINE_COHORT.medianTtftMs} ms`);
+    lines.push('');
+  }
   lines.push(`Hardware: RTX 3090 24 GB, ${CANONICAL_STACK.model} (${CANONICAL_STACK.quant}) on ${CANONICAL_STACK.engine} with ${CANONICAL_STACK.profiles}, ${CANONICAL_STACK.dailyContext}-token daily context, ${CANONICAL_STACK.vram} VRAM, native Windows.`);
   lines.push('');
   lines.push('## 3. Benchmarks');
   lines.push('');
-  lines.push('Independent SWE-bench Verified (Vals AI, Mini-SWE-agent, updated 2026-09-01):');
+  lines.push('Independent benchmarks (each row names its benchmark; SWE-bench Verified rows from Vals AI, Mini-SWE-agent, updated 2026-09-01):');
   for (const row of INDEPENDENT_BENCH) {
-    lines.push(`- ${row.model}: ${row.score.toFixed(1)}% at $${row.cost.toFixed(2)}/test`);
+    lines.push(`- ${row.model} (${row.benchmark}): ${row.score.toFixed(1)}% at $${row.cost.toFixed(2)}/test`);
   }
   lines.push('');
   lines.push(`${CANONICAL_STACK.model} on ${CANONICAL_STACK.engine} (measured, ${SITE.updatedLabel}):`);
@@ -82,7 +91,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('Five path layers: canonical root, symlink realpath, out-of-tree refusal, traversal normalisation, binary sniff. Lexical shell scanner with a dead-man fuse on all platforms. Linux 5.13+ Landlock confinement for shell children. 27-grammar tree-sitter AST gate before writes. 137 sandbox vectors: 123 blocked, 14 allowed.');
   lines.push('');
-  lines.push('Default build: no telemetry beacon, no auto-updater, loopback-only ports. `web_search` and `web_fetch` are part of the lean tool core. The sovereign pilot delivers a build with outbound web tools excluded, a hash-chained audit ledger, a local orchestrator, SSO/SAML, and an egress attestation.');
+  lines.push('Default build: no phone-home analytics, no auto-updater, loopback-only ports. `web_search` and `web_fetch` are part of the lean tool core. The sovereign pilot delivers a build with outbound web tools excluded, a hash-chained audit ledger, a local orchestrator, SSO/SAML, and an egress attestation.');
   lines.push('');
   lines.push('## 7. Claims index');
   lines.push('');

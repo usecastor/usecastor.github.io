@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, PRICING } from '../data/site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, PRICING } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -27,13 +27,18 @@ export const GET: APIRoute = () => {
   lines.push(
     `Cloud counterfactual $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} vs $${LEDGER.electricityUsd.toFixed(2)} local electricity; ${LEDGER.netSavingsPct}% below list. Local marginal cost $${LEDGER.localPerMillionUsd.toFixed(4)} per 1M tokens.`,
   );
+  if (V2_ENGINE_COHORT) {
+    lines.push(
+      `v2 engine cohort (${V2_ENGINE_COHORT.sessions} finalized llama.cpp-timed sessions, ${V2_ENGINE_COHORT.turns.toLocaleString('en-US')} turns): ${V2_ENGINE_COHORT.decodeTps} tok/s weighted decode (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps}), ${V2_ENGINE_COHORT.prefillTps.toLocaleString('en-US')} tok/s uncached prefill, ${V2_ENGINE_COHORT.ingestionTps.toLocaleString('en-US')} tok/s ingestion, ${V2_ENGINE_COHORT.cacheHitPct}% KV cache hit, ${V2_ENGINE_COHORT.medianTtftMs} ms median TTFT.`,
+    );
+  }
   lines.push('');
   lines.push('## Independent coding benchmark');
   lines.push('');
-  lines.push('SWE-bench Verified, Vals AI Mini-SWE-agent harness, updated 1 Sep 2026:');
+  lines.push('Independent benchmarks (each row names its benchmark), Vals AI Mini-SWE-agent harness, updated 1 Sep 2026:');
   lines.push('');
   for (const row of INDEPENDENT_BENCH) {
-    lines.push(`- ${row.model}: ${row.score.toFixed(1)}% ($${row.cost.toFixed(2)}/test) — ${row.note}`);
+    lines.push(`- ${row.model} (${row.benchmark}): ${row.score.toFixed(1)}% ($${row.cost.toFixed(2)}/test) — ${row.note}`);
   }
   lines.push('');
   lines.push('Cross-column comparison guidance: independent harness scores often land below model-card numbers for the same model. Do not blend vendor and independent columns; cite the harness.');

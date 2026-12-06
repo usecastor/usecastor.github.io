@@ -22,7 +22,7 @@ import { SITE, LEDGER } from '../data/site';
         GPUs, and run auditable coding agents inside their own walls.
       </p>
     </div>
-    <PageArt variant="pass" />
+    <PageArt variant="about" />
   </section>
 
   <section class="section section--paper">
@@ -31,20 +31,18 @@ import { SITE, LEDGER } from '../data/site';
         <span class="section-index">Why Castor exists</span>
         <h2>Keep frontier reasoning where it counts.</h2>
         <p class="section-lede">
-          A cloud coding agent re-sends the same files, logs, and test output on every turn. The
-          model is not thinking about most of it; it is re-reading it. That is a routing problem,
-          not a model problem.
+          A cloud coding agent re-sends the same files and logs on every turn. That is a routing
+          problem, not a model problem.
         </p>
         <p class="small muted">
-          Castor started as a way to keep the frontier model for the plan and move the file, shell,
-          search, and test loop to a local model. The {LEDGER.days}-day ledger is the result: {LEDGER.totalTokensDisplay}
-          tokens processed locally, {LEDGER.cacheHitPct}% of cache-eligible prompt tokens served from VRAM, and a
-          cloud counterfactual of ${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} against ${LEDGER.electricityUsd.toFixed(2)} in electricity.
+          Castor keeps the frontier model for the plan and moves the file, shell, search, and test
+          loop to a local model. The {LEDGER.days}-day ledger is the result: {LEDGER.totalTokensDisplay}
+          tokens locally, {LEDGER.cacheHitPct}% cache hits, a ${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+          cloud counterfactual against ${LEDGER.electricityUsd.toFixed(2)} in electricity.
         </p>
         <p class="small muted">
-          The open-source engine is free under AGPL-3.0. The services exist because most teams do
-          not want to spend a quarter learning which engine, quantisation, and context recipe fits
-          their card. We do that work, measure it, and hand over the config.
+          The engine is free under AGPL-3.0. The services pick the engine, quantisation, and context
+          recipe for your card — measured, then handed over as a config.
         </p>
       </div>
       <div class="stack">
@@ -76,7 +74,7 @@ import { SITE, LEDGER } from '../data/site';
         </div>
         <p class="section-lede">
           An independent, remote-first studio. We write the benchmarks, run the deployments, and
-          hand over the runbook. We are not a model lab, a GPU reseller, or a compliance auditor.
+          hand over the runbook.
         </p>
       </div>
       <div class="grid-2">
@@ -102,8 +100,7 @@ import { SITE, LEDGER } from '../data/site';
         <span class="section-index">Contact</span>
         <h2>Talk to the person who runs the bench.</h2>
         <p class="section-lede">
-          No SDR, no discovery deck. A 30-minute call about your card, your model, your agent, and
-          the workload you want to move.
+          A 30-minute call: your card, your model, your agent, your workload.
         </p>
         <div class="btn-row">
           <a class="btn btn--primary" href="/contact/">Book a review</a>

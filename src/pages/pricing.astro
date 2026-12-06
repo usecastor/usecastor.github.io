@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PricingTable from '../components/PricingTable.astro';
+import Calculator from '../components/Calculator.astro';
 import PageArt from '../components/PageArt.astro';
-import { TEAM_LICENSE } from '../data/site';
+import { TEAM_LICENSE, LEDGER } from '../data/site';
 
 const faq = [
   {
@@ -57,7 +58,7 @@ const faqPage = {
         <span>USD, exclusive of tax</span>
       </div>
     </div>
-    <PageArt variant="ridge" />
+    <PageArt variant="pricing" />
   </section>
 
   <section class="section section--paper section--tight">
@@ -66,7 +67,23 @@ const faqPage = {
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="calculator">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Offload calculator</span>
+          <h2>Run the numbers before you commit.</h2>
+        </div>
+        <p class="section-lede">
+          Live ledger cloud rates against your seats, token volume, and offload share, the same
+          {LEDGER.powerWatts} W × ${LEDGER.electricityRateUsdPerKwh}/kWh basis the {LEDGER.days}-day ledger bills.
+        </p>
+      </div>
+      <Calculator />
+    </div>
+  </section>
+
+  <section class="section section--paper">
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
@@ -74,8 +91,7 @@ const faqPage = {
           <h2>What the price does not cover.</h2>
         </div>
         <p class="section-lede">
-          A fixed scope is only useful if the boundary is explicit. These are the items we do not
-          include unless they are written into the SOW.
+          The explicit boundary of a fixed scope. None of these are included unless written into the SOW.
         </p>
       </div>
       <div class="card-grid">
@@ -107,7 +123,7 @@ const faqPage = {
         <div class="card">
           <span class="card-kicker">Audit</span>
           <h3 class="card-title">Certification</h3>
-          <p class="small">We provide evidence, not a certificate. SOC 2, ISO 27001, CMMC, and cATO outcomes belong to your assessor.</p>
+          <p class="small">We deliver signed build manifests, SBOMs, and reproducible benchmark reports. SOC 2, ISO 27001, CMMC, and cATO outcomes belong to your assessor.</p>
         </div>
       </div>
     </div>
@@ -158,8 +174,8 @@ const faqPage = {
         ))}
       </div>
       <div class="callout mt-3">
-        The team licence is {TEAM_LICENSE.price} {TEAM_LICENSE.unit}, {TEAM_LICENSE.minimum.toLowerCase()}.
-        It covers the packaged hybrid deployment; the open-source engine remains free under AGPL-3.0.
+        Team licence: {TEAM_LICENSE.price} {TEAM_LICENSE.unit}, {TEAM_LICENSE.minimum.toLowerCase()}.
+        The open-source engine stays free under AGPL-3.0.
       </div>
     </div>
   </section>

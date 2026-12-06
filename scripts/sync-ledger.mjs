@@ -119,6 +119,128 @@ function formatFullDateLabel(ms) {
   return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
+// Live v2 engine cohort: finalized sessions in ~/.castor/sessions whose
+// dispatch events are timed by llama.cpp (Strata v2) on/after the cutoff.
+// Pure engine-reported throughput — no backfill calibration, no wall clock.
+const V2_ENGINE_CUTOFF = '2026-12-05T00:00:00Z';
+const V2_DECODE_P95_MIN_TOKENS = 64;
+
+function percentileSorted(sorted, p) {
+  if (sorted.length === 0) return null;
+  const idx = p * (sorted.length - 1);
+  const lo = Math.floor(idx);
+  const hi = Math.min(lo + 1, sorted.length - 1);
+  const frac = idx - lo;
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * frac;
+}
+
+function medianSorted(sorted) {
+  return percentileSorted(sorted, 0.5);
+}
+
+function buildV2EngineCohort() {
+  const sessionsDir = path.join(os.homedir(), '.castor', 'sessions');
+  let dirEntries = [];
+  try {
+    dirEntries = fs.readdirSync(sessionsDir);
+  } catch {
+    return null;
+  }
+
+  const agg = {
+    sessions: 0,
+    turns: 0,
+    promptTokens: 0,
+    cachedTokens: 0,
+    completionTokens: 0,
+    reasoningTokens: 0,
+    enginePromptTokens: 0,
+    engineDecodeTokens: 0,
+    enginePromptMs: 0,
+    engineDecodeMs: 0,
+  };
+  const decodeRates = [];
+  const ttfts = [];
+
+  for (const sid of dirEntries) {
+    const eventsPath = path.join(sessionsDir, sid, 'events.jsonl');
+    let raw;
+    try {
+      raw = fs.readFileSync(eventsPath, 'utf8');
+    } catch {
+      continue;
+    }
+    const events = [];
+    for (const line of raw.split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        events.push(JSON.parse(line));
+      } catch {
+        // tolerate partially flushed trailing lines
+      }
+    }
+    // Finalized sessions only (a `final` event with a completed status).
+    const finalized = events.some((e) => e.type === 'final' && e.status === 'completed');
+    if (!finalized) continue;
+    const v2Turns = events.filter(
+      (e) =>
+        e.type === 'dispatch' &&
+        (e.timestamp || '') >= V2_ENGINE_CUTOFF &&
+        e.metrics?.timing_source === 'llama.cpp',
+    );
+    if (v2Turns.length === 0) continue;
+
+    agg.sessions += 1;
+    agg.turns += v2Turns.length;
+    for (const e of v2Turns) {
+      const m = e.metrics;
+      agg.promptTokens += m.prompt_tokens || 0;
+      agg.cachedTokens += m.cached_tokens || 0;
+      agg.completionTokens += m.completion_tokens || 0;
+      agg.reasoningTokens += m.reasoning_tokens || 0;
+      // engine_prompt_tokens is the physically uncached prefix; fall back to
+      // prompt_tokens for events that predate the field.
+      agg.enginePromptTokens += m.engine_prompt_tokens ?? m.prompt_tokens ?? 0;
+      agg.engineDecodeTokens += m.engine_decode_tokens || 0;
+      agg.enginePromptMs += m.engine_prompt_ms || 0;
+      agg.engineDecodeMs += m.engine_decode_ms || 0;
+      if (typeof m.ttft_ms === 'number') ttfts.push(m.ttft_ms);
+      const decodeTokens = m.engine_decode_tokens || 0;
+      const decodeMs = m.engine_decode_ms || 0;
+      if (decodeTokens >= V2_DECODE_P95_MIN_TOKENS && decodeMs > 0) {
+        decodeRates.push(decodeTokens / (decodeMs / 1000));
+      }
+    }
+  }
+
+  if (agg.sessions === 0) return null;
+
+  decodeRates.sort((a, b) => a - b);
+  ttfts.sort((a, b) => a - b);
+
+  return {
+    cutoff: V2_ENGINE_CUTOFF,
+    engine: 'Strata (llama.cpp engine-timed)',
+    sessions: agg.sessions,
+    turns: agg.turns,
+    totalTokens: agg.promptTokens + agg.completionTokens,
+    promptTokens: agg.promptTokens,
+    cachedTokens: agg.cachedTokens,
+    cacheHitPct: Number(((agg.cachedTokens / Math.max(1, agg.promptTokens)) * 100).toFixed(1)),
+    completionTokens: agg.completionTokens,
+    reasoningSharePct: Number(((agg.reasoningTokens / Math.max(1, agg.completionTokens)) * 100).toFixed(1)),
+    decodeTps: Number((agg.engineDecodeTokens / (agg.engineDecodeMs / 1000)).toFixed(1)),
+    prefillTps: Math.round(agg.enginePromptTokens / (agg.enginePromptMs / 1000)),
+    ingestionTps: Math.round(agg.promptTokens / (agg.enginePromptMs / 1000)),
+    p95DecodeTps: decodeRates.length
+      ? Number(percentileSorted(decodeRates, 0.95).toFixed(1))
+      : null,
+    peakDecodeTps: decodeRates.length ? Number(decodeRates[decodeRates.length - 1].toFixed(1)) : null,
+    decodeSampleTurns: decodeRates.length,
+    medianTtftMs: ttfts.length ? Number(medianSorted(ttfts).toFixed(1)) : null,
+  };
+}
+
 function buildFromLocalTelemetry() {
   const telDir = path.join(os.homedir(), '.castor', 'telemetry');
   const statsPath = path.join(telDir, 'stats.json');
@@ -323,9 +445,22 @@ function buildFromLocalTelemetry() {
   const toolSuccessPct = Number((((toolCalls - toolErrors) / Math.max(1, toolCalls)) * 100).toFixed(1));
   const reasoningSharePct = Number(((reasoningTokens / Math.max(1, completionTokens)) * 100).toFixed(1));
 
-  const activeInferenceMs = active.decodeMs + active.prefillMs;
+  // Ingestion is the prefill-side metric (rollup.rs's effective_ingestion_tps
+  // basis): all prompt tokens ingested against engine-reported prefill time
+  // only. Completion tokens belong to decode, not prefill. Prefers the
+  // engine-timed prefill window from stats.json so the cumulative figure
+  // matches `castor stats` exactly; falls back to backfill-calibrated prefill
+  // ms, then to the rollup value.
+  const ingestionBasisMs =
+    (stats?.engine_prefill_ms || 0) > 0
+      ? stats.engine_prefill_ms
+      : active.prefillMs > 0
+        ? active.prefillMs
+        : 0;
   const ingestionTps =
-    activeInferenceMs > 0 ? Math.round((promptTokens + completionTokens) / (activeInferenceMs / 1000)) : 12_827;
+    ingestionBasisMs > 0
+      ? Math.round(promptTokens / (ingestionBasisMs / 1000))
+      : Math.round(stats?.effective_ingestion_tps || 12_827);
 
   // Merge tool distributions
   const mergedCalls = { ...(base.tool_calls_by_name || {}) };
@@ -411,6 +546,7 @@ function buildFromLocalTelemetry() {
     updatedLabel: formatFullDateLabel(lastMs),
     source: '~/.castor/telemetry (disk ledger + archived baseline)',
     ledger,
+    v2EngineCohort: buildV2EngineCohort(),
     counterfactualTiers,
     toolDistribution,
   };

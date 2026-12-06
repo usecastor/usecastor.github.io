@@ -26,6 +26,39 @@ export const SITE = {
 
 export const LEDGER = ledgerData.ledger;
 
+/**
+ * Live v2 engine cohort: finalized Strata v2 sessions (~/.castor/sessions
+ * events.jsonl with `metrics.timing_source == "llama.cpp"` at/after the
+ * cutoff) — pure engine-reported throughput, never backfill-calibrated.
+ * `null` in CI checkouts where the sessions directory is absent.
+ */
+export const V2_ENGINE_COHORT =
+  (ledgerData as { v2EngineCohort?: V2EngineCohort | null }).v2EngineCohort ?? null;
+
+export interface V2EngineCohort {
+  cutoff: string;
+  engine: string;
+  sessions: number;
+  turns: number;
+  totalTokens: number;
+  promptTokens: number;
+  cachedTokens: number;
+  cacheHitPct: number;
+  completionTokens: number;
+  reasoningSharePct: number;
+  /** Token-weighted engine decode: sum(engine_decode_tokens) / sum(engine_decode_ms). */
+  decodeTps: number;
+  /** Token-weighted uncached prefill: sum(engine_prompt_tokens) / sum(engine_prompt_ms). */
+  prefillTps: number;
+  /** Token-weighted ingestion: sum(prompt_tokens) / sum(engine_prompt_ms). */
+  ingestionTps: number;
+  /** Turn-level decode rates with >= 64 decode tokens. */
+  p95DecodeTps: number | null;
+  peakDecodeTps: number | null;
+  decodeSampleTurns: number;
+  medianTtftMs: number | null;
+}
+
 /** Offload savings ladder: the same live workload priced at three Dec 2026 API tiers. */
 export const COUNTERFACTUAL_TIERS = (ledgerData as { counterfactualTiers?: CounterfactualTier[] }).counterfactualTiers ?? [];
 
@@ -46,6 +79,8 @@ export const TOOL_DISTRIBUTION = ledgerData.toolDistribution;
 export interface BenchRow {
   model: string;
   lab: string;
+  /** Explicit benchmark name so no score is ever read under the wrong header. */
+  benchmark: string;
   score: number;
   cost: number;
   note: string;
@@ -57,14 +92,16 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'Claude Opus 5',
     lab: 'Anthropic',
+    benchmark: 'SWE-bench Verified',
     score: 97.0,
     cost: 1.29,
-    note: 'Frontier ceiling (SWE-bench Verified)',
+    note: 'Frontier ceiling',
     url: 'https://www.vals.ai/benchmarks/swebench',
   },
   {
     model: 'DeepSeek V4 Pro',
     lab: 'DeepSeek',
+    benchmark: 'SWE-bench Verified',
     score: 96.4,
     cost: 0.10,
     note: 'MIT open-weight · frontier efficiency',
@@ -73,6 +110,7 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'GPT-5.6 Sol',
     lab: 'OpenAI',
+    benchmark: 'SWE-bench Verified',
     score: 96.2,
     cost: 1.15,
     note: 'Proprietary frontier',
@@ -81,6 +119,7 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'GLM-5.3',
     lab: 'Z.ai',
+    benchmark: 'SWE-bench Verified',
     score: 95.4,
     cost: 0.34,
     note: 'Open-weight multi-turn reasoning',
@@ -89,6 +128,7 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'Kimi K3',
     lab: 'Moonshot',
+    benchmark: 'SWE-bench Verified',
     score: 93.4,
     cost: 0.76,
     note: 'Open-weight · 1M+ native context',
@@ -97,9 +137,10 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'Qwen3.8-27B',
     lab: 'Alibaba',
-    score: 84.0,
+    benchmark: 'SWE-bench Verified',
+    score: 86.0,
     cost: 1.08,
-    note: 'LiveCodeBench v6 (86.0% SWE-bench Verified)',
+    note: 'Open weights · LiveCodeBench v6 scores 84.0',
     url: 'https://www.vals.ai/benchmarks/swebench',
     highlight: true,
   },
@@ -207,11 +248,11 @@ export const PRICING = [
     price: 'Free',
     unit: '30 minutes',
     time: '30 min',
-    summary: 'A straight read on your stack, workload, and whether local is worth it.',
+    summary: '30-minute architecture review of your GPU fleet, serving stack, and token workload.',
     includes: [
       'Current GPU, engine, and agent stack',
       'Token volume and concurrency profile',
-      'An honest go / no-go and expected range',
+      'A go / no-go decision and expected range',
     ],
     cta: 'Book the review',
     href: '/contact/?offer=review',
@@ -259,7 +300,7 @@ export const PRICING = [
     price: '$5,500',
     unit: 'fixed',
     time: '5 business days',
-    summary: 'Castor, your engine, and your team wired together — up to 10 seats.',
+    summary: 'Castor, your engine, and your team wired together, up to 10 seats.',
     includes: [
       'Castor install and MCP registration',
       'Engine profile and workspace skeleton',
