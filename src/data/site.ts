@@ -27,7 +27,7 @@ export const SITE = {
 export const LEDGER = ledgerData.ledger;
 
 /**
- * Live v2 engine cohort: finalized Strata v2 sessions (~/.castor/sessions
+ * Live v2 engine cohort: finalized llamAmpere sessions (~/.castor/sessions
  * events.jsonl with `metrics.timing_source == "llama.cpp"` at/after the
  * cutoff) — pure engine-reported throughput, never backfill-calibrated.
  * `null` in CI checkouts where the sessions directory is absent.
@@ -165,28 +165,33 @@ export const QWEN_BENCH = {
 } as const;
 
 /**
- * Castor v2.0.0 canonical stack: Qwen4-35B-A3B (UD-IQ4_XS) on Strata, one RTX
- * 3090, native Windows. Throughput measured with the `qwen4-opt` profile plus
- * causal DFlash2 speculative decode; 262,144-token daily context, N=1.
+ * Castor v2.0.0 canonical stack: Qwen4-35B-A3B (ATX-24GB-4.6bpw + engram-q8_0
+ * PLE sidecar) on llamAmpere, one RTX 3090, native Windows. Throughput
+ * measured with built-in MTP speculative decode, sjkvarn4 KV, QSA CLOCK host
+ * KV paging; 500,224-token daily context, N=1.
  */
 export const CANONICAL_STACK = {
   model: 'Qwen4-35B-A3B',
-  quant: 'UD-IQ4_XS',
-  engine: 'Strata',
-  profiles: 'qwen4-opt + causal DFlash2',
+  quant: 'ATX-24GB-4.6bpw',
+  engine: 'llamAmpere',
+  profiles: 'MTP speculative decode + engram-q8_0 PLE sidecar',
   gpu: '1× RTX 3090 24 GB, native Windows',
-  dailyContext: '262,144',
-  vram: '22.79 GiB',
+  dailyContext: '500,224',
+  dailyContextLabel: '500K daily',
+  vram: '21.21 GiB',
+  vramDetail: '21,723 MiB · 2.79 GiB headroom',
   gate: 'TaskGate N=1',
   specialtyContext: 'Seppia 1,048,576 (1M specialty)',
   throughput: [
-    { ctx: '41K', tps: 259.3 },
-    { ctx: '96K', tps: 250.3 },
-    { ctx: '129K', tps: 240.0 },
-    { ctx: '249K', tps: 202.6 },
+    { ctx: '14K', tps: 174.7 },
+    { ctx: '58K', tps: 160.1 },
+    { ctx: '92K', tps: 175.9 },
+    { ctx: '209K', tps: 103.3 },
   ],
-  cachedPrefill: { ttft: '0.577s', tps: 270.3, growth: '41K → +1.7K' },
-  multiNeedle: { score: '5/5', at: '131K and 245K' },
+  prefill: { tps: 3185, at: '92K' },
+  cachedPrefill: { ttft: '2.25s', tps: 3185, growth: 'warm-cache turn-1' },
+  multiNeedle: { score: '4/4', at: 'needle recall' },
+  toolJson: '100% valid tool JSON',
 } as const;
 
 /**
@@ -365,26 +370,18 @@ export const CLAIMS = [
     confidence: 'Measured locally',
   },
   {
-    id: 'qwen4-decode-41k',
-    claim: `${CANONICAL_STACK.throughput[0].tps} tok/s decode at 41K context`,
+    id: 'qwen4-decode-14k',
+    claim: `${CANONICAL_STACK.throughput[0].tps} tok/s decode at 14K context`,
     source: 'castor bench',
-    method: `Qwen4-35B-A3B UD-IQ4_XS on Strata, qwen4-opt + causal DFlash2, 1× RTX 3090, native Windows, ${CANONICAL_STACK.vram} VRAM`,
+    method: `Qwen4-35B-A3B ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar on llamAmpere (MTP speculative decode, sjkvarn4 KV, QSA CLOCK host KV paging), 1× RTX 3090, native Windows, ${CANONICAL_STACK.vram} VRAM`,
     measuredAt: SITE.updated,
     confidence: 'Measured locally',
   },
   {
-    id: 'qwen4-cached-prefill',
-    claim: `${CANONICAL_STACK.cachedPrefill.ttft} cached TTFT · ${CANONICAL_STACK.cachedPrefill.tps} tok/s (${CANONICAL_STACK.cachedPrefill.growth})`,
+    id: 'qwen4-prefill-92k',
+    claim: `${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at} · ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT · ${CANONICAL_STACK.multiNeedle.score} needle recall · ${CANONICAL_STACK.toolJson}`,
     source: 'castor bench',
-    method: 'Streaming bounded salvage (KV-invariant) prefix reuse on the canonical stack',
-    measuredAt: SITE.updated,
-    confidence: 'Measured locally',
-  },
-  {
-    id: 'qwen4-multi-needle',
-    claim: `${CANONICAL_STACK.multiNeedle.score} multi-needle recall at ${CANONICAL_STACK.multiNeedle.at}`,
-    source: 'castor eval',
-    method: 'Needle-in-context retrieval on the 262,144 daily context window',
+    method: 'Test-K harness on the canonical llamAmpere stack: prefill throughput, warm-cache turn-1 TTFT, needle recall, and tool-JSON validity at 92K context',
     measuredAt: SITE.updated,
     confidence: 'Measured locally',
   },
@@ -437,7 +434,7 @@ export const FAQ = [
   },
   {
     q: 'What hardware do I need?',
-    a: 'For a single developer workstation, 24 GB of VRAM is enough: Qwen4-35B-A3B at UD-IQ4_XS uses 22.79 GiB on an RTX 3090 with a 262,144-token daily context on Strata. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during our Deployment Review.',
+    a: 'For a single developer workstation, 24 GB of VRAM is enough: Qwen4-35B-A3B at ATX-24GB-4.6bpw with an engram-q8_0 PLE sidecar uses 21.21 GiB on an RTX 3090 with a 500,224-token (500K daily) context on llamAmpere. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during our Deployment Review.',
   },
   {
     q: 'Which agents work today?',
@@ -445,7 +442,7 @@ export const FAQ = [
   },
   {
     q: 'How does local quality compare to frontier models?',
-    a: 'Qwen4-35B-A3B holds 202.6–259.3 tok/s across 41K–249K context and passes 5/5 multi-needle recall at 131K and 245K, which is good enough for the execution loop while frontier models keep high-level planning in hybrid mode.',
+    a: 'Qwen4-35B-A3B holds 103.3–175.9 tok/s across 14K–209K context with 3,185 tok/s prefill at 92K, and passes 4/4 needle recall with 100% valid tool JSON, which is good enough for the execution loop while frontier models keep high-level planning in hybrid mode.',
   },
   {
     q: 'What does sovereign mean here?',

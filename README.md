@@ -53,7 +53,7 @@ Old routes redirect to the new ones (meta refresh + `vercel.json` redirects):
 `~/.castor/telemetry/` (disk ledger + archived baseline) plus the live
 `~/.castor/sessions/*/events.jsonl` stream for the v2 engine cohort.
 `src/data/site.ts` re-exports it as `LEDGER` (the cumulative ledger),
-`V2_ENGINE_COHORT` (finalized llama.cpp-timed Strata v2 sessions, engine-reported
+`V2_ENGINE_COHORT` (finalized llamAmpere llama.cpp-timed v2 sessions, engine-reported
 throughput only), `CANONICAL_STACK`, benchmark rows, pricing, and the claims
 index. `src/data/recipes.ts` holds the deployment atlas. `src/data/notes.ts`
 holds the field notes and binds its figures to the same exports.

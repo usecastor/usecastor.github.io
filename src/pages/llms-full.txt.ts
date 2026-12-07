@@ -13,7 +13,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('Castor is an in-process agent microkernel written in Rust. It exposes three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease), and `castor_server` (engine lifecycle). Filesystem, shell, AST, and web tools are internal to the worker loop.');
   lines.push('');
-  lines.push('Architecture at v2.0.0: a backend-agnostic OpenAI wire contract (Strata, Seppia, llama.cpp, vLLM, SGLang, Ollama, or any OpenAI API), a flat `config.json` parsed with `deny_unknown_fields` plus per-request `extra_body`, native Windows and POSIX support (zero WSL), a FIFO `TaskGate` (`N=1` default), Job Object / POSIX process-tree kill with a 2s drain, refusal of `nohup` / `setsid` / `disown` escapes, streaming bounded salvage (KV-invariant), and an 85% observation mask. State lives under `~/.castor`.');
+  lines.push('Architecture at v2.0.0: a backend-agnostic OpenAI wire contract (llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API), a flat `config.json` parsed with `deny_unknown_fields` plus per-request `extra_body`, native Windows and POSIX support (zero WSL), a FIFO `TaskGate` (`N=1` default), Job Object / POSIX process-tree kill with a 2s drain, refusal of `nohup` / `setsid` / `disown` escapes, streaming bounded salvage (KV-invariant), and an 85% observation mask. State lives under `~/.castor`.');
   lines.push('');
   lines.push(`## 2. Ledger (${LEDGER.days} days)`);
   lines.push('');

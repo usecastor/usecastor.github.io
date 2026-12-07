@@ -90,7 +90,7 @@ const service = {
         </div>
         <div class="flow-row">
           <span class="flow-key">Loopback</span>
-          <div class="flow-val"><strong>Engine</strong>Strata, Seppia, vLLM, SGLang, llama.cpp, Ollama, or any OpenAI API — one wire contract over <code>127.0.0.1</code>.</div>
+          <div class="flow-val"><strong>Engine</strong>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API — one wire contract over <code>127.0.0.1</code>.</div>
         </div>
         <div class="flow-row">
           <span class="flow-key">Local</span>
@@ -194,9 +194,9 @@ const service = {
           If your engine is not on the default loopback port, set <code>CASTOR_BASE_URL</code>.
         </p>
         <ul class="checklist">
-          <li>24 GB VRAM for Qwen4-35B-A3B at UD-IQ4_XS (22.79 GiB on an RTX 3090)</li>
+          <li>24 GB VRAM for Qwen4-35B-A3B at 4.6bpw + engram Q8_0 (21.21 GiB on an RTX 3090)</li>
           <li>Node 22+ for the npm shim; native Rust binary underneath</li>
-          <li>Strata, Seppia, vLLM, SGLang, llama.cpp, Ollama, or any OpenAI-compatible <code>/v1</code></li>
+          <li>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI-compatible <code>/v1</code></li>
         </ul>
         <div class="btn-row">
           <a class="btn btn--dark" href={SITE.github}>GitHub</a>

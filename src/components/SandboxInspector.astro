@@ -55,10 +55,10 @@ const LAYERS: Layer[] = [
     name: 'Context & DGI',
     source: 'src/mcp/dgi.rs · src/engine/provider.rs',
     probes: [
-      { verdict: 'ALLOWED', target: 'POST /v1/messages/count_tokens', rule: 'exact Strata tokenizer · 0.000 drift' },
+      { verdict: 'ALLOWED', target: 'POST /v1/messages/count_tokens', rule: 'exact llamAmpere tokenizer · 0.000 drift' },
       { verdict: 'BLOCKED', target: 'delegated slice without scope', rule: 'DGI gate rejects unscoped or unbounded tasks' },
       { verdict: 'ALLOWED', target: 'warm prefix 14,820 tokens', rule: 'session prefix served from resident KV pool' },
-      { verdict: 'CLAMPED', target: 'context overflow > 262,144', rule: 'daily window clamped to configured context ceiling' },
+      { verdict: 'CLAMPED', target: 'context overflow > 500,224', rule: 'daily window clamped to configured context ceiling' },
     ],
   },
   {

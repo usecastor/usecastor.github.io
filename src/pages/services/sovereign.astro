@@ -21,7 +21,7 @@ const faq = [
   },
   {
     q: 'Will the local model be good enough?',
-    a: 'Qwen4-35B-A3B at UD-IQ4_XS passes 5/5 multi-needle recall at 131K and 245K tokens and holds 202.6–259.3 tok/s across that range on one RTX 3090. That is not frontier quality; it is good enough for the execution loop while the plan stays with a human or a local planner. The pilot includes a 30-task quality check on your repository.',
+    a: 'Qwen4-35B-A3B at 4.6bpw + engram Q8_0 passes 4/4 needle recall with 100% valid tool JSON and holds 103.3–175.9 tok/s across 14K–209K tokens on one RTX 3090. That is not frontier quality; it is good enough for the execution loop while the plan stays with a human or a local planner. The pilot includes a 30-task quality check on your repository.',
   },
 ];
 
@@ -84,7 +84,7 @@ const service = {
 
       <div class="grid-2">
         <ul class="checklist">
-          <li>Local model served by Strata, Seppia, vLLM, or llama.cpp on your GPU</li>
+          <li>Local model served by llamAmpere, vLLM, or llama.cpp on your GPU</li>
           <li>Local orchestrator: opencode, goose, aider, or your host</li>
           <li>Castor worker over stdio; loopback-only OpenAI wire contract endpoints</li>
           <li>Build profile with outbound web tools excluded</li>
@@ -197,7 +197,7 @@ const service = {
           <div>
             <div class="inst-label">Linux</div>
             <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">ss -ltnp | grep -E '1802[0-2]'
-# 127.0.0.1:18020  strata
+# 127.0.0.1:18020  llamampere
 # 127.0.0.1:18021  castor</pre>
           </div>
           <div>

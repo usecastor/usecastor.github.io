@@ -20,7 +20,7 @@ const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
     <canvas
       class="stream-canvas"
       data-stream-canvas
-      aria-label="Concurrent inference stream: ten cold standard serving lanes above twenty-two warm Castor plus Strata lanes with a high KV cache hit rate"
+      aria-label="Concurrent inference stream: ten cold standard serving lanes above twenty-two warm Castor plus llamAmpere lanes with a high KV cache hit rate"
     ></canvas>
     <span class="stream-hint" aria-hidden="true">Click to burst</span>
     <button
@@ -37,7 +37,7 @@ const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
   <div class="stream-strip">
     <div class="stream-stat">
       <div class="stream-stat-val">{decodeTps} tok/s</div>
-      <div class="stream-stat-label">Decode · Qwen4 on Strata</div>
+      <div class="stream-stat-label">Decode · Qwen4 on llamAmpere</div>
     </div>
     <div class="stream-stat">
       <div class="stream-stat-val">{effPrefillDisplay} tok/s</div>
@@ -358,7 +358,7 @@ const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
         bodyTop + baseBandH + bandGap,
         width - padX * 2,
         tunedBandH,
-        'Castor + Strata',
+        'Castor + llamAmpere',
         compact ? `${cachePct}% KV hit` : `${cachePct}% KV hit · continuous batching`,
         'tuned',
         TUNED_LANES,
@@ -445,7 +445,7 @@ const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
 
       const bandReqs = reqs.filter((r) => r.band === band);
       // Warm lanes render 2.4px thick (vs the 1.8px cold-lane baseline) so
-      // the Castor + Strata speed contrast pops harder.
+      // the Castor + llamAmpere speed contrast pops harder.
       const barHReq = isTuned ? 2.4 : 1.8;
       for (const r of bandReqs) {
         const reqBarH = Math.min(barH, barHReq);

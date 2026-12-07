@@ -120,7 +120,7 @@ function formatFullDateLabel(ms) {
 }
 
 // Live v2 engine cohort: finalized sessions in ~/.castor/sessions whose
-// dispatch events are timed by llama.cpp (Strata v2) on/after the cutoff.
+// dispatch events are timed by llamAmpere (llama.cpp engine-timed) on/after the cutoff.
 // Pure engine-reported throughput — no backfill calibration, no wall clock.
 const V2_ENGINE_CUTOFF = '2026-12-05T00:00:00Z';
 const V2_DECODE_P95_MIN_TOKENS = 64;
@@ -220,7 +220,7 @@ function buildV2EngineCohort() {
 
   return {
     cutoff: V2_ENGINE_CUTOFF,
-    engine: 'Strata (llama.cpp engine-timed)',
+    engine: 'llamAmpere (llama.cpp engine-timed)',
     sessions: agg.sessions,
     turns: agg.turns,
     totalTokens: agg.promptTokens + agg.completionTokens,
@@ -536,9 +536,9 @@ function buildFromLocalTelemetry() {
     localPerMillionUsd,
     localMultiple,
     gpu: 'RTX 3090 24 GB (native Windows)',
-    engine: 'Strata',
-    model: 'Qwen4-35B-A3B · UD-IQ4_XS',
-    context: '262K daily',
+    engine: 'llamAmpere',
+    model: 'Qwen4-35B-A3B · 4.6bpw + engram Q8_0',
+    context: '500K daily',
   };
 
   const payload = {

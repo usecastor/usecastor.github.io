@@ -1,7 +1,7 @@
 ---
 import { V2_ENGINE_COHORT, CANONICAL_STACK } from '../data/site';
 
-// Measured median time to first token on finalized v2 Strata sessions with
+// Measured median time to first token on finalized v2 llamAmpere sessions with
 // warm repository prefixes (engine-reported ttft_ms across the live cohort).
 const medianTtftMs = V2_ENGINE_COHORT?.medianTtftMs;
 const ttftHeadline = medianTtftMs
@@ -43,11 +43,11 @@ const TIERS: TierData[] = [
     specs: [
       { label: 'Target team', value: '1 active developer' },
       { label: 'GPU footprint', value: '1× RTX 3090 / 4090 / 5090' },
-      { label: 'Serving stack', value: 'Strata · Seppia · llama.cpp / vLLM / SGLang / Ollama' },
+      { label: 'Serving stack', value: 'llamAmpere · llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API' },
       { label: 'Operating cost', value: 'Owned hardware or ~$180/mo equiv.' },
     ],
     models: [
-      { name: 'Qwen4-35B-A3B', slug: 'qwen4-35b-strata-workstation', note: `${CANONICAL_STACK.throughput[0].tps} tok/s @ 41K · ${CANONICAL_STACK.vram} · Strata` },
+      { name: 'Qwen4-35B-A3B', slug: 'qwen4-35b-strata-workstation', note: `${CANONICAL_STACK.throughput[0].tps} tok/s @ ${CANONICAL_STACK.throughput[0].ctx} · ${CANONICAL_STACK.vram} · llamAmpere` },
       { name: 'Qwen3-14B / Phi-4', slug: 'qwen3-14b-compact', note: 'Fast compact tier · 12–16 GB VRAM' },
     ],
     highlights: [
@@ -59,15 +59,15 @@ const TIERS: TierData[] = [
       cardLabel: 'Single 24 GB workstation',
       reservoir: '1× RTX 3090 · 24.0 GiB',
       capacityGiB: 24.0,
-      weightsGiB: 19.4,
-      kvGiB: 2.64,
+      weightsGiB: 18.2,
+      kvGiB: 2.26,
       runtimeGiB: 0.75,
-      usedGiB: 22.79,
-      quant: 'UD-IQ4_XS',
-      context: '262,144 daily · 1,048,576 specialty',
-      ttft: '0.577s cached TTFT',
-      throughput: '259.3 tok/s @ 41K',
-      readout: '1.21 GiB headroom above the working set.',
+      usedGiB: 21.21,
+      quant: 'ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar',
+      context: '500,224 daily (500K daily) · 1,048,576 specialty',
+      ttft: '2.25s warm-cache turn-1 TTFT',
+      throughput: '174.7 tok/s @ 14K · 3,185 tok/s prefill @ 92K',
+      readout: '2.79 GiB headroom above the working set (21,723 MiB used).',
     },
   },
   {
@@ -79,17 +79,17 @@ const TIERS: TierData[] = [
     specs: [
       { label: 'Target team', value: '2–20 concurrent seats' },
       { label: 'GPU footprint', value: '1× L40S 48 GB or 1× H100 80 GB' },
-      { label: 'Serving stack', value: 'Strata / SGLang RadixAttention / vLLM FP8' },
+      { label: 'Serving stack', value: 'llamAmpere / SGLang RadixAttention / vLLM FP8' },
       { label: 'Typical monthly TCO', value: '$1,450–$3,900/mo incl. ops floor' },
     ],
     models: [
-      { name: 'Qwen4-35B-A3B (Team Node)', slug: 'qwen4-35b-team', note: 'UD-IQ4_XS / FP8 · 2–20 concurrent seats' },
+      { name: 'Qwen4-35B-A3B (Team Node)', slug: 'qwen4-35b-team', note: '4.6bpw / FP8 · 2–20 concurrent seats' },
       { name: 'gpt-oss-120b', slug: 'gpt-oss-120b-single80', note: '120B MoE · MXFP4 on 1× 80 GB' },
     ],
     highlights: [
       'Continuous batching eliminates head-of-line queue stalls.',
       'Breaks even cleanly above ~250M monthly frontier tokens.',
-      'Shared KV pool preserves 128K–262K prefixes across active seats.',
+      'Shared KV pool preserves 128K–500K prefixes across active seats.',
     ],
     vram: {
       cardLabel: 'Dual 48 GB studio',
@@ -99,8 +99,8 @@ const TIERS: TierData[] = [
       kvGiB: 6.0,
       runtimeGiB: 3.0,
       usedGiB: 37.0,
-      quant: 'FP8 · UD-IQ4_XS compact',
-      context: '262K shared KV pool',
+      quant: 'FP8 · 4.6bpw compact',
+      context: '500K shared KV pool',
       ttft: 'Sub-second warm TTFT',
       throughput: 'Multi-seat continuous batch',
       readout: '11.0 GiB headroom for the shared KV pool.',
@@ -119,7 +119,7 @@ const TIERS: TierData[] = [
       { label: 'Typical monthly TCO', value: '75–90% below unoptimized clusters' },
     ],
     models: [
-      { name: 'Qwen3.8-Flash-Next', slug: 'qwen38-flash-next', note: '125B+51B MoE · ~6B active per token · Strata / vLLM EP' },
+      { name: 'Qwen3.8-Flash-Next', slug: 'qwen38-flash-next', note: '125B+51B MoE · ~6B active per token · llamAmpere / vLLM EP' },
       { name: 'GLM-5.3-Flash', slug: 'glm53-flash-cluster', note: '320B total / 18B active · SQL & code' },
       { name: 'DeepSeek V4.1 Flash', slug: 'deepseek-v41-flash', note: '552B MoE · 8B/16B active · MIT' },
       { name: 'DeepSeek V4 Pro / Kimi K3', slug: 'deepseek-v4-pro-kimi-k3', note: '1.6T+ frontier cluster · 1M+ context' },
@@ -138,7 +138,7 @@ const TIERS: TierData[] = [
       runtimeGiB: 8.0,
       usedGiB: 65.0,
       quant: 'MXFP4 / INT4',
-      context: '128K–262K per seat',
+      context: '128K–500K per seat',
       ttft: 'Sub-second warm TTFT',
       throughput: 'High-throughput tool calling',
       readout: '15.0 GiB headroom under expert parallelism.',

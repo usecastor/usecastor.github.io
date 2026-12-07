@@ -29,19 +29,19 @@ export interface Note {
 export const NOTES: Note[] = [
   {
     slug: 'castor-v2-architecture',
-    title: "Castor v2.0.0: one OpenAI wire contract, Strata as first engine, native on both OSes",
+    title: "Castor v2.0.0: one OpenAI wire contract, llamAmpere as first engine, native on both OSes",
     category: 'Architecture',
     date: '2026-12-05',
     dateLabel: '5 December 2026',
     summary:
-      'What changed at v2.0.0: a backend-agnostic OpenAI wire contract, a flat config.json, a FIFO TaskGate, and a canonical Qwen4-35B-A3B + Strata stack on one RTX 3090 in native Windows.',
+      'What changed at v2.0.0: a backend-agnostic OpenAI wire contract, a flat config.json, a FIFO TaskGate, and a canonical Qwen4-35B-A3B + llamAmpere stack on one RTX 3090 in native Windows.',
     reading: '8 min',
     featured: true,
     body: `
 <p>Castor v2.0.0 is the release where the engine story and the agent story finally decoupled. The worker no longer assumes a specific serving stack: it speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
 
 <h2>One contract, every backend</h2>
-<p>Strata, Seppia, llama.cpp, vLLM, SGLang, Ollama, or any OpenAI API — the agent side cannot tell them apart. Swapping engines is a config change, not a code change, and every Deployment X-ray can benchmark candidates behind the same contract. The canonical v2.0.0 stack is <strong>Qwen4-35B-A3B at UD-IQ4_XS on Strata</strong>: the <code>qwen4-opt</code> profile plus causal <code>DFlash2</code> speculative decode, a <strong>262,144-token daily context</strong>, TaskGate <code>N=1</code>, and <strong>22.79 GiB</strong> of VRAM on one RTX 3090. Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context when a session needs a million tokens instead of a daily window.</p>
+<p>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API — the agent side cannot tell them apart. Swapping engines is a config change, not a code change, and every Deployment X-ray can benchmark candidates behind the same contract. The canonical v2.0.0 stack is <strong>Qwen4-35B-A3B at ATX-24GB-4.6bpw on llamAmpere</strong> — a patched llama.cpp Ampere fork (<code>v0.8.1.2-win-patched</code>) with built-in MTP speculative decode, sjkvarn4 KV, QSA CLOCK host KV paging, and an <code>engram-q8_0</code> PLE sidecar — holding a <strong>500,224-token (500K daily) context</strong>, TaskGate <code>N=1</code>, and <strong>21.21 GiB</strong> of VRAM (21,723 MiB, 2.79 GiB headroom) on one RTX 3090. Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context when a session needs a million tokens instead of a daily window.</p>
 
 <h2>Flat config, no hidden state</h2>
 <p>Configuration is a single flat <code>config.json</code> parsed with <code>deny_unknown_fields</code>: a typo fails loudly at startup instead of silently defaulting. Per-request extras ride on <code>extra_body</code> and go nowhere the contract does not expect. There is no nested profiles tree and no engine_type switch to keep in sync.</p>
@@ -53,7 +53,7 @@ export const NOTES: Note[] = [
 <p>A single FIFO <code>TaskGate</code> (default <code>N=1</code>) keeps a workstation deterministic: tasks queue, run to completion, and release in order. Mid-stream failures are handled by <strong>streaming bounded salvage</strong> — a KV-invariant recovery path that keeps the shared prefix intact — under an <strong>85% observation mask</strong> so partial generations can be salvaged without corrupting the cached context.</p>
 
 <h2>What the numbers look like</h2>
-<p>The ${LEDGER.days}-day telemetry ledger (${LEDGER.windowStart} → ${LEDGER.windowEnd}) records <strong>${fmt(LEDGER.turns)} turns</strong> across <strong>${fmt(LEDGER.sessions)} sessions</strong>, <strong>${fmt(LEDGER.toolCalls)} tool calls at ${LEDGER.toolSuccessPct}% success</strong>, and <strong>${LEDGER.totalTokensDisplay} tokens at ${LEDGER.cacheHitPct}% cache hit</strong>. Against a ${usd(LEDGER.cloudCounterfactualUsd)} Claude Sonnet 5 cloud counterfactual (same rates <code>castor stats</code> bills: $2.00 in / $0.20 cache read / $2.50 5-min cache write / $10.00 out), local power cost was <strong>${usd(LEDGER.electricityUsd)}</strong> on the conservative session-wall-clock basis — <strong>${usd(LEDGER.netSavingsUsd)} saved</strong>, ${LEDGER.netSavingsPct}% lower, ${LEDGER.localMultiple}× cheaper per token. Throughput on the canonical stack: <strong>${CANONICAL_STACK.throughput[0].tps} tok/s @ 41K</strong>, ${CANONICAL_STACK.throughput[1].tps} @ 96K, ${CANONICAL_STACK.throughput[2].tps} @ 129K, ${CANONICAL_STACK.throughput[3].tps} @ 249K, with <strong>${CANONICAL_STACK.cachedPrefill.ttft} cached TTFT at ${CANONICAL_STACK.cachedPrefill.tps} tok/s</strong> and <strong>${CANONICAL_STACK.multiNeedle.score} multi-needle recall at ${CANONICAL_STACK.multiNeedle.at}</strong>.</p>
+<p>The ${LEDGER.days}-day telemetry ledger (${LEDGER.windowStart} → ${LEDGER.windowEnd}) records <strong>${fmt(LEDGER.turns)} turns</strong> across <strong>${fmt(LEDGER.sessions)} sessions</strong>, <strong>${fmt(LEDGER.toolCalls)} tool calls at ${LEDGER.toolSuccessPct}% success</strong>, and <strong>${LEDGER.totalTokensDisplay} tokens at ${LEDGER.cacheHitPct}% cache hit</strong>. Against a ${usd(LEDGER.cloudCounterfactualUsd)} Claude Sonnet 5 cloud counterfactual (same rates <code>castor stats</code> bills: $2.00 in / $0.20 cache read / $2.50 5-min cache write / $10.00 out), local power cost was <strong>${usd(LEDGER.electricityUsd)}</strong> on the conservative session-wall-clock basis — <strong>${usd(LEDGER.netSavingsUsd)} saved</strong>, ${LEDGER.netSavingsPct}% lower, ${LEDGER.localMultiple}× cheaper per token. Throughput on the canonical stack: <strong>${CANONICAL_STACK.throughput[0].tps} tok/s @ ${CANONICAL_STACK.throughput[0].ctx}</strong>, ${CANONICAL_STACK.throughput[1].tps} @ ${CANONICAL_STACK.throughput[1].ctx}, ${CANONICAL_STACK.throughput[2].tps} @ ${CANONICAL_STACK.throughput[2].ctx}, ${CANONICAL_STACK.throughput[3].tps} @ ${CANONICAL_STACK.throughput[3].ctx}, with <strong>${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at}</strong>, a <strong>${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT</strong>, <strong>${CANONICAL_STACK.multiNeedle.score} needle recall</strong>, and <strong>${CANONICAL_STACK.toolJson}</strong>.</p>
 
 <p><a href="/proof/">Inspect the ledger and benchmark method →</a></p>
 `,
@@ -85,7 +85,7 @@ export const NOTES: Note[] = [
   <thead><tr><th>Deployment pattern</th><th>Default setup</th><th>Castor-tuned architecture</th><th>Typical spend impact</th></tr></thead>
   <tbody>
     <tr><td>15–20 seat SQL / agent team</td><td>Multi-GPU managed endpoint (~$40k/mo)</td><td>Single H100 80 GB or dual L40S with shared schema prefix cache</td><td>$3,500–$6,500/mo (75–90% lower)</td></tr>
-    <tr><td>Dedicated 2× A100 80 GB node</td><td>Legacy 70B FP16 (~15–25 tok/s, tight KV)</td><td>Qwen4-35B-A3B at UD-IQ4_XS on Strata or gpt-oss-120b MXFP4 + prefix caching</td><td>3–5× higher concurrent seat capacity</td></tr>
+    <tr><td>Dedicated 2× A100 80 GB node</td><td>Legacy 70B FP16 (~15–25 tok/s, tight KV)</td><td>Qwen4-35B-A3B at 4.6bpw + engram Q8_0 on llamAmpere or gpt-oss-120b MXFP4 + prefix caching</td><td>3–5× higher concurrent seat capacity</td></tr>
     <tr><td>Mixed complexity coding team</td><td>100% frontier cloud APIs</td><td>Cloud frontier planner + local/VPC execution loop</td><td>85%+ offloaded from frontier billing</td></tr>
   </tbody>
 </table>
@@ -186,7 +186,7 @@ export const NOTES: Note[] = [
 <p>Conversely, when an organization runs newly released weights on day one, needs multi-LoRA adapter routing, or standardizes on custom OpenAI/Anthropic wrapper middleware, vLLM's broader model registry and ecosystem compatibility often win out.</p>
 
 <h2>Why Ollama lags multi-user server engines</h2>
-<p>Ollama wraps <code>llama.cpp</code> cleanly for single-developer experimentation. Under multi-user load, however, a single-user wrapper lacks server-grade continuous batching and paged multi-tenant KV isolation. During every Deployment X-ray, we replace ad-hoc local daemons with continuously batched vLLM, SGLang, or Strata engines calibrated specifically to your card and prompt length — always through the same backend-agnostic OpenAI wire contract, so swapping the engine never changes the agent side.</p>
+<p>Ollama wraps <code>llama.cpp</code> cleanly for single-developer experimentation. Under multi-user load, however, a single-user wrapper lacks server-grade continuous batching and paged multi-tenant KV isolation. During every Deployment X-ray, we replace ad-hoc local daemons with continuously batched vLLM, SGLang, or llamAmpere engines calibrated specifically to your card and prompt length — always through the same backend-agnostic OpenAI wire contract, so swapping the engine never changes the agent side.</p>
 
 <p><a href="/deployments/">Browse hardware and engine pairings →</a></p>
 `,
@@ -217,7 +217,7 @@ export const NOTES: Note[] = [
 </table>
 
 <h2>Choosing between Expert Parallelism and dense 27B–120B</h2>
-<p>For a single developer or small 2–10 seat team on 24 GB to 80 GB hardware, <strong>Qwen4-35B-A3B</strong> (~3B active, UD-IQ4_XS on a single 24 GB RTX 3090) or <strong>gpt-oss-120b</strong> quantized to MXFP4 on an 80 GB H100 beats CPU-offloaded giant MoEs by an order of magnitude in predictability and tail latency.</p>
+<p>For a single developer or small 2–10 seat team on 24 GB to 80 GB hardware, <strong>Qwen4-35B-A3B</strong> (~3B active, 4.6bpw + engram Q8_0 on a single 24 GB RTX 3090) or <strong>gpt-oss-120b</strong> quantized to MXFP4 on an 80 GB H100 beats CPU-offloaded giant MoEs by an order of magnitude in predictability and tail latency.</p>
 <p>Once an organization has multi-GPU 4×–8× 80 GB infrastructure or 192 GB+ unified memory capacity, sparse flash MoEs unlock frontier-grade intelligence at near-tiny-model decode speeds — provided you launch them with Expert Parallelism enabled and reserve explicit KV headroom.</p>
 
 <h2>Active parameters and real repo tasks agree</h2>
@@ -238,16 +238,16 @@ export const NOTES: Note[] = [
 <p>Controlled single-stream benchmarks and long-running production ledgers answer two different questions. Both belong in a serious deployment evaluation.</p>
 
 <h2>What ${CANONICAL_STACK.throughput[0].tps} tok/s measures</h2>
-<p>A single-stream test against a warm Strata server at a fixed GPU power cap measures peak kernel speed, memory-bandwidth efficiency, and causal DFlash2 speculative acceptance under clean, isolated conditions: 41K context, 96K, 129K, and 249K on the canonical Qwen4-35B-A3B stack.</p>
+<p>A single-stream test against a warm llamAmpere server at a fixed GPU power cap measures peak kernel speed, memory-bandwidth efficiency, and MTP speculative acceptance under clean, isolated conditions: ${CANONICAL_STACK.throughput.map((t) => `${t.ctx} context`).join(', ')} on the canonical Qwen4-35B-A3B stack.</p>
 
 <p>Live engineering sessions carry growing 50K–250K context histories, asynchronous test-suite pauses, mixed shell outputs, and varying reasoning depths. As KV occupancy grows, decode velocity responds proportionally.</p>
 
 <h2>What ${LEDGER.decodeTps} tok/s measures</h2>
 <p>Our ${LEDGER.days}-day ledger computes token-weighted decode speed across every completion token over ${fmt(LEDGER.turns)} production turns on a single RTX 3090 running native Windows. Weighting by completion tokens ensures 4,000-token file rewrites and 80-token tool calls contribute proportionally to real wall-clock developer wait time.</p>
-${V2_ENGINE_COHORT ? `<p>On the finalized v2 Strata engine cohort alone — ${fmt(V2_ENGINE_COHORT.turns)} engine-timed turns — token-weighted decode reaches ${V2_ENGINE_COHORT.decodeTps} tok/s (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps}) with a ${V2_ENGINE_COHORT.medianTtftMs} ms median time to first token.</p>` : ''}
+${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — ${fmt(V2_ENGINE_COHORT.turns)} engine-timed turns — token-weighted decode reaches ${V2_ENGINE_COHORT.decodeTps} tok/s (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps}) with a ${V2_ENGINE_COHORT.medianTtftMs} ms median time to first token.</p>` : ''}
 
 <h2>How we test client stacks</h2>
-<p>During every 5-day Deployment X-ray, we run reproducible concurrency sweeps against your engine of choice — Strata, vLLM, SGLang, or llama.cpp — behind the same OpenAI wire contract, paired with <code>nvidia-smi</code> power traces on anonymized prompt shapes from your own repository, reporting TTFT p50/p95 alongside sustained decode.</p>
+<p>During every 5-day Deployment X-ray, we run reproducible concurrency sweeps against your engine of choice — llamAmpere, vLLM, SGLang, or llama.cpp — behind the same OpenAI wire contract, paired with <code>nvidia-smi</code> power traces on anonymized prompt shapes from your own repository, reporting TTFT p50/p95 alongside sustained decode.</p>
 
 <p><a href="/services/inference/">Explore the Deployment X-ray →</a></p>
 `,
@@ -316,13 +316,13 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 Strata engine cohort alone — ${fm
     category: 'Architecture',
     date: '2026-12-04',
     dateLabel: '4 December 2026',
-    summary: `Qwen4-35B-A3B at UD-IQ4_XS fits a ${CANONICAL_STACK.dailyContext}-token daily context in ${CANONICAL_STACK.vram} on a single 24 GB card. Once multiple engineers share an endpoint, KV eviction decides the upgrade threshold.`,
+    summary: `Qwen4-35B-A3B at 4.6bpw + engram Q8_0 fits a ${CANONICAL_STACK.dailyContext}-token daily context in ${CANONICAL_STACK.vram} on a single 24 GB card. Once multiple engineers share an endpoint, KV eviction decides the upgrade threshold.`,
     reading: '6 min',
     body: `
 <p>Conversations about workstation AI usually start with parameter count. In production, they should start with how much VRAM remains left over for the KV cache.</p>
 
 <h2>The 24 GB solo developer budget</h2>
-<p>Qwen4-35B-A3B — a 35B MoE with about 3B active parameters — quantized to <strong>UD-IQ4_XS</strong> and served on Strata takes <strong>${CANONICAL_STACK.vram}</strong> of an RTX 3090's 24 GB while holding a <strong>${CANONICAL_STACK.dailyContext}-token daily context</strong> with causal DFlash2 speculative decode: ${CANONICAL_STACK.throughput[0].tps} tok/s at 41K, ${CANONICAL_STACK.throughput[3].tps} tok/s at 249K, and ${CANONICAL_STACK.cachedPrefill.ttft} cached TTFT. One active developer runs full-repo edits and local test gates without leaving the card.</p>
+<p>Qwen4-35B-A3B — a 35B MoE with about 3B active parameters — quantized to <strong>ATX-24GB-4.6bpw</strong> with an <strong>engram-q8_0</strong> PLE sidecar and served on llamAmpere takes <strong>${CANONICAL_STACK.vram}</strong> (${CANONICAL_STACK.vramDetail}) of an RTX 3090's 24 GB while holding a <strong>${CANONICAL_STACK.dailyContext}-token (${CANONICAL_STACK.dailyContextLabel}) daily context</strong> with built-in MTP speculative decode and QSA CLOCK host KV paging: ${CANONICAL_STACK.throughput[0].tps} tok/s at ${CANONICAL_STACK.throughput[0].ctx}, ${CANONICAL_STACK.throughput[3].tps} tok/s at ${CANONICAL_STACK.throughput[3].ctx}, and a ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT. One active developer runs full-repo edits and local test gates without leaving the card.</p>
 <p>Castor stays native on Windows and POSIX with zero WSL dependency, and the FIFO <code>TaskGate</code> keeps the workstation deterministic at its default <code>N=1</code>. Need a marathon context instead of a daily one? Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context.</p>
 <p>Drop to a 12–16 GB card, and you move down to a 14B checkpoint (Qwen3-14B or Phi-4) to preserve responsive context headroom.</p>
 
@@ -330,9 +330,9 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 Strata engine cohort alone — ${fm
   <thead><tr><th>VRAM envelope</th><th>Recommended model</th><th>Context pool</th><th>Optimal team fit</th></tr></thead>
   <tbody>
     <tr><td>12–16 GB</td><td>Qwen3-14B / Phi-4 (Q4/FP8)</td><td>64K–128K</td><td>1 developer (laptop / mid-range GPU autocomplete &amp; light tools)</td></tr>
-    <tr><td>24–32 GB</td><td>Qwen4-35B-A3B UD-IQ4_XS on Strata</td><td>262,144 daily</td><td>1 active developer full-repo coding loop</td></tr>
-    <tr><td>48 GB (L40S / 2×24)</td><td>Qwen4-35B-A3B FP8</td><td>262K shared</td><td>2–6 concurrent developers or SQL analysts</td></tr>
-    <tr><td>80 GB (H100 / A100)</td><td>Qwen4-35B-A3B BF16 or gpt-oss-120b</td><td>128K–262K</td><td>8–20 concurrent team seats on one VPC card</td></tr>
+    <tr><td>24–32 GB</td><td>Qwen4-35B-A3B 4.6bpw + engram Q8_0 on llamAmpere</td><td>500,224 daily</td><td>1 active developer full-repo coding loop</td></tr>
+    <tr><td>48 GB (L40S / 2×24)</td><td>Qwen4-35B-A3B FP8</td><td>500K shared</td><td>2–6 concurrent developers or SQL analysts</td></tr>
+    <tr><td>80 GB (H100 / A100)</td><td>Qwen4-35B-A3B BF16 or gpt-oss-120b</td><td>256K–500K</td><td>8–20 concurrent team seats on one VPC card</td></tr>
   </tbody>
 </table>
 

@@ -6,15 +6,15 @@ import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, QWEN_BENCH, CANONICA
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 const v2 = V2_ENGINE_COHORT;
-const cohortSub = v2 ? `Qwen4 · Strata · ${fmt(v2.sessions)} sessions` : 'Qwen4 · Strata certified';
+const cohortSub = v2 ? `Qwen4 · llamAmpere · ${fmt(v2.sessions)} sessions` : 'Qwen4 · llamAmpere certified';
 const stats = [
   { label: 'Total processed', value: LEDGER.totalTokensDisplay, sub: `${fmt(LEDGER.totalTokens)} tokens` },
   { label: 'Agent turns', value: fmt(LEDGER.turns), sub: `${fmt(LEDGER.sessions)} sessions · ${fmt(LEDGER.tasks)} tasks` },
   { label: 'Tool calls', value: fmt(LEDGER.toolCalls), sub: `${LEDGER.toolSuccessPct}% success · ${fmt(LEDGER.toolErrors)} errors` },
   { label: 'Cloud counterfactual', value: `$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, sub: `$${LEDGER.electricityUsd.toFixed(2)} power · Sonnet 5 list, 5-min TTL` },
-  { label: 'Decode', value: v2 ? `${v2.decodeTps}` : `${LEDGER.decodeTps}`, sub: v2 ? 'tok/s · Qwen4 · Strata' : `tok/s · ${cohortSub}` },
+  { label: 'Decode', value: v2 ? `${v2.decodeTps}` : `${LEDGER.decodeTps}`, sub: v2 ? 'tok/s · Qwen4 · llamAmpere' : `tok/s · ${cohortSub}` },
   { label: 'Effective prefill', value: v2 ? `${(v2.ingestionTps / 1000).toFixed(1)}k` : `${(LEDGER.ingestionTps / 1000).toFixed(1)}k`, sub: v2 ? `tok/s · at ${v2.cacheHitPct}% KV hit` : 'tok/s' },
-  { label: 'KV cache hit', value: v2 ? `${v2.cacheHitPct}%` : `${LEDGER.cacheHitPct}%`, sub: v2 ? `Qwen4 · Strata · ${v2.sessions} sessions` : `${LEDGER.cachedTokensDisplay} of eligible` },
+  { label: 'KV cache hit', value: v2 ? `${v2.cacheHitPct}%` : `${LEDGER.cacheHitPct}%`, sub: v2 ? `Qwen4 · llamAmpere · ${v2.sessions} sessions` : `${LEDGER.cachedTokensDisplay} of eligible` },
   { label: 'Median TTFT', value: v2?.medianTtftMs != null ? `${Math.round(v2.medianTtftMs)} ms` : '—', sub: v2 ? 'warm prefix' : cohortSub },
 ];
 ---
@@ -190,8 +190,9 @@ const stats = [
         <div>
           <h3>Canonical stack · {CANONICAL_STACK.model} ({CANONICAL_STACK.quant})</h3>
           <p class="small muted mt-1">
-            {CANONICAL_STACK.engine} with {CANONICAL_STACK.profiles} · {CANONICAL_STACK.dailyContext}-token daily
-            context · {CANONICAL_STACK.gate} · {CANONICAL_STACK.vram} VRAM.
+            {CANONICAL_STACK.engine} with {CANONICAL_STACK.profiles} · {CANONICAL_STACK.dailyContext}-token
+            ({CANONICAL_STACK.dailyContextLabel}) daily context · {CANONICAL_STACK.gate} ·
+            {CANONICAL_STACK.vram} VRAM ({CANONICAL_STACK.vramDetail}).
             Specialty long context: {CANONICAL_STACK.specialtyContext}.
           </p>
           <table class="tbl mt-1">
@@ -208,8 +209,8 @@ const stats = [
         <div>
           <h3>One wire contract, every backend</h3>
           <p class="small muted mt-1">
-            One backend-agnostic OpenAI wire contract across Strata, Seppia, llama.cpp, vLLM,
-            SGLang, Ollama, or any OpenAI API. Engine swaps are a <code>config.json</code> change.
+            One backend-agnostic OpenAI wire contract across llamAmpere, llama.cpp, Strata, vLLM,
+            SGLang, or any OpenAI API. Engine swaps are a <code>config.json</code> change.
           </p>
           <p class="small muted mt-1">
             Cached prefill grew {CANONICAL_STACK.cachedPrefill.growth}: the prefix stays resident
@@ -283,7 +284,7 @@ const stats = [
           <h3>Velocity</h3>
           <p class="small muted">
             Measured from engine-reported per-request timings behind the OpenAI wire contract
-            (Strata, vLLM <code>bench serve</code>, SGLang <code>meta_info</code>, llama.cpp
+            (llamAmpere, vLLM <code>bench serve</code>, SGLang <code>meta_info</code>, llama.cpp
             <code>timings</code>), calibrated across {LEDGER.turns.toLocaleString('en-US')} turns.
           </p>
           <h3>Cache</h3>

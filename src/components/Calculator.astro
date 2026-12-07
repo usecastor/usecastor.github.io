@@ -2,7 +2,7 @@
 import { LEDGER, V2_ENGINE_COHORT, COUNTERFACTUAL_TIERS } from '../data/site';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
-// Certified v2 Qwen4 · Strata cache hit; the 93-day LEDGER blend is fallback only.
+// Certified v2 Qwen4 · llamAmpere cache hit; the 93-day LEDGER blend is fallback only.
 const cacheHitPct = V2_ENGINE_COHORT?.cacheHitPct ?? LEDGER.cacheHitPct;
 const hardware = 1800; // RTX 3090 workstation budget, USD
 
