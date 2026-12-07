@@ -22,7 +22,7 @@ interface Props {
 const { title, description, canonicalPath, jsonLd, bare = false } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const siteUrl = (Astro.site ? new URL(Astro.site) : new URL('https://usecastor.github.io'))
+const siteUrl = (Astro.site ? new URL(Astro.site) : new URL('https://usecastor.dev'))
   .href.replace(/\/$/, '');
 const path = canonicalPath ?? Astro.url.pathname;
 const canonical =

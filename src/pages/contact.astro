@@ -174,7 +174,7 @@ import { SITE } from '../data/site';
         'Workload:',
         message,
         '',
-        'Sent from usecastor.github.io/contact',
+        'Sent from usecastor.dev/contact',
       ].join('\n');
       return { subject, body };
     };
@@ -182,7 +182,7 @@ import { SITE } from '../data/site';
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const { subject, body } = build();
-      const to = form.dataset.email || 'm.abdullah.ali.2523@gmail.com';
+      const to = form.dataset.email || 'abdullah@usecastor.dev';
       window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
 

@@ -101,10 +101,10 @@ argument, dark alpine-night instrument panels only where real data lives.
 
 **Vercel:** import the repo; framework `astro`; `vercel.json` sets clean URLs,
 security headers, and redirects. Set `ASTRO_SITE` if the canonical origin is not
-`https://usecastor.github.io`.
+`https://usecastor.dev`.
 
 **GitHub Pages:** `.github/workflows/deploy.yml` builds with `ASTRO_BASE=/` and
-`ASTRO_SITE=https://usecastor.github.io`, then publishes `dist/`. GitHub Pages
+`ASTRO_SITE=https://usecastor.dev`, then publishes `dist/`. GitHub Pages
 cannot set custom headers; use Vercel or Cloudflare if you need CSP/HSTS.
 
 ## Content notes

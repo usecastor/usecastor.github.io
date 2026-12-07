@@ -15,10 +15,10 @@ export const SITE = {
   tagline: 'Private LLM infrastructure without the cloud tax.',
   description:
     'We rescue $10k–$50k/month cloud AI bills, upgrade legacy GPU stacks (A100, H100, L40S, workstations), and deploy private AI agents for coding, internal DB/RAG, and document workflows — measured on your real hardware.',
-  email: 'm.abdullah.ali.2523@gmail.com',
+  email: 'abdullah@usecastor.dev',
   github: 'https://github.com/usecastor/castor',
   npm: 'https://www.npmjs.com/package/mcp-castor',
-  bookingUrl: 'mailto:m.abdullah.ali.2523@gmail.com?subject=Castor%20%E2%80%94%20deployment%20review',
+  bookingUrl: 'mailto:abdullah@usecastor.dev?subject=Castor%20%E2%80%94%20deployment%20review',
   install: 'npx -y mcp-castor install',
   updated: ledgerData.updated,
   updatedLabel: ledgerData.updatedLabel,

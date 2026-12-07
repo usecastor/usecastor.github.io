@@ -48,7 +48,7 @@ jobs:
       - name: Build static output
         env:
           ASTRO_BASE: /
-          ASTRO_SITE: https://usecastor.github.io
+          ASTRO_SITE: https://usecastor.dev
         run: pnpm run build
 
       - name: Upload Pages artifact
