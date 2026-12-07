@@ -6,35 +6,35 @@
     "windowStart": "4 Sep 2026",
     "windowEnd": "7 Dec 2026",
     "days": 94,
-    "turns": 74087,
-    "sessions": 1625,
+    "turns": 74118,
+    "sessions": 1626,
     "historicalSessions": 432,
-    "tasks": 662,
-    "toolCalls": 101970,
+    "tasks": 663,
+    "toolCalls": 102042,
     "toolErrors": 2672,
     "toolSuccessPct": 97.4,
-    "totalTokens": 4642566082,
+    "totalTokens": 4644055579,
     "totalTokensDisplay": "4.64B",
-    "promptTokens": 4562525660,
+    "promptTokens": 4564000422,
     "promptTokensDisplay": "4.56B",
-    "cachedTokens": 4304557167,
-    "cachedTokensDisplay": "4.30B",
-    "cacheEligibleTokens": 4529214216,
+    "cachedTokens": 4305969434,
+    "cachedTokensDisplay": "4.31B",
+    "cacheEligibleTokens": 4530688978,
     "cacheHitPct": 95,
-    "completionTokens": 80040422,
-    "completionTokensDisplay": "80.04M",
-    "reasoningTokens": 62186189,
+    "completionTokens": 80055157,
+    "completionTokensDisplay": "80.06M",
+    "reasoningTokens": 62190152,
     "reasoningTokensDisplay": "62.19M",
     "reasoningSharePct": 77.7,
     "decodeTps": 111.2,
     "prefillTps": 914,
-    "ingestionTps": 16894,
-    "cloudCounterfactualUsd": 2228.97,
+    "ingestionTps": 16897,
+    "cloudCounterfactualUsd": 2229.53,
     "electricityUsd": 11.85,
-    "electricityKwh": 65.84,
+    "electricityKwh": 65.85,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 2217.12,
+    "netSavingsUsd": 2217.68,
     "netSavingsPct": 99.47,
     "cloudPerMillionUsd": 0.48,
     "localPerMillionUsd": 0.0026,
@@ -47,21 +47,21 @@
   "v2EngineCohort": {
     "cutoff": "2026-12-05T00:00:00Z",
     "engine": "llamAmpere (llama.cpp engine-timed)",
-    "sessions": 92,
-    "turns": 8396,
-    "totalTokens": 854638059,
-    "promptTokens": 851578527,
-    "cachedTokens": 836416935,
+    "sessions": 93,
+    "turns": 8427,
+    "totalTokens": 856127556,
+    "promptTokens": 853053289,
+    "cachedTokens": 837829202,
     "cacheHitPct": 98.2,
-    "completionTokens": 3059532,
-    "reasoningSharePct": 17.8,
-    "decodeTps": 187.5,
-    "prefillTps": 2211,
-    "ingestionTps": 124210,
-    "p95DecodeTps": 285.6,
+    "completionTokens": 3074267,
+    "reasoningSharePct": 17.9,
+    "decodeTps": 187.4,
+    "prefillTps": 2210,
+    "ingestionTps": 123828,
+    "p95DecodeTps": 285.5,
     "peakDecodeTps": 397.9,
-    "decodeSampleTurns": 7740,
-    "medianTtftMs": 460
+    "decodeSampleTurns": 7769,
+    "medianTtftMs": 460.5
   },
   "counterfactualTiers": [
     {
@@ -73,7 +73,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 2.5,
       "outPerMillion": 10,
-      "totalUsd": 2228.97
+      "totalUsd": 2229.53
     },
     {
       "id": "flagship-architect",
@@ -84,7 +84,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 5,
       "outPerMillion": 20,
-      "totalUsd": 3601.53
+      "totalUsd": 3602.37
     },
     {
       "id": "heavy-flagship",
@@ -95,31 +95,31 @@
       "readPerMillion": 0.4,
       "writePerMillion": 10,
       "outPerMillion": 40,
-      "totalUsd": 7203.06
+      "totalUsd": 7204.73
     }
   ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 46152,
-      "share": 45.3,
+      "calls": 46165,
+      "share": 45.2,
       "errors": 96
     },
     {
       "name": "read_file",
-      "calls": 24406,
+      "calls": 24422,
       "share": 23.9,
       "errors": 927
     },
     {
       "name": "edit_file",
-      "calls": 12340,
+      "calls": 12368,
       "share": 12.1,
       "errors": 865
     },
     {
       "name": "search_code",
-      "calls": 6774,
+      "calls": 6785,
       "share": 6.6,
       "errors": 71
     },
@@ -131,7 +131,7 @@
     },
     {
       "name": "list_dir",
-      "calls": 2786,
+      "calls": 2789,
       "share": 2.7,
       "errors": 60
     },
@@ -149,10 +149,10 @@
     },
     {
       "name": "other",
-      "calls": 1569,
+      "calls": 1570,
       "share": 1.5,
       "errors": 62
     }
   ],
-  "sha256": "f7b04c9354a25c2c"
+  "sha256": "01f720eb569bf843"
 }

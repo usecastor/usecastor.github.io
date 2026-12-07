@@ -88,7 +88,7 @@ export const GET: APIRoute = () => {
     ['/contact/', 'Contact'],
   ];
   for (const [href, label] of pages) {
-    lines.push(`- [${label}](https://usecastor.github.io${href})`);
+    lines.push(`- [${label}](https://usecastor.dev${href})`);
   }
   lines.push('');
   lines.push('## Links');
@@ -96,7 +96,7 @@ export const GET: APIRoute = () => {
   lines.push(`- GitHub: ${SITE.github}`);
   lines.push(`- npm: ${SITE.npm}`);
   lines.push(`- Email: ${SITE.email}`);
-  lines.push(`- Full technical specification: https://usecastor.github.io/llms-full.txt`);
+  lines.push(`- Full technical specification: https://usecastor.dev/llms-full.txt`);
   lines.push('');
 
   return new Response(lines.join('\n'), {

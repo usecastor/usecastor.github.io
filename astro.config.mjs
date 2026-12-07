@@ -7,7 +7,7 @@ import sitemap from '@astrojs/sitemap';
 //   GitHub Pages   → base "/"            (ASTRO_BASE=/ in the Pages workflow)
 export default defineConfig({
   base: process.env.ASTRO_BASE || '/',
-  site: process.env.ASTRO_SITE || 'https://usecastor.github.io',
+  site: process.env.ASTRO_SITE || 'https://usecastor.dev',
   output: 'static',
   integrations: [
     sitemap({

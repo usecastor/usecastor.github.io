@@ -115,12 +115,12 @@ export const GET: APIRoute = () => {
   lines.push('## 10. Field notes');
   lines.push('');
   for (const n of NOTES) {
-    lines.push(`- [${n.title}](https://usecastor.github.io/notes/${n.slug}/) — ${n.summary}`);
+    lines.push(`- [${n.title}](https://usecastor.dev/notes/${n.slug}/) — ${n.summary}`);
   }
   lines.push('');
   lines.push('## 11. Links');
   lines.push('');
-  lines.push(`- Site: https://usecastor.github.io`);
+  lines.push(`- Site: https://usecastor.dev`);
   lines.push(`- GitHub: ${SITE.github}`);
   lines.push(`- npm: ${SITE.npm}`);
   lines.push(`- Email: ${SITE.email}`);

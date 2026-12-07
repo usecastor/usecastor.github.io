@@ -46,7 +46,7 @@ const LAYERS: Layer[] = [
     probes: [
       { verdict: 'BLOCKED', target: 'http://169.254.169.254/latest/meta-data', rule: 'RFC1918 / link-local blocked by web_fetch SSRF guard' },
       { verdict: 'BLOCKED', target: 'http://localhost:9223/json', rule: 'loopback administration ports refused' },
-      { verdict: 'ALLOWED', target: 'https://usecastor.github.io/proof/', rule: 'public host · DNS resolved outside private ranges' },
+      { verdict: 'ALLOWED', target: 'https://usecastor.dev/proof/', rule: 'public host · DNS resolved outside private ranges' },
       { verdict: 'ALLOWED', target: 'engine port 127.0.0.1 (serving)', rule: 'inference listeners bound loopback-only' },
     ],
   },
