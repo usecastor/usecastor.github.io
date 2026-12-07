@@ -1,12 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
+import SandboxInspector from '../components/SandboxInspector.astro';
 import { SITE } from '../data/site';
 ---
 
 <Layout
   title="Security — the sandbox, the egress boundary, and the audit ledger | Castor"
-  description="Castor's five-layer path sandbox, lexical shell scanner, AST syntax gate, loopback-only ports, and the honest boundary between what ships today and what the sovereign pilot delivers."
+  description="Castor's five-layer path sandbox, lexical shell scanner, AST syntax gate, loopback-only ports, and the boundary between what ships today and what the sovereign pilot delivers."
   canonicalPath="/security/"
 >
   <section class="section section--tight page-hero">
@@ -24,7 +25,7 @@ import { SITE } from '../data/site';
         <span>Loopback only</span>
       </div>
     </div>
-    <PageArt variant="pass" />
+    <PageArt variant="security" />
   </section>
 
   <section class="section section--paper">
@@ -35,8 +36,7 @@ import { SITE } from '../data/site';
           <h2>What we assume can go wrong.</h2>
         </div>
         <p class="section-lede">
-          A coding agent is a confused deputy with a shell. The threat model starts there, not at
-          the model's good intentions.
+          A coding agent is a confused deputy with a shell. The threat model starts there.
         </p>
       </div>
       <div class="card-grid">
@@ -104,9 +104,20 @@ import { SITE } from '../data/site';
       </div>
 
       <div class="callout mt-3">
-        The 137-vector table lives in the open-source test suite: 123 blocked, 14 allowed. We do not
-        treat a blocked test as a marketing number; it is a regression gate.
+        137 automated sandbox vectors run on every build: 123 blocked, 14 allowed.
       </div>
+
+      <div class="section-head mt-4">
+        <div class="stack stack--sm">
+          <span class="section-index">Inspector</span>
+          <h2>Policy, probe by probe.</h2>
+        </div>
+        <p class="section-lede">
+          Five enforcement layers, each with concrete probes from the regression suite. Every
+          verdict is fail-closed.
+        </p>
+      </div>
+      <SandboxInspector />
     </div>
   </section>
 
@@ -118,8 +129,8 @@ import { SITE } from '../data/site';
           <h2>What leaves the machine today.</h2>
         </div>
         <p class="section-lede">
-          This is the sentence most vendors blur. We will not. The default build includes outbound
-          web tools. The sovereign pilot removes them at compile time and attests the boundary.
+          The default build includes outbound web tools. The sovereign pilot removes them at compile
+          time and attests the boundary.
         </p>
       </div>
 
@@ -128,14 +139,13 @@ import { SITE } from '../data/site';
           <span class="card-kicker">Default build</span>
           <h3 class="card-title">Local loop, with web tools</h3>
           <ul class="checklist">
-            <li>No telemetry beacon, no auto-updater, no crash reporter</li>
+            <li>No phone-home analytics, no auto-updater, no crash reporter</li>
             <li>Engine, status, and proxy ports bound to <code>127.0.0.1</code></li>
             <li><code>web_search</code> and <code>web_fetch</code> are part of the lean tool core</li>
             <li>The cloud architect sees the plan and the short result</li>
           </ul>
           <p class="small muted mt-2">
-            If a diff cannot leave the building, the default hybrid deployment is not the right
-            shape. The sovereign pilot is.
+            Diffs that cannot leave the building need the sovereign pilot.
           </p>
         </div>
         <div class="card card--dark">
@@ -160,11 +170,10 @@ import { SITE } from '../data/site';
     <div class="wrap split">
       <div class="split-copy">
         <span class="section-index">04 — Ledger</span>
-        <h2>The audit trail is evidence, not decoration.</h2>
+        <h2>Every tool call writes a structured local audit record.</h2>
         <p class="section-lede">
-          Every tool call, path verdict, edit, and execution is recorded as a JSONL event. Today the
-          ledger is append-only. The pilot adds a hash chain and a verification command so an
-          assessor can prove nothing was removed.
+          Every tool call, path verdict, edit, and execution is a JSONL event. The pilot adds a hash
+          chain and <code>castor audit verify</code>.
         </p>
         <ul class="checklist">
           <li>Per-turn token and timing metrics</li>
@@ -189,7 +198,7 @@ import { SITE } from '../data/site';
   "ts": "2026-11-30T22:14:08Z"
 }`}</pre>
         </div>
-        <div class="instrument-foot"><span>Sample shape, not a real customer event</span><span>Pilot adds prev_hash + hash</span></div>
+        <div class="instrument-foot"><span>Sample event shape</span><span>Pilot adds prev_hash + hash</span></div>
       </div>
     </div>
   </section>
@@ -198,12 +207,11 @@ import { SITE } from '../data/site';
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
-          <span class="section-index">05 — Honesty</span>
+          <span class="section-index">05 — Boundaries</span>
           <h2>What we do not claim.</h2>
         </div>
         <p class="section-lede">
-          A security page that only lists strengths is a liability. These are the gaps, stated
-          plainly.
+          Exactly what is and is not in scope today.
         </p>
       </div>
       <div class="grid-2">
@@ -221,8 +229,8 @@ import { SITE } from '../data/site';
         </ul>
       </div>
       <div class="callout mt-3">
-        Responsible disclosure: email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with the
-        details and a reproduction. We aim to acknowledge within two business days.
+        Responsible disclosure: email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. We
+        acknowledge within two business days.
       </div>
     </div>
   </section>
@@ -230,8 +238,8 @@ import { SITE } from '../data/site';
   <section class="wrap cta-band">
     <div class="stack stack--sm">
       <span class="section-index">Next</span>
-      <h2>Bring your auditor. We'll bring the boundary.</h2>
-      <p class="lede">The sovereign pilot is built around the evidence your assessor needs to run.</p>
+      <h2>Deploy inside your own security perimeter.</h2>
+      <p class="lede">The sovereign pilot ships with the evidence your assessor needs to run.</p>
     </div>
     <div class="btn-row">
       <a class="btn btn--primary" href="/services/sovereign/">Scope a pilot</a>

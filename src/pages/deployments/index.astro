@@ -27,7 +27,7 @@ const itemList = {
 
 <Layout
   title="Deployment atlas — local and private LLM configurations | Castor"
-  description="Qwen3.8-27B, Qwen3-14B, Qwen3.8-Flash-Next, gpt-oss-120b, GLM-5.3-Flash, DeepSeek V4.1 Flash, and Kimi K3 deployment envelopes across workstations, L40S/H100, and clusters."
+  description="Qwen4-35B-A3B, Qwen3-14B, Qwen3.8-Flash-Next, gpt-oss-120b, GLM-5.3-Flash, DeepSeek V4.1 Flash, and Kimi K3 deployment envelopes across workstations, L40S/H100, and clusters — served through one OpenAI wire contract."
   canonicalPath="/deployments/"
   jsonLd={itemList}
 >
@@ -45,7 +45,7 @@ const itemList = {
         <span>Measured on your workload</span>
       </div>
     </div>
-    <PageArt variant="basin" />
+    <PageArt variant="deployments" />
   </section>
 
   <section class="section section--paper section--tight">
@@ -62,8 +62,8 @@ const itemList = {
           <h2>{RECIPES.length} validated hardware and model tiers.</h2>
         </div>
         <p class="section-lede">
-          Every configuration pairs a 2026 open-weight model with its serving engine, quantization
-          profile, and memory envelope validated on real workloads.
+          Each tier pairs a 2026 open-weight model with its engine, quantization, and memory
+          envelope — validated on real workloads.
         </p>
       </div>
 
@@ -114,8 +114,8 @@ const itemList = {
           <h2>How we validate a deployment.</h2>
         </div>
         <p class="section-lede">
-          Before any deployment goes live, our 5-day X-ray measures memory headroom, peak kernel
-          speed, and replayed concurrency on your actual prompts.
+          The 5-day X-ray measures memory headroom, peak kernel speed, and replayed concurrency on
+          your actual prompts.
         </p>
       </div>
 
@@ -139,8 +139,8 @@ const itemList = {
       </div>
 
       <div class="callout mt-3">
-        A recipe that wins the peak test can lose the replay. Batch composition, prefix-cache state,
-        and context length decide the number your developers feel. We publish both.
+        A recipe that wins the peak test can lose the replay — batch composition, prefix-cache
+        state, and context length decide the number. We publish both.
       </div>
 
       <div class="btn-row mt-3">

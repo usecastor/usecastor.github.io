@@ -1,4 +1,13 @@
 ---
+import { V2_ENGINE_COHORT, CANONICAL_STACK } from '../data/site';
+
+// Measured median time to first token on finalized v2 llamAmpere sessions with
+// warm repository prefixes (engine-reported ttft_ms across the live cohort).
+const medianTtftMs = V2_ENGINE_COHORT?.medianTtftMs;
+const ttftHeadline = medianTtftMs
+  ? `${Math.round(medianTtftMs)}ms median time to first token on warm prefixes (${CANONICAL_STACK.cachedPrefill.ttft} cached TTFT on the canonical stack).`
+  : `Cached TTFT on warm repository prefixes: ${CANONICAL_STACK.cachedPrefill.ttft}.`;
+
 interface TierData {
   id: string;
   label: string;
@@ -7,6 +16,21 @@ interface TierData {
   specs: { label: string; value: string }[];
   models: { name: string; slug: string; note: string }[];
   highlights: string[];
+  /** Segmented VRAM allocation (GiB): weights + KV + runtime sum to used. */
+  vram: {
+    cardLabel: string;
+    reservoir: string;
+    capacityGiB: number;
+    weightsGiB: number;
+    kvGiB: number;
+    runtimeGiB: number;
+    usedGiB: number;
+    quant: string;
+    context: string;
+    ttft: string;
+    throughput: string;
+    readout: string;
+  };
 }
 
 const TIERS: TierData[] = [
@@ -15,22 +39,36 @@ const TIERS: TierData[] = [
     label: 'Workstation · 12–32 GB',
     title: 'Single-developer private workstation',
     summary:
-      'Dedicated consumer and workstation GPUs run dense 14B–27.8B models locally with zero subscription caps, keeping full repository reads and multi-turn edits inside Castor.',
+      'Dedicated consumer and workstation GPUs run the canonical Qwen4-35B-A3B stack locally with zero subscription caps, keeping full repository reads and multi-turn edits inside Castor on native Windows or POSIX.',
     specs: [
       { label: 'Target team', value: '1 active developer' },
-      { label: 'GPU footprint', value: '1× RTX 4070 / 3090 / 4090 / 5090' },
-      { label: 'Serving stack', value: 'vLLM / SGLang · llama.cpp / MLX' },
+      { label: 'GPU footprint', value: '1× RTX 3090 / 4090 / 5090' },
+      { label: 'Serving stack', value: 'llamAmpere · llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API' },
       { label: 'Operating cost', value: 'Owned hardware or ~$180/mo equiv.' },
     ],
     models: [
-      { name: 'Qwen3.8-27B', slug: 'qwen38-27b-workstation', note: '111.1 tok/s weighted · 24–32 GB VRAM' },
+      { name: 'Qwen4-35B-A3B', slug: 'qwen4-35b-strata-workstation', note: `${CANONICAL_STACK.throughput[0].tps} tok/s @ ${CANONICAL_STACK.throughput[0].ctx} · ${CANONICAL_STACK.vram} · llamAmpere` },
       { name: 'Qwen3-14B / Phi-4', slug: 'qwen3-14b-compact', note: 'Fast compact tier · 12–16 GB VRAM' },
     ],
     highlights: [
-      'Sub-120ms time to first token across warm repository prefixes.',
+      ttftHeadline,
       'Pairs with cloud frontier planning via Castor Hybrid.',
       'Zero outbound telemetry or third-party code retention.',
     ],
+    vram: {
+      cardLabel: 'Single 24 GB workstation',
+      reservoir: '1× RTX 3090 · 24.0 GiB',
+      capacityGiB: 24.0,
+      weightsGiB: 18.2,
+      kvGiB: 2.26,
+      runtimeGiB: 0.75,
+      usedGiB: 21.21,
+      quant: 'ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar',
+      context: '500,224 daily (500K daily) · 1,048,576 specialty',
+      ttft: '2.25s warm-cache turn-1 TTFT',
+      throughput: '174.7 tok/s @ 14K · 3,185 tok/s prefill @ 92K',
+      readout: '2.79 GiB headroom above the working set (21,723 MiB used).',
+    },
   },
   {
     id: 'team',
@@ -41,18 +79,32 @@ const TIERS: TierData[] = [
     specs: [
       { label: 'Target team', value: '2–20 concurrent seats' },
       { label: 'GPU footprint', value: '1× L40S 48 GB or 1× H100 80 GB' },
-      { label: 'Serving stack', value: 'SGLang RadixAttention / vLLM FP8' },
+      { label: 'Serving stack', value: 'llamAmpere / SGLang RadixAttention / vLLM FP8' },
       { label: 'Typical monthly TCO', value: '$1,450–$3,900/mo incl. ops floor' },
     ],
     models: [
-      { name: 'Qwen3.8-27B (Team Node)', slug: 'qwen38-27b-team', note: 'FP8 / BF16 · 2–20 concurrent seats' },
+      { name: 'Qwen4-35B-A3B (Team Node)', slug: 'qwen4-35b-team', note: '4.6bpw / FP8 · 2–20 concurrent seats' },
       { name: 'gpt-oss-120b', slug: 'gpt-oss-120b-single80', note: '120B MoE · MXFP4 on 1× 80 GB' },
     ],
     highlights: [
       'Continuous batching eliminates head-of-line queue stalls.',
       'Breaks even cleanly above ~250M monthly frontier tokens.',
-      'Shared KV pool preserves 128K–262K prefixes across active seats.',
+      'Shared KV pool preserves 128K–500K prefixes across active seats.',
     ],
+    vram: {
+      cardLabel: 'Dual 48 GB studio',
+      reservoir: '1× L40S / 2× 24 GB · 48.0 GiB',
+      capacityGiB: 48.0,
+      weightsGiB: 28.0,
+      kvGiB: 6.0,
+      runtimeGiB: 3.0,
+      usedGiB: 37.0,
+      quant: 'FP8 · 4.6bpw compact',
+      context: '500K shared KV pool',
+      ttft: 'Sub-second warm TTFT',
+      throughput: 'Multi-seat continuous batch',
+      readout: '11.0 GiB headroom for the shared KV pool.',
+    },
   },
   {
     id: 'cluster',
@@ -67,7 +119,7 @@ const TIERS: TierData[] = [
       { label: 'Typical monthly TCO', value: '75–90% below unoptimized clusters' },
     ],
     models: [
-      { name: 'Qwen3.8-Flash-Next', slug: 'qwen38-flash-next', note: '125B+51B MoE · ~6B active per token' },
+      { name: 'Qwen3.8-Flash-Next', slug: 'qwen38-flash-next', note: '125B+51B MoE · ~6B active per token · llamAmpere / vLLM EP' },
       { name: 'GLM-5.3-Flash', slug: 'glm53-flash-cluster', note: '320B total / 18B active · SQL & code' },
       { name: 'DeepSeek V4.1 Flash', slug: 'deepseek-v41-flash', note: '552B MoE · 8B/16B active · MIT' },
       { name: 'DeepSeek V4 Pro / Kimi K3', slug: 'deepseek-v4-pro-kimi-k3', note: '1.6T+ frontier cluster · 1M+ context' },
@@ -77,6 +129,20 @@ const TIERS: TierData[] = [
       'Re-stacks underutilized multi-GPU clusters for 3–5× higher saturation.',
       'Air-gapped Landlock sandbox + hash-chained audit ledger available.',
     ],
+    vram: {
+      cardLabel: '80+ GB rack',
+      reservoir: '1× H100 / A100 · 80.0 GiB',
+      capacityGiB: 80.0,
+      weightsGiB: 48.0,
+      kvGiB: 9.0,
+      runtimeGiB: 8.0,
+      usedGiB: 65.0,
+      quant: 'MXFP4 / INT4',
+      context: '128K–500K per seat',
+      ttft: 'Sub-second warm TTFT',
+      throughput: 'High-throughput tool calling',
+      readout: '15.0 GiB headroom under expert parallelism.',
+    },
   },
 ];
 ---
@@ -92,9 +158,60 @@ const TIERS: TierData[] = [
         aria-selected={idx === 0 ? 'true' : 'false'}
         aria-controls={`panel-${tier.id}`}
         data-tier-tab={tier.id}
+        tabindex={idx === 0 ? 0 : -1}
       >
         {tier.label}
       </button>
+    ))}
+  </div>
+
+  {/* Shared machined VRAM allocation instrument — animates on tier switch */}
+  <div class="tier-vram" data-vram>
+    {TIERS.map((tier, idx) => (
+      <div
+        class="tier-vram-head"
+        data-vram-head={tier.id}
+        hidden={idx !== 0 ? true : undefined}
+      >
+        <div class="tier-vram-title">
+          <span class="tier-vram-card">{tier.vram.cardLabel}</span>
+          <span class="tier-vram-res mono">{tier.vram.reservoir}</span>
+        </div>
+        <div class="tier-vram-usage tabular-nums">
+          <strong data-vram-used>{tier.vram.usedGiB.toFixed(2)}</strong>
+          <span> / {tier.vram.capacityGiB.toFixed(1)} GiB</span>
+        </div>
+      </div>
+    ))}
+
+    <div
+      class="tier-vram-bar"
+      data-vram-bar
+      data-capacity={TIERS[0].vram.capacityGiB}
+      role="img"
+      aria-label="VRAM allocation: model weights, KV cache and context, runtime, and free headroom"
+    >
+      <div class="tier-vram-seg tier-vram-seg--weights" data-seg="weights"></div>
+      <div class="tier-vram-seg tier-vram-seg--kv" data-seg="kv"></div>
+      <div class="tier-vram-seg tier-vram-seg--runtime" data-seg="runtime"></div>
+      <div class="tier-vram-seg tier-vram-seg--free" data-seg="free"></div>
+    </div>
+
+    <div class="tier-vram-ruler" aria-hidden="true">
+      <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+    </div>
+
+    {TIERS.map((tier, idx) => (
+      <div
+        class="tier-vram-legend tabular-nums"
+        data-vram-legend={tier.id}
+        hidden={idx !== 0 ? true : undefined}
+      >
+        <span class="tier-vram-key"><i class="tier-vram-dot tier-vram-dot--weights"></i>Model weights <strong>{tier.vram.weightsGiB.toFixed(2)} GiB</strong></span>
+        <span class="tier-vram-key"><i class="tier-vram-dot tier-vram-dot--kv"></i>KV cache & context <strong>{tier.vram.kvGiB.toFixed(2)} GiB</strong></span>
+        <span class="tier-vram-key"><i class="tier-vram-dot tier-vram-dot--runtime"></i>Runtime <strong>{tier.vram.runtimeGiB.toFixed(2)} GiB</strong></span>
+        <span class="tier-vram-key"><i class="tier-vram-dot tier-vram-dot--free"></i>Free headroom <strong>{(tier.vram.capacityGiB - tier.vram.usedGiB).toFixed(2)} GiB</strong></span>
+      </div>
     ))}
   </div>
 
@@ -115,6 +232,16 @@ const TIERS: TierData[] = [
             <h3>{tier.title}</h3>
             <p class="small">{tier.summary}</p>
           </div>
+
+          <p class="tier-vram-note">{tier.vram.readout}</p>
+
+          <dl class="tier-metrics tabular-nums">
+            <div><dt>Quantisation</dt><dd>{tier.vram.quant}</dd></div>
+            <div><dt>Context</dt><dd>{tier.vram.context}</dd></div>
+            <div><dt>First token</dt><dd>{tier.vram.ttft}</dd></div>
+            <div><dt>Throughput</dt><dd>{tier.vram.throughput}</dd></div>
+          </dl>
+
           <dl class="tier-specs">
             {tier.specs.map((s) => (
               <div class="tier-spec">
@@ -159,11 +286,48 @@ const TIERS: TierData[] = [
     if (!root) return;
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tier-tab]'));
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-tier-panel]'));
+    const vramHeads = Array.from(root.querySelectorAll<HTMLElement>('[data-vram-head]'));
+    const vramLegends = Array.from(root.querySelectorAll<HTMLElement>('[data-vram-legend]'));
+    const bar = root.querySelector<HTMLElement>('[data-vram-bar]');
 
-    function activate(id: string) {
+    // Segment geometry per tier (GiB), read from the legend rows so the
+    // bar never drifts from the printed numbers.
+    const SEG: Record<string, { weights: number; kv: number; runtime: number; capacity: number }> = {};
+    vramLegends.forEach((legend) => {
+      const id = legend.dataset.vramLegend;
+      if (!id) return;
+      const nums = Array.from(legend.querySelectorAll('strong')).map((el) =>
+        Number((el.textContent || '0').replace(/[^\d.]/g, '')),
+      );
+      const capacity = Number(
+        (root.querySelector(`[data-vram-head="${id}"] [data-vram-used]`)
+          ?.parentElement?.textContent || '0')
+          .split('/')[1]
+          ?.replace(/[^\d.]/g, '') || '0',
+      );
+      SEG[id] = { weights: nums[0] ?? 0, kv: nums[1] ?? 0, runtime: nums[2] ?? 0, capacity };
+    });
+
+    function paintBar(id: string) {
+      const tier = SEG[id];
+      if (!tier || !bar || tier.capacity <= 0) return;
+      const pct = (gib: number) => `${((gib / tier.capacity) * 100).toFixed(2)}%`;
+      const set = (seg: string, width: string) => {
+        const el = bar.querySelector<HTMLElement>(`[data-seg="${seg}"]`);
+        if (el) el.style.width = width;
+      };
+      set('weights', pct(tier.weights));
+      set('kv', pct(tier.kv));
+      set('runtime', pct(tier.runtime));
+      set('free', pct(Math.max(0, tier.capacity - tier.weights - tier.kv - tier.runtime)));
+    }
+
+    function activate(id: string, focusTab = false) {
       tabs.forEach((tab) => {
         const selected = tab.dataset.tierTab === id;
         tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected && focusTab) tab.focus();
       });
       panels.forEach((panel) => {
         const active = panel.dataset.tierPanel === id;
@@ -172,15 +336,217 @@ const TIERS: TierData[] = [
         if (active) panel.removeAttribute('inert');
         else panel.setAttribute('inert', '');
       });
+      vramHeads.forEach((head) => {
+        head.hidden = head.dataset.vramHead !== id;
+      });
+      vramLegends.forEach((legend) => {
+        legend.hidden = legend.dataset.vramLegend !== id;
+      });
+      paintBar(id);
     }
 
-    tabs.forEach((tab) => {
+    tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => {
         if (tab.dataset.tierTab) {
           activate(tab.dataset.tierTab);
-          (window as any).castorTrack?.('tier_atlas_select', { tier: tab.dataset.tierTab });
+          (window as unknown as { castorTrack?: (n: string, p?: Record<string, string>) => void })
+            .castorTrack?.('tier_atlas_select', { tier: tab.dataset.tierTab });
+        }
+      });
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        const id = tabs[next].dataset.tierTab;
+        if (id) {
+          activate(id, true);
+          (window as unknown as { castorTrack?: (n: string, p?: Record<string, string>) => void })
+            .castorTrack?.('tier_atlas_select', { tier: id });
         }
       });
     });
+
+    // Initial paint for the default tier.
+    paintBar(tabs[0]?.dataset.tierTab || '');
   })();
 </script>
+
+<style>
+  /* ── Machined segmented VRAM allocation bar ─────────────────────── */
+  .tier-vram {
+    margin: 16px 0 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--ground);
+  }
+
+  /* Inactive tier heads/legends carry [hidden]; the flex rule below would
+     otherwise outrank the UA hidden rule and stack all three tiers. */
+  .tier-vram-head[hidden],
+  .tier-vram-legend[hidden] {
+    display: none !important;
+  }
+
+  .tier-vram-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .tier-vram-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .tier-vram-card {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .tier-vram-res {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .tier-vram-usage {
+    font-size: var(--text-body);
+    color: var(--muted);
+  }
+
+  .tier-vram-usage strong {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .tier-vram-bar {
+    display: flex;
+    gap: 1px;
+    height: 16px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--line);
+  }
+
+  .tier-vram-seg {
+    width: 0%;
+    min-width: 0;
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tier-vram-seg--weights {
+    background: var(--accent);
+  }
+
+  .tier-vram-seg--kv {
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .tier-vram-seg--runtime {
+    background: var(--muted);
+  }
+
+  .tier-vram-seg--free {
+    background: var(--recessed);
+  }
+
+  .tier-vram-ruler {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--faint);
+  }
+
+  .tier-vram-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+
+  .tier-vram-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tier-vram-key strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .tier-vram-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .tier-vram-dot--weights {
+    background: var(--accent);
+  }
+
+  .tier-vram-dot--kv {
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .tier-vram-dot--runtime {
+    background: var(--muted);
+  }
+
+  .tier-vram-dot--free {
+    background: var(--recessed);
+    border: 1px solid var(--line);
+  }
+
+  .tier-vram-note {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+
+  .tier-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+    margin: 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .tier-metrics dt {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .tier-metrics dd {
+    margin: 2px 0 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  @media (max-width: 760px) {
+    .tier-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

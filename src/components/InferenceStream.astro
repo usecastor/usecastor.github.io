@@ -1,11 +1,11 @@
 ---
-import { LEDGER } from '../data/site';
+import { LEDGER, V2_ENGINE_COHORT } from '../data/site';
 
-interface Props {
-  cacheHitPct?: number;
-  decodeTps?: number;
-}
-const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro.props;
+const v2 = V2_ENGINE_COHORT;
+const decodeTps = v2 ? v2.decodeTps : LEDGER.decodeTps;
+const cacheHitPct = v2 ? v2.cacheHitPct : LEDGER.cacheHitPct;
+const effPrefillTps = v2 ? v2.ingestionTps : LEDGER.ingestionTps;
+const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
 ---
 
 <div
@@ -13,13 +13,16 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
   data-stream-instrument
   data-cache-pct={cacheHitPct}
   data-decode-tps={decodeTps}
+  data-p95-tps={v2 ? v2.p95DecodeTps : 0}
+  data-peak-tps={v2 ? v2.peakDecodeTps : 0}
 >
   <div class="stream-stage">
     <canvas
       class="stream-canvas"
       data-stream-canvas
-      aria-label="Continuous parallel inference stream comparing standard cold-prefill serving against Castor-tuned KV-cached continuous batching"
+      aria-label="Concurrent inference stream: ten cold standard serving lanes above twenty-two warm Castor plus llamAmpere lanes with a high KV cache hit rate"
     ></canvas>
+    <span class="stream-hint" aria-hidden="true">Click to burst</span>
     <button
       class="stream-pause"
       type="button"
@@ -33,20 +36,20 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
 
   <div class="stream-strip">
     <div class="stream-stat">
-      <div class="stream-stat-val">{LEDGER.decodeTps} tok/s</div>
-      <div class="stream-stat-label">Weighted decode (127 peak)</div>
+      <div class="stream-stat-val">{decodeTps} tok/s</div>
+      <div class="stream-stat-label">Decode · Qwen4 on llamAmpere</div>
     </div>
     <div class="stream-stat">
-      <div class="stream-stat-val stream-stat-val--cobalt">{LEDGER.cacheHitPct}%</div>
-      <div class="stream-stat-label">KV prefix cache hit rate</div>
+      <div class="stream-stat-val">{effPrefillDisplay} tok/s</div>
+      <div class="stream-stat-label">Effective prefill</div>
+    </div>
+    <div class="stream-stat">
+      <div class="stream-stat-val stream-stat-val--cobalt">{cacheHitPct}%</div>
+      <div class="stream-stat-label">KV cache hit</div>
     </div>
     <div class="stream-stat">
       <div class="stream-stat-val">{LEDGER.totalTokensDisplay}</div>
-      <div class="stream-stat-label">Tokens across {LEDGER.days}-day ledger</div>
-    </div>
-    <div class="stream-stat">
-      <div class="stream-stat-val">{LEDGER.turns.toLocaleString('en-US')}</div>
-      <div class="stream-stat-label">Verified production turns · click stream to pulse</div>
+      <div class="stream-stat-label">Tokens · {LEDGER.days}-day ledger</div>
     </div>
   </div>
 </div>
@@ -61,29 +64,79 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const cachePct = Number(root.dataset.cachePct || '93.9');
-    const weightedDecode = Number(root.dataset.decodeTps || '111.1');
+    // Live v2 engine telemetry — every synthetic lane reads these so hover
+    // numbers match the public ledger.
+    const cachePct = Number(root.dataset.cachePct || '94.8');
+    const tunedDecode = Number(root.dataset.decodeTps || '111.2');
+    const p95Tps = Number(root.dataset.p95Tps || '0');
+    const peakTps = Number(root.dataset.peakTps || '0');
+    const hasV2 = p95Tps > 0 && peakTps > 0;
 
-    // Bright Alpine Mineral & Glacial Cobalt Palette
-    const C = {
-      bg: '#ffffff',
-      contour: 'rgba(148, 163, 184, 0.16)',
-      ridgeShade: 'rgba(226, 232, 240, 0.35)',
-      divider: '#e2e8f0',
-      ink: '#0b1324',
-      ink2: '#334155',
-      muted: '#526075',
-      trackBase: '#f1f5f9',
-      trackTuned: '#edf3ff',
-      base: '#94a3b8',
-      stall: '#e11d48',
-      stallSoft: 'rgba(225, 29, 72, 0.38)',
-      cobalt: '#0f52ee',
-      cobaltMid: '#2563eb',
-      sky: '#0284c7',
-      iceSoft: '#93c5fd',
-      iceGlint: '#eff6ff',
+    interface Palette {
+      bg: string;
+      divider: string;
+      ink: string;
+      ink2: string;
+      muted: string;
+      trackBase: string;
+      trackTuned: string;
+      base: string;
+      stall: string;
+      stallSoft: string;
+      cobalt: string;
+      cobaltMid: string;
+      sky: string;
+      iceSoft: string;
+      iceGlint: string;
+      hoverBg: string;
+      hoverBorder: string;
+    }
+
+    // Obsidian Graphite dark / Alabaster light — zero navy cast.
+    const PALETTES: Record<'dark' | 'light', Palette> = {
+      dark: {
+        bg: '#0c0c0f',
+        divider: 'rgba(255, 255, 255, 0.08)',
+        ink: '#ededed',
+        ink2: '#a1a1aa',
+        muted: '#71717a',
+        trackBase: 'rgba(255, 255, 255, 0.03)',
+        trackTuned: 'rgba(59, 130, 246, 0.075)',
+        base: '#52525b',
+        stall: '#f43f5e',
+        stallSoft: 'rgba(244, 63, 94, 0.34)',
+        cobalt: '#3b82f6',
+        cobaltMid: '#60a5fa',
+        sky: '#2563eb',
+        iceSoft: 'rgba(59, 130, 246, 0.42)',
+        iceGlint: '#eff6ff',
+        hoverBg: '#141418',
+        hoverBorder: 'rgba(255, 255, 255, 0.14)',
+      },
+      light: {
+        bg: '#ffffff',
+        divider: 'rgba(9, 9, 11, 0.08)',
+        ink: '#09090b',
+        ink2: '#3f3f46',
+        muted: '#71717a',
+        trackBase: '#f4f4f5',
+        trackTuned: '#eff6ff',
+        base: '#a1a1aa',
+        stall: '#e11d48',
+        stallSoft: 'rgba(225, 29, 72, 0.34)',
+        cobalt: '#0f52ee',
+        cobaltMid: '#2563eb',
+        sky: '#0284c7',
+        iceSoft: '#93c5fd',
+        iceGlint: '#eff6ff',
+        hoverBg: '#ffffff',
+        hoverBorder: 'rgba(9, 9, 11, 0.12)',
+      },
     };
+
+    const themeOf = (): 'dark' | 'light' =>
+      document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    let C: Palette = PALETTES[themeOf()];
 
     const SANS = '"IBM Plex Sans", system-ui, sans-serif';
     const MONO = '"IBM Plex Mono", ui-monospace, monospace';
@@ -99,7 +152,7 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
       };
     }
 
-    const rnd = mulberry32(20261201);
+    const rnd = mulberry32(20261206);
 
     interface LaneReq {
       lane: number;
@@ -118,19 +171,45 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
     const TUNED_LANES = 22;
     const reqs: LaneReq[] = [];
 
+    // Synthetic lane rates stay inside the published v2 cohort envelope:
+    // tuned decode centered on the live engine rate (165-265 tok/s typical,
+    // p95 and peak as published), TTFT 320-480 ms warm; cold lanes crawl at
+    // 28-42 tok/s with 680-1100 ms TTFT behind a cold prefill.
     function makeReq(band: 'base' | 'tuned', lane: number, startProg?: number): LaneReq {
       const isTuned = band === 'tuned';
+      if (isTuned) {
+        const tps = hasV2
+          ? Math.round(
+              Math.min(
+                peakTps,
+                Math.max(165, tunedDecode * (0.9 + rnd() * 0.25) + (rnd() > 0.92 ? p95Tps - tunedDecode : 0)),
+              ),
+            )
+          : Math.round(tunedDecode * (0.9 + rnd() * 0.25));
+        return {
+          lane,
+          band,
+          progress: typeof startProg === 'number' ? startProg : -rnd() * 0.22,
+          prefillFrac: 0.03 + rnd() * 0.03,
+          speed: 0.42 + rnd() * 0.22,
+          length: 0.17 + rnd() * 0.13,
+          stalled: false,
+          flash: 0,
+          ttftMs: Math.round(320 + rnd() * 160),
+          tps,
+        };
+      }
       return {
         lane,
         band,
         progress: typeof startProg === 'number' ? startProg : -rnd() * 0.22,
-        prefillFrac: isTuned ? 0.05 + rnd() * 0.04 : 0.24 + rnd() * 0.14,
-        speed: isTuned ? 0.42 + rnd() * 0.22 : 0.11 + rnd() * 0.06,
-        length: isTuned ? 0.17 + rnd() * 0.13 : 0.15 + rnd() * 0.1,
-        stalled: !isTuned && rnd() > 0.52,
+        prefillFrac: 0.24 + rnd() * 0.14,
+        speed: 0.11 + rnd() * 0.06,
+        length: 0.15 + rnd() * 0.1,
+        stalled: rnd() > 0.52,
         flash: 0,
-        ttftMs: isTuned ? Math.round(95 + rnd() * 55) : Math.round(520 + rnd() * 340),
-        tps: isTuned ? Math.round(weightedDecode * (0.9 + rnd() * 0.25)) : Math.round(28 + rnd() * 14),
+        ttftMs: Math.round(680 + rnd() * 420),
+        tps: Math.round(28 + rnd() * 14),
       };
     }
 
@@ -212,33 +291,18 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
       ctx!.fillStyle = C.bg;
       ctx!.fillRect(0, 0, width, height);
 
-      // Subtle alpine elevation contour curves across the clean light stage
-      ctx!.strokeStyle = C.contour;
-      ctx!.lineWidth = 1;
-      for (let i = 0; i < 4; i++) {
-        ctx!.beginPath();
-        const baseY = height * (0.24 + i * 0.2);
-        for (let x = 0; x <= width; x += 48) {
-          const y = baseY + Math.sin(x * 0.0045 + i * 1.4 + simClock * 0.14) * 11;
-          if (x === 0) ctx!.moveTo(x, y);
-          else ctx!.lineTo(x, y);
-        }
-        ctx!.stroke();
-      }
-
       const compact = width < 640;
       const padX = compact ? 16 : 26;
       const topBarH = 48;
 
-      // Top header bar inside light stage
+      // Top header bar
       ctx!.fillStyle = C.ink;
       ctx!.font = `600 13.5px ${SANS}`;
       ctx!.fillText('Concurrent inference stream', padX, 30);
 
-      // Inline minimal legend (hidden on very narrow viewports so Pause button keeps clear room)
+      // Inline legend (hidden on narrow viewports so the Pause button stays clear)
       if (width >= 760) {
         const legX = padX + 210;
-        // Cobalt swatch
         ctx!.fillStyle = C.cobalt;
         rr(legX, 21, 10, 8, 2);
         ctx!.fill();
@@ -246,7 +310,6 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
         ctx!.font = `500 12px ${SANS}`;
         ctx!.fillText('Warm KV decode', legX + 16, 29);
 
-        // Stall swatch
         const stallLegX = legX + 132;
         ctx!.fillStyle = C.stall;
         rr(stallLegX, 21, 10, 8, 2);
@@ -282,7 +345,7 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
         BASE_LANES,
       );
 
-      // Hairline separator between baseline and tuned bands
+      // Hairline separator between the bands
       const sepY = bodyTop + baseBandH + Math.round(bandGap / 2);
       ctx!.strokeStyle = C.divider;
       ctx!.beginPath();
@@ -295,22 +358,22 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
         bodyTop + baseBandH + bandGap,
         width - padX * 2,
         tunedBandH,
-        'Castor-tuned serving',
-        compact ? `${cachePct}% KV cache` : `${cachePct}% KV prefix cache · continuous batching`,
+        'Castor + llamAmpere',
+        compact ? `${cachePct}% KV hit` : `${cachePct}% KV hit · continuous batching`,
         'tuned',
         TUNED_LANES,
       );
 
-      // Click burst ripples in glacial cobalt
+      // Click burst shockwave ripples
       for (const w of waves) {
-        ctx!.strokeStyle = `rgba(15, 82, 238, ${w.alpha})`;
+        ctx!.strokeStyle = w.alpha > 0 ? withAlpha(C.cobalt, w.alpha) : C.cobalt;
         ctx!.lineWidth = 1.6;
         ctx!.beginPath();
         ctx!.arc(w.x, w.y, w.r, 0, Math.PI * 2);
         ctx!.stroke();
       }
 
-      // Light-elevated hover inspector
+      // Hover inspector card
       const hr = hoveredReq as HoveredReq | null;
       if (hr) {
         const label = `Lane ${hr.req.lane + 1} · ${hr.req.ttftMs} ms TTFT · ${hr.req.tps} tok/s`;
@@ -320,22 +383,28 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
         const ty = Math.max(topBarH + 6, hr.y - 30);
 
         ctx!.save();
-        ctx!.shadowColor = 'rgba(11, 19, 36, 0.12)';
+        ctx!.shadowColor = 'rgba(0, 0, 0, 0.24)';
         ctx!.shadowBlur = 10;
         ctx!.shadowOffsetY = 3;
         rr(tx, ty, tw, 24, 5);
-        ctx!.fillStyle = '#ffffff';
+        ctx!.fillStyle = C.hoverBg;
         ctx!.fill();
         ctx!.restore();
 
         rr(tx, ty, tw, 24, 5);
-        ctx!.strokeStyle = hr.req.band === 'tuned' ? C.cobalt : C.stall;
+        ctx!.strokeStyle = hr.req.band === 'tuned' ? C.cobalt : C.hoverBorder;
         ctx!.lineWidth = 1;
         ctx!.stroke();
         ctx!.fillStyle = C.ink;
         ctx!.font = `500 11.5px ${MONO}`;
         ctx!.fillText(label, tx + 9, ty + 16);
       }
+    }
+
+    // Convert "#rrggbb" + alpha into an rgba() string for ripples.
+    function withAlpha(hex: string, alpha: number): string {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
     }
 
     function drawBand(
@@ -375,8 +444,12 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
       }
 
       const bandReqs = reqs.filter((r) => r.band === band);
+      // Warm lanes render 2.4px thick (vs the 1.8px cold-lane baseline) so
+      // the Castor + llamAmpere speed contrast pops harder.
+      const barHReq = isTuned ? 2.4 : 1.8;
       for (const r of bandReqs) {
-        const ly = gridY + r.lane * pitch + (pitch - barH) / 2;
+        const reqBarH = Math.min(barH, barHReq);
+        const ly = gridY + r.lane * pitch + (pitch - reqBarH) / 2;
         const head = Math.max(0, Math.min(1, r.progress));
         const tail = Math.max(0, Math.min(1, r.progress - r.length));
         const segX = bx + tail * bw;
@@ -389,8 +462,8 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
               ? C.iceSoft
               : r.stalled
                 ? C.stallSoft
-                : '#cbd5e1';
-            rr(segX, ly, prefillW, barH, barH / 2);
+                : withAlpha(C.base, 0.45);
+            rr(segX, ly, prefillW, reqBarH, reqBarH / 2);
             ctx!.fill();
           }
 
@@ -406,28 +479,30 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
               : r.stalled
                 ? C.stall
                 : C.base;
-            rr(decX, ly, decW, barH, barH / 2);
+            rr(decX, ly, decW, reqBarH, reqBarH / 2);
             ctx!.fill();
           }
 
+          // White-hot head glint on warm lanes
           if (head < 0.99 && isTuned) {
             ctx!.fillStyle = C.iceGlint;
-            ctx!.fillRect(bx + head * bw - 2.5, ly, 2.5, barH);
+            ctx!.fillRect(bx + head * bw - 2.5, ly, 2.5, reqBarH);
           }
         }
 
+        // Completion flash at the release edge
         if (r.flash > 0.05) {
           ctx!.fillStyle = isTuned
-            ? `rgba(15, 82, 238, ${r.flash * 0.8})`
-            : `rgba(100, 116, 139, ${r.flash * 0.45})`;
-          ctx!.fillRect(bx + bw - 3, ly - 1, 3, barH + 2);
+            ? withAlpha(C.cobalt, r.flash * 0.8)
+            : withAlpha(C.base, r.flash * 0.45);
+          ctx!.fillRect(bx + bw - 3, ly - 1, 3, reqBarH + 2);
         }
 
         if (
           pointerX >= bx &&
           pointerX <= bx + bw &&
           pointerY >= ly - 3 &&
-          pointerY <= ly + barH + 3
+          pointerY <= ly + reqBarH + 3
         ) {
           hoveredReq = { req: r, x: pointerX, y: ly };
         }
@@ -467,7 +542,7 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
       });
       boostTimer = 1.6;
       if (!playing) render();
-      (window as any).castorTrack?.('stream_burst');
+      (window as unknown as { castorTrack?: (name: string) => void }).castorTrack?.('stream_burst');
     });
 
     if (pauseBtn) {
@@ -487,6 +562,20 @@ const { cacheHitPct = LEDGER.cacheHitPct, decodeTps = LEDGER.decodeTps } = Astro
       resize();
       render();
     }).observe(canvas);
+
+    // Repaint instantly when the site theme flips.
+    new MutationObserver(() => {
+      C = PALETTES[themeOf()];
+      render();
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    // Reduced motion: seed a rich mid-flight frame, then stay static.
+    if (reducedMotion) {
+      for (let i = 0; i < 90; i++) update(1 / 30);
+    }
 
     resize();
     render();

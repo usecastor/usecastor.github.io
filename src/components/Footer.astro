@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { SITE, LEDGER } from '../data/site';
+import { SITE, LEDGER, V2_ENGINE_COHORT } from '../data/site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -37,7 +37,7 @@ const cols = [
 
 <footer class="site-footer">
   <div class="wrap footer-cta">
-    <h2>Have GPUs that should work harder?</h2>
+    <h2>Put your local GPUs to work.</h2>
     <a class="btn btn--primary" href="/contact/">Book a deployment review</a>
   </div>
 
@@ -68,8 +68,17 @@ const cols = [
 
     <div class="footer-art-wrap" aria-hidden="true">
       <img
-        class="footer-art"
+        class="footer-art art-light"
         src={`${base}/assets/alpine-river-footer.svg`}
+        alt=""
+        width="1376"
+        height="768"
+        loading="lazy"
+        decoding="async"
+      />
+      <img
+        class="footer-art art-dark"
+        src={`${base}/assets/alpine-river-footer-dark.svg`}
         alt=""
         width="1376"
         height="768"
@@ -83,7 +92,12 @@ const cols = [
   <div class="footer-bottom-bar">
     <div class="wrap footer-bottom">
       <span>
-        Ledger {SITE.updatedLabel}: {LEDGER.totalTokensDisplay} tokens, {LEDGER.decodeTps} tok/s, {LEDGER.cacheHitPct}% KV hit
+        Ledger {SITE.updatedLabel}: {LEDGER.totalTokensDisplay} tokens · {LEDGER.days} days
+      </span>
+      <span>
+        {V2_ENGINE_COHORT
+          ? `Qwen4 · llamAmpere: ${V2_ENGINE_COHORT.decodeTps} tok/s decode · ${(V2_ENGINE_COHORT.ingestionTps / 1000).toFixed(1)}k tok/s effective prefill · ${V2_ENGINE_COHORT.cacheHitPct}% KV hit`
+          : `Qwen4 · llamAmpere: ${LEDGER.decodeTps} tok/s decode · ${(LEDGER.ingestionTps / 1000).toFixed(1)}k tok/s effective prefill · ${LEDGER.cacheHitPct}% KV hit`}
       </span>
       <span>AGPL-3.0 open source and commercial deployments</span>
       <span>© {new Date().getFullYear()} {SITE.legalName}</span>
@@ -110,6 +124,17 @@ const cols = [
       len: number;
       laneOff: number;
     }
+
+    // River-glint color follows the active theme ramp (token: --river-glint-rgb).
+    // The silhouette is a fixed-theme raster (darkened via CSS in dark mode);
+    // the glint ramp is re-read on every theme change.
+    const glintRgb = () =>
+      getComputedStyle(document.documentElement).getPropertyValue('--river-glint-rgb').trim() ||
+      '14, 165, 233';
+    let glint = glintRgb();
+    window.addEventListener('castor:themechange', () => {
+      glint = glintRgb();
+    });
 
     const shimmers: Shimmer[] = Array.from({ length: 14 }, (_, i) => ({
       t: i / 14,
@@ -149,7 +174,7 @@ const cols = [
           const [x1, y1] = riverPoint(s.t, s.laneOff);
           const [x2, y2] = riverPoint(Math.min(1, s.t + s.len), s.laneOff);
           const alpha = Math.sin(Math.min(1, s.t) * Math.PI) * 0.42;
-          ctx!.strokeStyle = `rgba(186, 230, 253, ${alpha})`;
+          ctx!.strokeStyle = `rgba(${glint}, ${alpha})`;
           ctx!.lineWidth = 1.2 + s.t * 1.4;
           ctx!.lineCap = 'round';
           ctx!.beginPath();

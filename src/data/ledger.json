@@ -1,104 +1,158 @@
 {
-  "updated": "2026-12-03",
-  "updatedLabel": "3 December 2026",
+  "updated": "2026-12-07",
+  "updatedLabel": "7 December 2026",
   "source": "~/.castor/telemetry (disk ledger + archived baseline)",
   "ledger": {
     "windowStart": "4 Sep 2026",
-    "windowEnd": "3 Dec 2026",
-    "days": 90,
-    "turns": 61679,
-    "sessions": 1499,
+    "windowEnd": "7 Dec 2026",
+    "days": 94,
+    "turns": 73948,
+    "sessions": 1622,
     "historicalSessions": 432,
-    "tasks": 427,
-    "toolCalls": 85492,
-    "toolErrors": 2283,
-    "toolSuccessPct": 97.3,
-    "totalTokens": 3452374245,
-    "totalTokensDisplay": "3.45B",
-    "promptTokens": 3376403603,
-    "promptTokensDisplay": "3.38B",
-    "cachedTokens": 3137975320,
-    "cachedTokensDisplay": "3.14B",
-    "cacheEligibleTokens": 3343092159,
-    "cacheHitPct": 93.9,
-    "completionTokens": 75970642,
-    "completionTokensDisplay": "75.97M",
-    "reasoningTokens": 61504878,
-    "reasoningTokensDisplay": "61.50M",
-    "reasoningSharePct": 81,
+    "tasks": 655,
+    "toolCalls": 101731,
+    "toolErrors": 2660,
+    "toolSuccessPct": 97.4,
+    "totalTokens": 4630801723,
+    "totalTokensDisplay": "4.63B",
+    "promptTokens": 4550817979,
+    "promptTokensDisplay": "4.55B",
+    "cachedTokens": 4293076448,
+    "cachedTokensDisplay": "4.29B",
+    "cacheEligibleTokens": 4517506535,
+    "cacheHitPct": 95,
+    "completionTokens": 79983744,
+    "completionTokensDisplay": "79.98M",
+    "reasoningTokens": 62181668,
+    "reasoningTokensDisplay": "62.18M",
+    "reasoningSharePct": 77.7,
     "decodeTps": 111.2,
     "prefillTps": 914,
-    "ingestionTps": 3850,
-    "cloudCounterfactualUsd": 2796.24,
-    "electricityUsd": 1.08,
-    "electricityKwh": 6,
+    "ingestionTps": 16861,
+    "cloudCounterfactualUsd": 2225.38,
+    "electricityUsd": 11.84,
+    "electricityKwh": 65.76,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 2795.16,
-    "netSavingsPct": 99.96,
-    "cloudPerMillionUsd": 0.81,
-    "localPerMillionUsd": 0.0003,
-    "localMultiple": 2700,
-    "gpu": "RTX 3090 24 GB",
-    "engine": "vLLM 0.33.0",
-    "model": "Qwen3.8-27B-W4A16",
-    "context": "150K"
+    "netSavingsUsd": 2213.54,
+    "netSavingsPct": 99.47,
+    "cloudPerMillionUsd": 0.481,
+    "localPerMillionUsd": 0.0026,
+    "localMultiple": 185,
+    "gpu": "RTX 3090 24 GB (native Windows)",
+    "engine": "llamAmpere",
+    "model": "Qwen4-35B-A3B · 4.6bpw + engram Q8_0",
+    "context": "500K daily"
   },
+  "v2EngineCohort": {
+    "cutoff": "2026-12-05T00:00:00Z",
+    "engine": "llamAmpere (llama.cpp engine-timed)",
+    "sessions": 89,
+    "turns": 8257,
+    "totalTokens": 842873700,
+    "promptTokens": 839870846,
+    "cachedTokens": 824936216,
+    "cacheHitPct": 98.2,
+    "completionTokens": 3002854,
+    "reasoningSharePct": 18,
+    "decodeTps": 188.3,
+    "prefillTps": 2233,
+    "ingestionTps": 125576,
+    "p95DecodeTps": 286,
+    "peakDecodeTps": 397.9,
+    "decodeSampleTurns": 7614,
+    "medianTtftMs": 455.1
+  },
+  "counterfactualTiers": [
+    {
+      "id": "peer-coding",
+      "name": "Peer Coding Equivalent",
+      "model": "Claude Sonnet 5 / GPT-6.2-Sol",
+      "role": "Primary headline baseline",
+      "inPerMillion": 2,
+      "readPerMillion": 0.2,
+      "writePerMillion": 2.5,
+      "outPerMillion": 10,
+      "totalUsd": 2225.38
+    },
+    {
+      "id": "flagship-architect",
+      "name": "Flagship Architect Offload",
+      "model": "Claude Opus 5.5 / Gemini 4 Argon",
+      "role": "What you avoid when delegating out of a flagship cloud architect",
+      "inPerMillion": 4,
+      "readPerMillion": 0.2,
+      "writePerMillion": 5,
+      "outPerMillion": 20,
+      "totalUsd": 3596.61
+    },
+    {
+      "id": "heavy-flagship",
+      "name": "Heavy / Fast Flagship Offload",
+      "model": "GPT-6.2-Astra / Opus 5.5 Fast",
+      "role": "Heavy flagship delegation",
+      "inPerMillion": 8,
+      "readPerMillion": 0.4,
+      "writePerMillion": 10,
+      "outPerMillion": 40,
+      "totalUsd": 7193.22
+    }
+  ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 36520,
-      "share": 42.7,
-      "errors": 55
+      "calls": 46074,
+      "share": 45.3,
+      "errors": 96
     },
     {
       "name": "read_file",
-      "calls": 21605,
-      "share": 25.3,
-      "errors": 901
+      "calls": 24351,
+      "share": 23.9,
+      "errors": 926
     },
     {
       "name": "edit_file",
-      "calls": 10530,
-      "share": 12.3,
-      "errors": 632
+      "calls": 12250,
+      "share": 12,
+      "errors": 855
     },
     {
       "name": "search_code",
-      "calls": 6325,
-      "share": 7.4,
-      "errors": 48
+      "calls": 6773,
+      "share": 6.7,
+      "errors": 71
     },
     {
       "name": "write_file",
-      "calls": 2627,
-      "share": 3.1,
-      "errors": 67
+      "calls": 2826,
+      "share": 2.8,
+      "errors": 72
     },
     {
       "name": "list_dir",
-      "calls": 2609,
-      "share": 3.1,
-      "errors": 53
+      "calls": 2785,
+      "share": 2.7,
+      "errors": 60
     },
     {
       "name": "web_search",
-      "calls": 1967,
-      "share": 2.3,
-      "errors": 111
+      "calls": 2824,
+      "share": 2.8,
+      "errors": 127
     },
     {
       "name": "web_fetch",
-      "calls": 1980,
-      "share": 2.3,
-      "errors": 354
+      "calls": 2286,
+      "share": 2.2,
+      "errors": 391
     },
     {
       "name": "other",
-      "calls": 1329,
-      "share": 1.6,
+      "calls": 1562,
+      "share": 1.5,
       "errors": 62
     }
   ],
-  "sha256": "641271b8b09d34e6"
+  "sha256": "38c6a3f62cdba031"
 }

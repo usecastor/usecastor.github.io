@@ -1,4 +1,14 @@
+import { LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, TOOL_DISTRIBUTION } from './site';
+
 export type NoteCategory = 'Economics' | 'Security' | 'Architecture' | 'Inference' | 'Benchmarks';
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+const toolShare = (name: string) => TOOL_DISTRIBUTION.find((t) => t.name === name)?.share ?? 0;
+const TOOL_BASH_SHARE = toolShare('bash');
+const TOOL_READ_SHARE = Number(
+  (toolShare('read_file') + toolShare('search_code')).toFixed(1),
+);
 
 export interface Note {
   slug: string;
@@ -18,6 +28,37 @@ export interface Note {
  */
 export const NOTES: Note[] = [
   {
+    slug: 'castor-v2-architecture',
+    title: "Castor v2.0.0: one OpenAI wire contract, llamAmpere as first engine, native on both OSes",
+    category: 'Architecture',
+    date: '2026-12-05',
+    dateLabel: '5 December 2026',
+    summary:
+      'What changed at v2.0.0: a backend-agnostic OpenAI wire contract, a flat config.json, a FIFO TaskGate, and a canonical Qwen4-35B-A3B + llamAmpere stack on one RTX 3090 in native Windows.',
+    reading: '8 min',
+    featured: true,
+    body: `
+<p>Castor v2.0.0 is the release where the engine story and the agent story finally decoupled. The worker no longer assumes a specific serving stack: it speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
+
+<h2>One contract, every backend</h2>
+<p>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API — the agent side cannot tell them apart. Swapping engines is a config change, not a code change, and every Deployment X-ray can benchmark candidates behind the same contract. The canonical v2.0.0 stack is <strong>Qwen4-35B-A3B at ATX-24GB-4.6bpw on llamAmpere</strong> — a patched llama.cpp Ampere fork (<code>v0.8.1.2-win-patched</code>) with built-in MTP speculative decode, sjkvarn4 KV, QSA CLOCK host KV paging, and an <code>engram-q8_0</code> PLE sidecar — holding a <strong>500,224-token (500K daily) context</strong>, TaskGate <code>N=1</code>, and <strong>21.21 GiB</strong> of VRAM (21,723 MiB, 2.79 GiB headroom) on one RTX 3090. Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context when a session needs a million tokens instead of a daily window.</p>
+
+<h2>Flat config, no hidden state</h2>
+<p>Configuration is a single flat <code>config.json</code> parsed with <code>deny_unknown_fields</code>: a typo fails loudly at startup instead of silently defaulting. Per-request extras ride on <code>extra_body</code> and go nowhere the contract does not expect. There is no nested profiles tree and no engine_type switch to keep in sync.</p>
+
+<h2>Native Windows and POSIX, zero WSL</h2>
+<p>v2.0.0 runs natively on Windows and POSIX hosts. Process teardown uses a <strong>Job Object</strong> on Windows and a POSIX process-group tree kill on Linux and macOS, followed by a <strong>2s drain</strong> so child engines flush before the slot is released. Commands that try to escape the tree — <code>nohup</code>, <code>setsid</code>, <code>disown</code> — are refused by the shell scanner rather than silently orphaning a process. The whole ledger on this site was collected on native Windows; WSL2 is not in the loop anywhere.</p>
+
+<h2>The FIFO TaskGate and bounded salvage</h2>
+<p>A single FIFO <code>TaskGate</code> (default <code>N=1</code>) keeps a workstation deterministic: tasks queue, run to completion, and release in order. Mid-stream failures are handled by <strong>streaming bounded salvage</strong> — a KV-invariant recovery path that keeps the shared prefix intact — under an <strong>85% observation mask</strong> so partial generations can be salvaged without corrupting the cached context.</p>
+
+<h2>What the numbers look like</h2>
+<p>The ${LEDGER.days}-day telemetry ledger (${LEDGER.windowStart} → ${LEDGER.windowEnd}) records <strong>${fmt(LEDGER.turns)} turns</strong> across <strong>${fmt(LEDGER.sessions)} sessions</strong>, <strong>${fmt(LEDGER.toolCalls)} tool calls at ${LEDGER.toolSuccessPct}% success</strong>, and <strong>${LEDGER.totalTokensDisplay} tokens at ${LEDGER.cacheHitPct}% cache hit</strong>. Against a ${usd(LEDGER.cloudCounterfactualUsd)} Claude Sonnet 5 cloud counterfactual (same rates <code>castor stats</code> bills: $2.00 in / $0.20 cache read / $2.50 5-min cache write / $10.00 out), local power cost was <strong>${usd(LEDGER.electricityUsd)}</strong> on the conservative session-wall-clock basis — <strong>${usd(LEDGER.netSavingsUsd)} saved</strong>, ${LEDGER.netSavingsPct}% lower, ${LEDGER.localMultiple}× cheaper per token. Throughput on the canonical stack: <strong>${CANONICAL_STACK.throughput[0].tps} tok/s @ ${CANONICAL_STACK.throughput[0].ctx}</strong>, ${CANONICAL_STACK.throughput[1].tps} @ ${CANONICAL_STACK.throughput[1].ctx}, ${CANONICAL_STACK.throughput[2].tps} @ ${CANONICAL_STACK.throughput[2].ctx}, ${CANONICAL_STACK.throughput[3].tps} @ ${CANONICAL_STACK.throughput[3].ctx}, with <strong>${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at}</strong>, a <strong>${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT</strong>, <strong>${CANONICAL_STACK.multiNeedle.score} needle recall</strong>, and <strong>${CANONICAL_STACK.toolJson}</strong>.</p>
+
+<p><a href="/proof/">Inspect the ledger and benchmark method →</a></p>
+`,
+  },
+  {
     slug: 'cutting-enterprise-gpu-waste',
     title: 'Why 2x A100 clusters and $40k/mo managed endpoints waste most of their capacity',
     category: 'Economics',
@@ -26,7 +67,6 @@ export const NOTES: Note[] = [
     summary:
       'Default enterprise LLM deployments leave 40 to 60% of GPU bandwidth idle. Practical field math on cutting cluster spend by 75 to 90% without sacrificing accuracy.',
     reading: '7 min',
-    featured: true,
     body: `
 <p>Most self-hosted and managed enterprise LLM clusters overspend for two structural reasons: legacy dense parameter counts left in 16-bit weights, and uncached agentic prefixes that recompute the same context on every turn.</p>
 
@@ -45,7 +85,7 @@ export const NOTES: Note[] = [
   <thead><tr><th>Deployment pattern</th><th>Default setup</th><th>Castor-tuned architecture</th><th>Typical spend impact</th></tr></thead>
   <tbody>
     <tr><td>15–20 seat SQL / agent team</td><td>Multi-GPU managed endpoint (~$40k/mo)</td><td>Single H100 80 GB or dual L40S with shared schema prefix cache</td><td>$3,500–$6,500/mo (75–90% lower)</td></tr>
-    <tr><td>Dedicated 2× A100 80 GB node</td><td>Legacy 70B FP16 (~15–25 tok/s, tight KV)</td><td>Qwen3.8-27B FP8 or gpt-oss-120b MXFP4 + prefix caching</td><td>3–5× higher concurrent seat capacity</td></tr>
+    <tr><td>Dedicated 2× A100 80 GB node</td><td>Legacy 70B FP16 (~15–25 tok/s, tight KV)</td><td>Qwen4-35B-A3B at 4.6bpw + engram Q8_0 on llamAmpere or gpt-oss-120b MXFP4 + prefix caching</td><td>3–5× higher concurrent seat capacity</td></tr>
     <tr><td>Mixed complexity coding team</td><td>100% frontier cloud APIs</td><td>Cloud frontier planner + local/VPC execution loop</td><td>85%+ offloaded from frontier billing</td></tr>
   </tbody>
 </table>
@@ -91,24 +131,23 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'prefix-caching-multiplier',
-    title: 'Inside 88 days and 3.30B tokens: why KV prefix caching is the real multiplier',
+    title: `Inside ${LEDGER.days} days and ${LEDGER.totalTokensDisplay} tokens: why KV prefix caching is the real multiplier`,
     category: 'Architecture',
-    date: '2026-11-29',
-    dateLabel: '29 November 2026',
-    summary:
-      'Across 58,045 real coding turns, 93.9% of eligible prompt tokens hit the KV cache. Here is how prompt stability determines both local throughput and cloud bills.',
+    date: '2026-12-05',
+    dateLabel: '5 December 2026',
+    summary: `Across ${fmt(LEDGER.turns)} real coding turns, ${LEDGER.cacheHitPct}% of eligible prompt tokens hit the KV cache. Here is how prompt stability determines both local throughput and cloud bills.`,
     reading: '7 min',
     body: `
 <p>When teams evaluate local LLM serving, they almost always benchmark raw decode tokens per second on a short 500-token prompt. In real coding and analyst agents, raw decode accounts for less than half of perceived waiting time. The hidden bottleneck is repeated prefill.</p>
 
-<h2>What 58,045 agent turns look like</h2>
-<p>Across our 88-day telemetry ledger (4 September to 1 December 2026), a single RTX 3090 workstation processed <strong>3.30 billion tokens</strong> across <strong>58,045 turns</strong> and <strong>79,683 tool calls</strong>. Notice the tool breakdown:</p>
+<h2>What ${fmt(LEDGER.turns)} agent turns look like</h2>
+<p>Across our ${LEDGER.days}-day telemetry ledger (${LEDGER.windowStart} to ${LEDGER.windowEnd}), a single RTX 3090 workstation on native Windows processed <strong>${LEDGER.totalTokensDisplay} tokens</strong> across <strong>${fmt(LEDGER.turns)} turns</strong> and <strong>${fmt(LEDGER.toolCalls)} tool calls</strong> at ${LEDGER.toolSuccessPct}% success. Notice the tool breakdown:</p>
 <ul>
-  <li><strong>43%</strong> of all actions were shell runs (builds, compilers, test gates, git status checks).</li>
-  <li><strong>33%</strong> were file reads and targeted code searches.</li>
-  <li><strong>82.2%</strong> of output tokens went to explicit model reasoning before emitting final patches or answers.</li>
+  <li><strong>${TOOL_BASH_SHARE}%</strong> of all actions were shell runs (builds, compilers, test gates, git status checks).</li>
+  <li><strong>${TOOL_READ_SHARE}%</strong> were file reads and targeted code searches.</li>
+  <li><strong>${LEDGER.reasoningSharePct}%</strong> of output tokens went to explicit model reasoning before emitting final patches or answers.</li>
 </ul>
-<p>Every tool call appends a short result to a shared multi-turn prompt whose base — system prompt, tool schemas, project map, and opened files — remains byte-identical turn after turn. Out of 3.19 billion prompt tokens, <strong>2.97 billion (93.9% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>12,800 tok/s</strong>.</p>
+<p>Every tool call appends a short result to a shared multi-turn prompt whose base — system prompt, tool schemas, project map, and opened files — remains byte-identical turn after turn. Out of ${LEDGER.promptTokensDisplay} prompt tokens, <strong>${LEDGER.cachedTokensDisplay} (${LEDGER.cacheHitPct}% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>${fmt(LEDGER.ingestionTps)} tok/s</strong>. On the v2.0.0 stack, cached prefill turns in <strong>${CANONICAL_STACK.cachedPrefill.ttft} TTFT at ${CANONICAL_STACK.cachedPrefill.tps} tok/s</strong> under streaming bounded salvage.</p>
 
 <h2>Why naive prompts break prefix reuse</h2>
 <p>Even small formatting mistakes destroy prefix caching. Injecting a changing wall-clock timestamp at the top of a system prompt, reordering tool definitions dynamically, or summarizing older messages early invalidates every downstream KV block. Keeping immutable system instructions and workspace structure pinned at the start of the conversation lets vLLM PagedAttention and SGLang RadixAttention skip redundant matrix multiplications across turns.</p>
@@ -116,7 +155,7 @@ export const NOTES: Note[] = [
 <h2>The cloud TTL cliff</h2>
 <p>Frontier cloud APIs offer prompt caching too, typically with a 5-minute TTL. When a developer pauses for a coffee or waits 6 minutes for an integration test suite, the cloud cache expires and the next turn triggers a full uncached cache-write charge. On dedicated private hardware, your prefix stays resident in GPU memory until evicted by active competing traffic.</p>
 
-<p><a href="/proof/">Inspect all 88 days of ledger numbers →</a></p>
+<p><a href="/proof/">Inspect all ${LEDGER.days} days of ledger numbers →</a></p>
 `,
   },
   {
@@ -147,7 +186,7 @@ export const NOTES: Note[] = [
 <p>Conversely, when an organization runs newly released weights on day one, needs multi-LoRA adapter routing, or standardizes on custom OpenAI/Anthropic wrapper middleware, vLLM's broader model registry and ecosystem compatibility often win out.</p>
 
 <h2>Why Ollama lags multi-user server engines</h2>
-<p>Ollama wraps <code>llama.cpp</code> cleanly for single-developer experimentation. Under multi-user load, however, a single-user wrapper lacks server-grade continuous batching and paged multi-tenant KV isolation. During every Deployment X-ray, we replace ad-hoc local daemons with continuously batched vLLM or SGLang profiles calibrated specifically to your card and prompt length.</p>
+<p>Ollama wraps <code>llama.cpp</code> cleanly for single-developer experimentation. Under multi-user load, however, a single-user wrapper lacks server-grade continuous batching and paged multi-tenant KV isolation. During every Deployment X-ray, we replace ad-hoc local daemons with continuously batched vLLM, SGLang, or llamAmpere engines calibrated specifically to your card and prompt length — always through the same backend-agnostic OpenAI wire contract, so swapping the engine never changes the agent side.</p>
 
 <p><a href="/deployments/">Browse hardware and engine pairings →</a></p>
 `,
@@ -178,36 +217,67 @@ export const NOTES: Note[] = [
 </table>
 
 <h2>Choosing between Expert Parallelism and dense 27B–120B</h2>
-<p>For a single developer or small 2–10 seat team on 24 GB to 80 GB hardware, dense <strong>Qwen3.8-27B</strong> (or <strong>gpt-oss-120b</strong> quantized to MXFP4 on an 80 GB H100) beats CPU-offloaded giant MoEs by an order of magnitude in predictability and tail latency.</p>
+<p>For a single developer or small 2–10 seat team on 24 GB to 80 GB hardware, <strong>Qwen4-35B-A3B</strong> (~3B active, 4.6bpw + engram Q8_0 on a single 24 GB RTX 3090) or <strong>gpt-oss-120b</strong> quantized to MXFP4 on an 80 GB H100 beats CPU-offloaded giant MoEs by an order of magnitude in predictability and tail latency.</p>
 <p>Once an organization has multi-GPU 4×–8× 80 GB infrastructure or 192 GB+ unified memory capacity, sparse flash MoEs unlock frontier-grade intelligence at near-tiny-model decode speeds — provided you launch them with Expert Parallelism enabled and reserve explicit KV headroom.</p>
+
+<h2>Active parameters and real repo tasks agree</h2>
+<p>The memory math shows up in contamination-free coding suites, not just leaderboards. On <strong>DeepSWE v1.1</strong> — 113 original tasks across 91 repos in Rust, Python, TS, Go, and JS — <strong>Qwen4-35B-A3B scores 61.8%</strong>, squarely inside the 54–65% band of Claude Sonnet 5, Claude Opus 4.8, and GPT-5.5, while crushing dense Qwen3.8-27B (42.2%) and even the 125B Qwen3.8-Flash-Next (58.7%). On <strong>NL2Repo</strong> (natural language → multi-file repository implementation and bug fixes) it scores <strong>51.7%</strong>, above Claude Opus 4.6's 49.8%. A ~3B-active model is not borrowing frontier capability; it is spending its active compute where the task actually is.</p>
 
 <p><a href="/deployments/">Compare all 8 validated hardware envelopes →</a></p>
 `,
   },
   {
     slug: 'peak-vs-average',
-    title: 'Peak single-stream speed vs 88-day weighted throughput.',
+    title: `Peak single-stream speed vs ${LEDGER.days}-day weighted throughput.`,
     category: 'Benchmarks',
-    date: '2026-11-25',
-    dateLabel: '25 November 2026',
-    summary:
-      'Controlled single-stream benchmarks measure peak kernel speed (127 tok/s). A multi-month ledger measures what real agent sessions deliver (111.1 tok/s).',
+    date: '2026-12-05',
+    dateLabel: '5 December 2026',
+    summary: `Controlled single-stream benchmarks measure peak kernel speed (${CANONICAL_STACK.throughput[0].tps} tok/s at 41K). A multi-month ledger measures what real agent sessions deliver (${LEDGER.decodeTps} tok/s weighted).`,
     reading: '5 min',
     body: `
 <p>Controlled single-stream benchmarks and long-running production ledgers answer two different questions. Both belong in a serious deployment evaluation.</p>
 
-<h2>What 127 tok/s measures</h2>
-<p>A single-stream test against a warm server at a fixed GPU power cap measures peak kernel speed, memory-bandwidth efficiency, and speculative draft acceptance under clean, isolated conditions.</p>
+<h2>What ${CANONICAL_STACK.throughput[0].tps} tok/s measures</h2>
+<p>A single-stream test against a warm llamAmpere server at a fixed GPU power cap measures peak kernel speed, memory-bandwidth efficiency, and MTP speculative acceptance under clean, isolated conditions: ${CANONICAL_STACK.throughput.map((t) => `${t.ctx} context`).join(', ')} on the canonical Qwen4-35B-A3B stack.</p>
 
-<p>Live engineering sessions carry growing 50K–150K context histories, asynchronous test-suite pauses, mixed shell outputs, and varying reasoning depths. As KV occupancy grows, decode velocity responds proportionally.</p>
+<p>Live engineering sessions carry growing 50K–250K context histories, asynchronous test-suite pauses, mixed shell outputs, and varying reasoning depths. As KV occupancy grows, decode velocity responds proportionally.</p>
 
-<h2>What 111.1 tok/s measures</h2>
-<p>Our 88-day ledger computes token-weighted decode speed across every completion token over 58,045 production turns on a single RTX 3090. Weighting by completion tokens ensures 4,000-token file rewrites and 80-token tool calls contribute proportionally to real wall-clock developer wait time.</p>
+<h2>What ${LEDGER.decodeTps} tok/s measures</h2>
+<p>Our ${LEDGER.days}-day ledger computes token-weighted decode speed across every completion token over ${fmt(LEDGER.turns)} production turns on a single RTX 3090 running native Windows. Weighting by completion tokens ensures 4,000-token file rewrites and 80-token tool calls contribute proportionally to real wall-clock developer wait time.</p>
+${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — ${fmt(V2_ENGINE_COHORT.turns)} engine-timed turns — token-weighted decode reaches ${V2_ENGINE_COHORT.decodeTps} tok/s (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps}) with a ${V2_ENGINE_COHORT.medianTtftMs} ms median time to first token.</p>` : ''}
 
 <h2>How we test client stacks</h2>
-<p>During every 5-day Deployment X-ray, we run reproducible <code>vllm bench serve</code> concurrency sweeps (<code>C=1</code>, <code>C=4</code>, <code>C=16</code>) paired with <code>nvidia-smi</code> power traces on anonymized prompt shapes from your own repository, reporting TTFT p50/p95 alongside sustained decode.</p>
+<p>During every 5-day Deployment X-ray, we run reproducible concurrency sweeps against your engine of choice — llamAmpere, vLLM, SGLang, or llama.cpp — behind the same OpenAI wire contract, paired with <code>nvidia-smi</code> power traces on anonymized prompt shapes from your own repository, reporting TTFT p50/p95 alongside sustained decode.</p>
 
 <p><a href="/services/inference/">Explore the Deployment X-ray →</a></p>
+`,
+  },
+  {
+    slug: 'contamination-free-repo-benchmarks',
+    title: 'Why we benchmark on contamination-free repo suites: DeepSWE, NL2Repo, and the Qwen4 numbers',
+    category: 'Benchmarks',
+    date: '2026-12-05',
+    dateLabel: '5 December 2026',
+    summary:
+      'Qwen4-35B-A3B scores 61.8% on DeepSWE v1.1 and 51.7% on NL2Repo — both built from original tasks that never appeared in public corpora. Here is what those suites measure that leaderboards miss.',
+    reading: '6 min',
+    body: `
+<p>A score is only as good as the gap between the benchmark tasks and the model's training corpus. Once a suite's problems leak into public code, a model can pass by recall instead of engineering. Contamination-free suites close that gap by construction.</p>
+
+<h2>DeepSWE v1.1 (Datacurve)</h2>
+<p>DeepSWE v1.1 is 113 original tasks across 91 repositories in Rust, Python, TypeScript, Go, and JavaScript. None of the tasks exist in public corpora, so the score reflects actual repository engineering: reading unfamiliar code, making multi-file changes, and passing the repo's own tests.</p>
+<p><strong>Qwen4-35B-A3B scores 61.8%</strong> — inside the 54–65% band that Claude Sonnet 5, Claude Opus 4.8, and GPT-5.5 post on the same suite. It beats dense Qwen3.8-27B (42.2%) by nearly 20 points and the 125B Qwen3.8-Flash-Next (58.7%) despite being a fraction of its total size. Inkling 2 Mini lands at 48.2%.</p>
+
+<h2>NL2Repo</h2>
+<p>NL2Repo takes a natural-language description and asks for a multi-file repository implementation or bug fix — the shape of real work requests, not isolated functions. <strong>Qwen4-35B-A3B scores 51.7%</strong>, above Claude Opus 4.6 (49.8%) and Qwen3.7-Max (47.6%), with GPT-5.4 and GLM-5.1 in the 41–43% range.</p>
+
+<h2>Terminal-Bench 4.1 and APEX-Agents v1.1</h2>
+<p>On Terminal-Bench 4.1, Qwen4-35B-A3B scores <strong>21.2%</strong> — nearly 4× dense Qwen3.8-27B's 5.6%. On APEX-Agents v1.1 it scores <strong>59.0%</strong>. Terminal suites remain the hardest row on this site: multi-step shell loops punish minor tool-call quirks that static suites never see.</p>
+
+<h2>What we take from this</h2>
+<p>The pattern across all four suites is consistent: active-parameter efficiency buys real repo capability, and the gaps between harnesses are wide enough that no single number should be quoted alone. That is why our X-ray measures a 30-task slice of your repository on your harness before any rollout decision.</p>
+
+<p><a href="/proof/#benchmarks">See the full benchmark tables →</a></p>
 `,
   },
   {
@@ -244,25 +314,25 @@ export const NOTES: Note[] = [
     slug: '24gb-sweet-spot',
     title: 'Why 24 GB is still the sweet spot for solo developers — and when teams outgrow it',
     category: 'Architecture',
-    date: '2026-11-20',
-    dateLabel: '20 November 2026',
-    summary:
-      'A 27B model at 4-bit leaves headroom for a 150K KV pool on a single 24 GB card. Once multiple engineers share an endpoint, KV eviction decides the upgrade threshold.',
+    date: '2026-12-04',
+    dateLabel: '4 December 2026',
+    summary: `Qwen4-35B-A3B at 4.6bpw + engram Q8_0 fits a ${CANONICAL_STACK.dailyContext}-token daily context in ${CANONICAL_STACK.vram} on a single 24 GB card. Once multiple engineers share an endpoint, KV eviction decides the upgrade threshold.`,
     reading: '6 min',
     body: `
 <p>Conversations about workstation AI usually start with parameter count. In production, they should start with how much VRAM remains left over for the KV cache.</p>
 
 <h2>The 24 GB solo developer budget</h2>
-<p>A 27.8B dense model quantized cleanly with W4A16 AutoRound or NVFP4 takes roughly 16 to 19 GB of weights. On a 24 GB card (RTX 3090 or 4090), that leaves 5 to 8 GB for CUDA workspaces and a 150K+ context KV pool — enough for one active developer running multi-file edits and local test gates at 111.1 tok/s weighted.</p>
+<p>Qwen4-35B-A3B — a 35B MoE with about 3B active parameters — quantized to <strong>ATX-24GB-4.6bpw</strong> with an <strong>engram-q8_0</strong> PLE sidecar and served on llamAmpere takes <strong>${CANONICAL_STACK.vram}</strong> (${CANONICAL_STACK.vramDetail}) of an RTX 3090's 24 GB while holding a <strong>${CANONICAL_STACK.dailyContext}-token (${CANONICAL_STACK.dailyContextLabel}) daily context</strong> with built-in MTP speculative decode and QSA CLOCK host KV paging: ${CANONICAL_STACK.throughput[0].tps} tok/s at ${CANONICAL_STACK.throughput[0].ctx}, ${CANONICAL_STACK.throughput[3].tps} tok/s at ${CANONICAL_STACK.throughput[3].ctx}, and a ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT. One active developer runs full-repo edits and local test gates without leaving the card.</p>
+<p>Castor stays native on Windows and POSIX with zero WSL dependency, and the FIFO <code>TaskGate</code> keeps the workstation deterministic at its default <code>N=1</code>. Need a marathon context instead of a daily one? Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context.</p>
 <p>Drop to a 12–16 GB card, and you move down to a 14B checkpoint (Qwen3-14B or Phi-4) to preserve responsive context headroom.</p>
 
 <table>
   <thead><tr><th>VRAM envelope</th><th>Recommended model</th><th>Context pool</th><th>Optimal team fit</th></tr></thead>
   <tbody>
     <tr><td>12–16 GB</td><td>Qwen3-14B / Phi-4 (Q4/FP8)</td><td>64K–128K</td><td>1 developer (laptop / mid-range GPU autocomplete &amp; light tools)</td></tr>
-    <tr><td>24–32 GB</td><td>Qwen3.8-27B W4A16 / NVFP4</td><td>150K–262K</td><td>1 active developer full-repo coding loop</td></tr>
-    <tr><td>48 GB (L40S / 2×24)</td><td>Qwen3.8-27B FP8</td><td>262K shared</td><td>2–6 concurrent developers or SQL analysts</td></tr>
-    <tr><td>80 GB (H100 / A100)</td><td>Qwen3.8-27B BF16 or gpt-oss-120b</td><td>128K–262K</td><td>8–20 concurrent team seats on one VPC card</td></tr>
+    <tr><td>24–32 GB</td><td>Qwen4-35B-A3B 4.6bpw + engram Q8_0 on llamAmpere</td><td>500,224 daily</td><td>1 active developer full-repo coding loop</td></tr>
+    <tr><td>48 GB (L40S / 2×24)</td><td>Qwen4-35B-A3B FP8</td><td>500K shared</td><td>2–6 concurrent developers or SQL analysts</td></tr>
+    <tr><td>80 GB (H100 / A100)</td><td>Qwen4-35B-A3B BF16 or gpt-oss-120b</td><td>256K–500K</td><td>8–20 concurrent team seats on one VPC card</td></tr>
   </tbody>
 </table>
 

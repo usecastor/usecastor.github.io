@@ -16,35 +16,35 @@ import { PRICING, TEAM_LICENSE } from '../data/site';
     <tbody>
       {PRICING.map((offer) => (
         <tr class:list={[offer.featured && 'is-highlight']}>
-          <td>
+          <td data-label="Offer">
             <strong>{offer.name}</strong>
             <span class="sub">{offer.summary}</span>
           </td>
-          <td class="num">
+          <td class="num" data-label="Price">
             {offer.price}
             <span class="sub">{offer.unit}</span>
           </td>
-          <td>{offer.time}</td>
-          <td>
+          <td data-label="Time">{offer.time}</td>
+          <td data-label="What is included">
             <ul class="card-list" style="font-size:0.82rem;">
               {offer.includes.map((item) => <li>{item}</li>)}
             </ul>
           </td>
-          <td><a class="btn btn--small" href={offer.href}>{offer.cta}</a></td>
+          <td class="tbl-cta"><a class="btn btn--small" href={offer.href}>{offer.cta}</a></td>
         </tr>
       ))}
       <tr>
-        <td>
+        <td data-label="Offer">
           <strong>Team license</strong>
           <span class="sub">Packaged hybrid deployment. The open-source engine stays free under AGPL-3.0.</span>
         </td>
-        <td class="num">
+        <td class="num" data-label="Price">
           {TEAM_LICENSE.price}
           <span class="sub">{TEAM_LICENSE.unit}</span>
         </td>
-        <td>monthly</td>
-        <td><span class="small">{TEAM_LICENSE.minimum}. Includes the hybrid rollout and a 30-day support window.</span></td>
-        <td><a class="btn btn--small" href="/contact/?offer=team">Talk license</a></td>
+        <td data-label="Time">monthly</td>
+        <td data-label="What is included"><span class="small">{TEAM_LICENSE.minimum}. Includes the hybrid rollout and a 30-day support window.</span></td>
+        <td class="tbl-cta"><a class="btn btn--small" href="/contact/?offer=team">Talk license</a></td>
       </tr>
     </tbody>
   </table>

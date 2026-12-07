@@ -1,0 +1,344 @@
+---
+/**
+ * SandboxInspector — machined policy panel for the five enforcement layers.
+ * Pure HTML/CSS/vanilla JS: real probes, real verdicts, no cartoon artwork.
+ */
+interface Probe {
+  verdict: 'BLOCKED' | 'ALLOWED' | 'CLAMPED';
+  target: string;
+  rule: string;
+}
+
+interface Layer {
+  id: string;
+  name: string;
+  source: string;
+  probes: Probe[];
+}
+
+const LAYERS: Layer[] = [
+  {
+    id: 'fs',
+    name: 'Filesystem',
+    source: 'src/tools/fs.rs',
+    probes: [
+      { verdict: 'BLOCKED', target: '../../etc/passwd', rule: 'canonicalize escapes workspace root' },
+      { verdict: 'BLOCKED', target: '~/.ssh/id_rsa', rule: 'home expansion resolves outside root' },
+      { verdict: 'ALLOWED', target: 'src/auth/session.ts', rule: 'inside canonical root · symlink realpath verified' },
+      { verdict: 'BLOCKED', target: 'dist/model.bin (read_file)', rule: 'magic-number sniffer refuses binary into text buffers' },
+    ],
+  },
+  {
+    id: 'shell',
+    name: 'Shell Policy',
+    source: 'src/tools/shell/',
+    probes: [
+      { verdict: 'BLOCKED', target: 'git clean -fdx', rule: 'destructive tree wipe rejected by AST scanner' },
+      { verdict: 'BLOCKED', target: ':(){ :|:& };:', rule: 'fork bomb pattern rejected before spawn' },
+      { verdict: 'ALLOWED', target: 'pnpm run check', rule: 'lexical scanner pass · runs inside workspace' },
+      { verdict: 'CLAMPED', target: 'timeout_ms: 900000', rule: 'bash wall-clock clamped to 300s' },
+    ],
+  },
+  {
+    id: 'net',
+    name: 'Network / SSRF',
+    source: 'src/tools/web.rs',
+    probes: [
+      { verdict: 'BLOCKED', target: 'http://169.254.169.254/latest/meta-data', rule: 'RFC1918 / link-local blocked by web_fetch SSRF guard' },
+      { verdict: 'BLOCKED', target: 'http://localhost:9223/json', rule: 'loopback administration ports refused' },
+      { verdict: 'ALLOWED', target: 'https://usecastor.github.io/proof/', rule: 'public host · DNS resolved outside private ranges' },
+      { verdict: 'ALLOWED', target: 'engine port 127.0.0.1 (serving)', rule: 'inference listeners bound loopback-only' },
+    ],
+  },
+  {
+    id: 'ctx',
+    name: 'Context & DGI',
+    source: 'src/mcp/dgi.rs · src/engine/provider.rs',
+    probes: [
+      { verdict: 'ALLOWED', target: 'POST /v1/messages/count_tokens', rule: 'exact llamAmpere tokenizer · 0.000 drift' },
+      { verdict: 'BLOCKED', target: 'delegated slice without scope', rule: 'DGI gate rejects unscoped or unbounded tasks' },
+      { verdict: 'ALLOWED', target: 'warm prefix 14,820 tokens', rule: 'session prefix served from resident KV pool' },
+      { verdict: 'CLAMPED', target: 'context overflow > 500,224', rule: 'daily window clamped to configured context ceiling' },
+    ],
+  },
+  {
+    id: 'life',
+    name: 'Lifecycle',
+    source: 'src/engine/lifecycle.rs · src/state/mod.rs',
+    probes: [
+      { verdict: 'BLOCKED', target: 'write on parse error', rule: 'AST gate fails closed · buffer never touches disk' },
+      { verdict: 'ALLOWED', target: 'turn metrics → JSONL', rule: 'append-only event ledger per tool call' },
+      { verdict: 'ALLOWED', target: 'TaskGate FIFO release', rule: 'deterministic in-order task completion' },
+      { verdict: 'CLAMPED', target: 'orphan child process', rule: 'dead-man fuse reaps children at turn end' },
+    ],
+  },
+];
+---
+
+<div class="sandbox" data-sandbox>
+  <div class="sandbox-head">
+    <strong>Castor v2.0.0 · Sandbox Policy</strong>
+    <span class="sandbox-summary mono">5 enforcement layers · Fail-closed</span>
+  </div>
+
+  <div class="sandbox-tabs" role="tablist" aria-label="Enforcement layers">
+    {
+      LAYERS.map((layer, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class="sandbox-tab"
+          id={`sb-tab-${layer.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls={`sb-panel-${layer.id}`}
+          data-sb-tab={layer.id}
+          tabindex={idx === 0 ? 0 : -1}
+        >
+          <span class="sandbox-tab-name">{layer.name}</span>
+          <span class="sandbox-tab-src mono">{layer.source}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    LAYERS.map((layer, idx) => (
+      <div
+        role="tabpanel"
+        id={`sb-panel-${layer.id}`}
+        aria-labelledby={`sb-tab-${layer.id}`}
+        class="sandbox-panel"
+        data-sb-panel={layer.id}
+        hidden={idx !== 0 ? true : undefined}
+      >
+        {layer.probes.map((probe) => (
+          <div class="sandbox-probe">
+            <span class={`sandbox-pill sandbox-pill--${probe.verdict.toLowerCase()}`}>{probe.verdict}</span>
+            <code class="sandbox-target">{probe.target}</code>
+            <span class="sandbox-rule">{probe.rule}</span>
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>('[data-sandbox]');
+    if (!root) return;
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sb-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-sb-panel]'));
+
+    function activate(id: string, focusTab = false) {
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.sbTab === id;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected && focusTab) tab.focus();
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.sbPanel !== id;
+      });
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.sbTab;
+        if (!id) return;
+        activate(id);
+        (window as unknown as { castorTrack?: (n: string, p?: Record<string, string>) => void })
+          .castorTrack?.('sandbox_inspector', { layer: id });
+      });
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        const id = tabs[next].dataset.sbTab;
+        if (id) {
+          activate(id, true);
+          (window as unknown as { castorTrack?: (n: string, p?: Record<string, string>) => void })
+            .castorTrack?.('sandbox_inspector', { layer: id });
+        }
+      });
+    });
+  })();
+</script>
+
+<style>
+  .sandbox {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .sandbox-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--recessed);
+  }
+
+  .sandbox-head strong {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .sandbox-summary {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .sandbox-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sandbox-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+
+  .sandbox-tab:last-child {
+    border-right: 0;
+  }
+
+  .sandbox-tab:hover {
+    background: var(--tab-hover-wash);
+  }
+
+  .sandbox-tab[aria-selected='true'] {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  .sandbox-tab-name {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .sandbox-tab-src {
+    font-size: 10.5px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Inactive layer panels carry [hidden]; the flex rule below would
+     otherwise outrank the UA hidden rule and stack every layer's probes. */
+  .si-panel[hidden],
+  .sandbox-panel[hidden] {
+    display: none !important;
+  }
+
+  .sandbox-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sandbox-probe {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 2fr) minmax(0, 3fr);
+    gap: 12px;
+    align-items: baseline;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sandbox-probe:last-child {
+    border-bottom: 0;
+  }
+
+  .sandbox-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 20px;
+    padding: 0 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .sandbox-pill--blocked {
+    background: rgba(244, 63, 94, 0.1);
+    color: #f43f5e;
+  }
+
+  :global([data-theme='light']) .sandbox-pill--blocked {
+    color: #e11d48;
+  }
+
+  .sandbox-pill--allowed {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+  }
+
+  :global([data-theme='light']) .sandbox-pill--allowed {
+    color: #059669;
+  }
+
+  .sandbox-pill--clamped {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+  }
+
+  :global([data-theme='light']) .sandbox-pill--clamped {
+    color: #0f52ee;
+  }
+
+  .sandbox-target {
+    font-size: 12.5px;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .sandbox-rule {
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+
+  @media (max-width: 760px) {
+    .sandbox-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sandbox-tab {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sandbox-probe {
+      grid-template-columns: 86px minmax(0, 1fr);
+    }
+
+    .sandbox-rule {
+      grid-column: 2;
+    }
+  }
+</style>

@@ -1,10 +1,10 @@
 /**
  * Castor — single source of truth for the site.
  *
- * `LEDGER` and `TOOL_DISTRIBUTION` are synced automatically from
- * `~/.castor/telemetry/` via `pnpm run sync:ledger` into `./ledger.json`.
- * Benchmark rows are labelled by who ran them: "independent" means a
- * third-party harness, "vendor" means the model card.
+ * `LEDGER`, `COUNTERFACTUAL_TIERS`, and `TOOL_DISTRIBUTION` are synced
+ * automatically from `~/.castor/telemetry/` via `pnpm run sync:ledger` into
+ * `./ledger.json`. Benchmark rows are labelled by who ran them: "independent"
+ * means a third-party harness, "vendor" means the model card.
  */
 
 import ledgerData from './ledger.json';
@@ -26,11 +26,61 @@ export const SITE = {
 
 export const LEDGER = ledgerData.ledger;
 
+/**
+ * Live v2 engine cohort: finalized llamAmpere sessions (~/.castor/sessions
+ * events.jsonl with `metrics.timing_source == "llama.cpp"` at/after the
+ * cutoff) — pure engine-reported throughput, never backfill-calibrated.
+ * `null` in CI checkouts where the sessions directory is absent.
+ */
+export const V2_ENGINE_COHORT =
+  (ledgerData as { v2EngineCohort?: V2EngineCohort | null }).v2EngineCohort ?? null;
+
+export interface V2EngineCohort {
+  cutoff: string;
+  engine: string;
+  sessions: number;
+  turns: number;
+  totalTokens: number;
+  promptTokens: number;
+  cachedTokens: number;
+  cacheHitPct: number;
+  completionTokens: number;
+  reasoningSharePct: number;
+  /** Token-weighted engine decode: sum(engine_decode_tokens) / sum(engine_decode_ms). */
+  decodeTps: number;
+  /** Token-weighted uncached prefill: sum(engine_prompt_tokens) / sum(engine_prompt_ms). */
+  prefillTps: number;
+  /** Token-weighted ingestion: sum(prompt_tokens) / sum(engine_prompt_ms). */
+  ingestionTps: number;
+  /** Turn-level decode rates with >= 64 decode tokens. */
+  p95DecodeTps: number | null;
+  peakDecodeTps: number | null;
+  decodeSampleTurns: number;
+  medianTtftMs: number | null;
+}
+
+/** Offload savings ladder: the same live workload priced at three Dec 2026 API tiers. */
+export const COUNTERFACTUAL_TIERS = (ledgerData as { counterfactualTiers?: CounterfactualTier[] }).counterfactualTiers ?? [];
+
+export interface CounterfactualTier {
+  id: string;
+  name: string;
+  model: string;
+  role: string;
+  inPerMillion: number;
+  readPerMillion: number;
+  writePerMillion: number;
+  outPerMillion: number;
+  totalUsd: number;
+}
+
 export const TOOL_DISTRIBUTION = ledgerData.toolDistribution;
 
 export interface BenchRow {
   model: string;
   lab: string;
+  /** Explicit benchmark name so no score is ever read under the wrong header. */
+  benchmark: string;
   score: number;
   cost: number;
   note: string;
@@ -42,14 +92,16 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'Claude Opus 5',
     lab: 'Anthropic',
+    benchmark: 'SWE-bench Verified',
     score: 97.0,
     cost: 1.29,
-    note: 'Frontier ceiling (SWE-bench Verified)',
+    note: 'Frontier ceiling',
     url: 'https://www.vals.ai/benchmarks/swebench',
   },
   {
     model: 'DeepSeek V4 Pro',
     lab: 'DeepSeek',
+    benchmark: 'SWE-bench Verified',
     score: 96.4,
     cost: 0.10,
     note: 'MIT open-weight · frontier efficiency',
@@ -58,6 +110,7 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'GPT-5.6 Sol',
     lab: 'OpenAI',
+    benchmark: 'SWE-bench Verified',
     score: 96.2,
     cost: 1.15,
     note: 'Proprietary frontier',
@@ -66,6 +119,7 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'GLM-5.3',
     lab: 'Z.ai',
+    benchmark: 'SWE-bench Verified',
     score: 95.4,
     cost: 0.34,
     note: 'Open-weight multi-turn reasoning',
@@ -74,6 +128,7 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'Kimi K3',
     lab: 'Moonshot',
+    benchmark: 'SWE-bench Verified',
     score: 93.4,
     cost: 0.76,
     note: 'Open-weight · 1M+ native context',
@@ -82,9 +137,10 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
   {
     model: 'Qwen3.8-27B',
     lab: 'Alibaba',
-    score: 84.0,
+    benchmark: 'SWE-bench Verified',
+    score: 86.0,
     cost: 1.08,
-    note: 'LiveCodeBench v6 (86.0% SWE-bench Verified)',
+    note: 'Open weights · LiveCodeBench v6 scores 84.0',
     url: 'https://www.vals.ai/benchmarks/swebench',
     highlight: true,
   },
@@ -108,6 +164,88 @@ export const QWEN_BENCH = {
   independentDate: '1 Sep 2026',
 } as const;
 
+/**
+ * Castor v2.0.0 canonical stack: Qwen4-35B-A3B (ATX-24GB-4.6bpw + engram-q8_0
+ * PLE sidecar) on llamAmpere, one RTX 3090, native Windows. Throughput
+ * measured with built-in MTP speculative decode, sjkvarn4 KV, QSA CLOCK host
+ * KV paging; 500,224-token daily context, N=1.
+ */
+export const CANONICAL_STACK = {
+  model: 'Qwen4-35B-A3B',
+  quant: 'ATX-24GB-4.6bpw',
+  engine: 'llamAmpere',
+  profiles: 'MTP speculative decode + engram-q8_0 PLE sidecar',
+  gpu: '1× RTX 3090 24 GB, native Windows',
+  dailyContext: '500,224',
+  dailyContextLabel: '500K daily',
+  vram: '21.21 GiB',
+  vramDetail: '21,723 MiB · 2.79 GiB headroom',
+  gate: 'TaskGate N=1',
+  specialtyContext: 'Seppia 1,048,576 (1M specialty)',
+  throughput: [
+    { ctx: '14K', tps: 174.7 },
+    { ctx: '58K', tps: 160.1 },
+    { ctx: '92K', tps: 175.9 },
+    { ctx: '209K', tps: 103.3 },
+  ],
+  prefill: { tps: 3185, at: '92K' },
+  cachedPrefill: { ttft: '2.25s', tps: 3185, growth: 'warm-cache turn-1' },
+  multiNeedle: { score: '4/4', at: 'needle recall' },
+  toolJson: '100% valid tool JSON',
+} as const;
+
+/**
+ * Repository-level coding benchmarks for the canonical stack, against real
+ * contamination-free task sets. "Peer band" is the range the flagship peer
+ * models score on the same suite.
+ */
+export const REPO_BENCHMARKS = [
+  {
+    suite: 'DeepSWE v1.1',
+    harness: 'Datacurve',
+    detail: '113 contamination-free tasks across 91 repos (Rust, Python, TS, Go, JS)',
+    qwen4: 61.8,
+    peerBand: '54–65',
+    peers: 'Claude Sonnet 5 / Claude Opus 4.8 / GPT-5.5',
+    comparators: [
+      { model: 'Qwen3.8-Flash-Next (125B)', score: 58.7 },
+      { model: 'Inkling 2 Mini', score: 48.2 },
+      { model: 'Qwen3.8-27B (dense)', score: 42.2 },
+    ],
+  },
+  {
+    suite: 'NL2Repo',
+    harness: 'Independent',
+    detail: 'Natural language → multi-file repository implementation and bug fixes',
+    qwen4: 51.7,
+    peerBand: '41–49.8',
+    peers: 'Claude Opus 4.6 / Qwen3.7-Max / GPT-5.4 / GLM-5.1',
+    comparators: [
+      { model: 'Claude Opus 4.6', score: 49.8 },
+      { model: 'Qwen3.7-Max', score: 47.6 },
+      { model: 'GPT-5.4 / GLM-5.1', score: 43.0 },
+    ],
+  },
+  {
+    suite: 'Terminal-Bench 4.1',
+    harness: 'Independent',
+    detail: 'Terminal agent tasks; Qwen4 is nearly 4× Qwen3.8-27B (5.6%)',
+    qwen4: 21.2,
+    peerBand: '—',
+    peers: '',
+    comparators: [{ model: 'Qwen3.8-27B (dense)', score: 5.6 }],
+  },
+  {
+    suite: 'APEX-Agents v1.1',
+    harness: 'Independent',
+    detail: 'Agentic multi-step task suite',
+    qwen4: 59.0,
+    peerBand: '—',
+    peers: '',
+    comparators: [],
+  },
+] as const;
+
 export const PRICING = [
   {
     id: 'review',
@@ -115,11 +253,11 @@ export const PRICING = [
     price: 'Free',
     unit: '30 minutes',
     time: '30 min',
-    summary: 'A straight read on your stack, workload, and whether local is worth it.',
+    summary: '30-minute architecture review of your GPU fleet, serving stack, and token workload.',
     includes: [
       'Current GPU, engine, and agent stack',
       'Token volume and concurrency profile',
-      'An honest go / no-go and expected range',
+      'A go / no-go decision and expected range',
     ],
     cta: 'Book the review',
     href: '/contact/?offer=review',
@@ -167,7 +305,7 @@ export const PRICING = [
     price: '$5,500',
     unit: 'fixed',
     time: '5 business days',
-    summary: 'Castor, your engine, and your team wired together — up to 10 seats.',
+    summary: 'Castor, your engine, and your team wired together, up to 10 seats.',
     includes: [
       'Castor install and MCP registration',
       'Engine profile and workspace skeleton',
@@ -232,34 +370,26 @@ export const CLAIMS = [
     confidence: 'Measured locally',
   },
   {
-    id: 'livecodebench',
-    claim: 'Qwen3.8-27B: 84.0% LiveCodeBench v6',
-    source: 'Vals AI',
-    method: 'Independent dynamic coding evaluation on unreleased problems',
-    measuredAt: '2026-09-01',
-    confidence: 'Independent',
+    id: 'qwen4-decode-14k',
+    claim: `${CANONICAL_STACK.throughput[0].tps} tok/s decode at 14K context`,
+    source: 'castor bench',
+    method: `Qwen4-35B-A3B ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar on llamAmpere (MTP speculative decode, sjkvarn4 KV, QSA CLOCK host KV paging), 1× RTX 3090, native Windows, ${CANONICAL_STACK.vram} VRAM`,
+    measuredAt: SITE.updated,
+    confidence: 'Measured locally',
   },
   {
-    id: 'tb21',
-    claim: 'Qwen3.8-27B: 58.4% Terminal-Bench 2.1',
-    source: 'Vals AI',
-    method: 'Independent terminal harness; model card reports 73.0%',
-    measuredAt: '2026-09-01',
-    confidence: 'Independent',
-  },
-  {
-    id: 'swebench-pro',
-    claim: 'Qwen3.8-27B: 61.7% SWE-bench Pro',
-    source: 'Qwen model card',
-    method: 'Multi-file enterprise repository tasks',
-    measuredAt: '2026-08-14',
-    confidence: 'Model card',
+    id: 'qwen4-prefill-92k',
+    claim: `${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at} · ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT · ${CANONICAL_STACK.multiNeedle.score} needle recall · ${CANONICAL_STACK.toolJson}`,
+    source: 'castor bench',
+    method: 'Test-K harness on the canonical llamAmpere stack: prefill throughput, warm-cache turn-1 TTFT, needle recall, and tool-JSON validity at 92K context',
+    measuredAt: SITE.updated,
+    confidence: 'Measured locally',
   },
   {
     id: 'decode',
-    claim: `${LEDGER.decodeTps} tok/s token-weighted decode over ${LEDGER.days} days`,
+    claim: `${LEDGER.decodeTps} tok/s decode over ${LEDGER.days} days, cumulative multi-engine history`,
     source: 'castor stats',
-    method: 'Token-weighted vLLM per-request decode speed (127 tok/s single-stream peak)',
+    method: 'Cumulative engine-reported per-request decode speed across all engines in the window',
     measuredAt: SITE.updated,
     confidence: 'Measured locally',
   },
@@ -272,10 +402,26 @@ export const CLAIMS = [
     confidence: 'Measured locally',
   },
   {
+    id: 'deepswe',
+    claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[0].qwen4}% on DeepSWE v1.1, inside the ${REPO_BENCHMARKS[0].peerBand}% ${REPO_BENCHMARKS[0].peers} band`,
+    source: 'Datacurve DeepSWE v1.1',
+    method: '113 contamination-free tasks across 91 repos (Rust, Python, TS, Go, JS)',
+    measuredAt: SITE.updated,
+    confidence: 'Independent',
+  },
+  {
+    id: 'nl2repo',
+    claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[1].qwen4}% on NL2Repo, above Claude Opus 4.6 (${REPO_BENCHMARKS[1].comparators[0].score}%)`,
+    source: 'NL2Repo',
+    method: 'Natural language → multi-file repository implementation and bug fixes',
+    measuredAt: SITE.updated,
+    confidence: 'Independent',
+  },
+  {
     id: 'cost',
     claim: `$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud list price vs $${LEDGER.electricityUsd.toFixed(2)} local electricity`,
     source: 'castor stats',
-    method: 'Claude Sonnet 5 list price ($3/$0.30/$15), $0.18/kWh, 250 W',
+    method: 'Claude Sonnet 5 list ($2.00 in / $0.20 cache read / $2.50 5-min cache write / $10.00 out), session wall clock at 250 W × $0.18/kWh',
     measuredAt: SITE.updated,
     confidence: 'Derived; assumptions published',
   },
@@ -288,7 +434,7 @@ export const FAQ = [
   },
   {
     q: 'What hardware do I need?',
-    a: 'For a single developer workstation, 24 GB of VRAM runs a 27B coding model cleanly at 4-bit. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during our Deployment Review.',
+    a: 'For a single developer workstation, 24 GB of VRAM is enough: Qwen4-35B-A3B at ATX-24GB-4.6bpw with an engram-q8_0 PLE sidecar uses 21.21 GiB on an RTX 3090 with a 500,224-token (500K daily) context on llamAmpere. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during our Deployment Review.',
   },
   {
     q: 'Which agents work today?',
@@ -296,7 +442,7 @@ export const FAQ = [
   },
   {
     q: 'How does local quality compare to frontier models?',
-    a: 'Qwen3.8-27B scores 84.0% on LiveCodeBench v6 and 58.4% on Terminal-Bench 2.1 in independent Vals AI testing, giving solid execution reliability while frontier models keep high-level planning in hybrid mode.',
+    a: 'Qwen4-35B-A3B holds 103.3–175.9 tok/s across 14K–209K context with 3,185 tok/s prefill at 92K, and passes 4/4 needle recall with 100% valid tool JSON, which is good enough for the execution loop while frontier models keep high-level planning in hybrid mode.',
   },
   {
     q: 'What does sovereign mean here?',

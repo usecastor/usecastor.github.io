@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageArt from '../../components/PageArt.astro';
-import { SITE } from '../../data/site';
+import { SITE, LEDGER } from '../../data/site';
 
 const faq = [
   {
@@ -18,7 +18,7 @@ const faq = [
   },
   {
     q: 'How much does it actually save?',
-    a: 'It depends on your cache hit rate and your cloud tier. The calculator on the home page uses your numbers. The 88-day ledger measured $0.0033 per million local tokens against $0.555 per million at Sonnet list — 171× lower marginal cost, before hardware amortisation.',
+    a: `It depends on your cache hit rate and your cloud tier. The calculator on the home page uses your numbers. The ${LEDGER.days}-day ledger measured $${LEDGER.localPerMillionUsd.toFixed(4)} per million local tokens against $${LEDGER.cloudPerMillionUsd.toFixed(3)} per million at Claude Sonnet 5 list — ${LEDGER.localMultiple}× lower marginal cost, before hardware amortisation.`,
   },
   {
     q: 'Can we start without a rollout?',
@@ -63,7 +63,7 @@ const service = {
         <a class="btn btn--ghost" href="#install">Install it yourself</a>
       </div>
     </div>
-    <PageArt variant="ridge" />
+    <PageArt variant="services" />
   </section>
 
   <section class="section section--paper">
@@ -90,7 +90,7 @@ const service = {
         </div>
         <div class="flow-row">
           <span class="flow-key">Loopback</span>
-          <div class="flow-val"><strong>Engine</strong>vLLM, llama.cpp, SGLang, Ollama, or LM Studio on <code>127.0.0.1:18020</code>.</div>
+          <div class="flow-val"><strong>Engine</strong>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API — one wire contract over <code>127.0.0.1</code>.</div>
         </div>
         <div class="flow-row">
           <span class="flow-key">Local</span>
@@ -164,7 +164,7 @@ const service = {
           <h2>What registers today, and what needs config.</h2>
         </div>
         <p class="section-lede">
-          No logo row without a path. This is the actual client support at v1.6.0.
+          Client support at v2.0.0, every row with a working registration path.
         </p>
       </div>
 
@@ -194,9 +194,9 @@ const service = {
           If your engine is not on the default loopback port, set <code>CASTOR_BASE_URL</code>.
         </p>
         <ul class="checklist">
-          <li>24 GB VRAM for a 27B model at 4-bit; 16 GB for a low-bit 27B</li>
+          <li>24 GB VRAM for Qwen4-35B-A3B at 4.6bpw + engram Q8_0 (21.21 GiB on an RTX 3090)</li>
           <li>Node 22+ for the npm shim; native Rust binary underneath</li>
-          <li>vLLM, llama.cpp, Ollama, LM Studio, or any OpenAI-compatible <code>/v1</code></li>
+          <li>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI-compatible <code>/v1</code></li>
         </ul>
         <div class="btn-row">
           <a class="btn btn--dark" href={SITE.github}>GitHub</a>
@@ -219,7 +219,7 @@ const service = {
             <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">castor stats</pre>
           </div>
         </div>
-        <div class="instrument-foot"><span>MCP over stdio</span><span>engine :18020 · status :18021 · proxy :18022</span></div>
+        <div class="instrument-foot"><span>MCP over stdio</span><span>OpenAI wire contract · loopback only</span></div>
       </div>
     </div>
   </section>

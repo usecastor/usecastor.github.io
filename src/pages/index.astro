@@ -1,19 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import InferenceStream from '../components/InferenceStream.astro';
-import { SITE, LEDGER, QWEN_BENCH, FAQ } from '../data/site';
-import { NOTES } from '../data/notes';
+import { SITE, LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, PRICING } from '../data/site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const v2 = V2_ENGINE_COHORT;
+const decodeTps = v2 ? v2.decodeTps : LEDGER.decodeTps;
+const cacheHitPct = v2 ? v2.cacheHitPct : LEDGER.cacheHitPct;
+const effPrefillTps = v2 ? v2.ingestionTps : LEDGER.ingestionTps;
+const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
 
-const faqPage = {
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-};
+const engagements = ['review', 'xray', 'sovereign']
+  .map((id) => PRICING.find((p) => p.id === id))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
 const services = {
   '@type': 'ItemList',
@@ -25,26 +24,27 @@ const services = {
     { '@type': 'Service', name: 'Sovereign and air-gapped AI systems', offers: { '@type': 'Offer', price: '18000', priceCurrency: 'USD' } },
   ],
 };
-
-const lcbRow = QWEN_BENCH.independent.find((r) => r.suite === 'LiveCodeBench v6')!;
-const featuredNotes = [
-  NOTES.find((n) => n.slug === 'cutting-enterprise-gpu-waste'),
-  NOTES.find((n) => n.slug === 'inside-castor-sandbox'),
-  NOTES.find((n) => n.slug === 'prefix-caching-multiplier'),
-  NOTES.find((n) => n.slug === 'sparse-moe-memory-math'),
-].filter((n): n is NonNullable<typeof n> => Boolean(n));
 ---
 
 <Layout
-  title="Castor: Private LLM infrastructure without the cloud tax"
-  description="We size, tune, and deploy private inference, hybrid coding agents, and air-gapped AI systems measured on your real workload."
-  jsonLd={[faqPage, services]}
+  title="Castor: Local inference at cloud speed"
+  description={`Castor serves ${decodeTps} tok/s decode, ${effPrefillDisplay} tok/s effective prefill, and ${cacheHitPct}% KV cache hits on a single 24 GB GPU, at a fraction of cloud API token cost.`}
+  jsonLd={[services]}
 >
-  <!-- Beat 1: Centered Hero + Subtle Summit Horizon + Continuous Abstract Stream -->
   <section class="hero-stage">
     <div class="hero-horizon" aria-hidden="true">
       <img
+        class="art-light"
         src={`${base}/assets/alpine-hero-horizon.svg`}
+        alt=""
+        width="1376"
+        height="768"
+        loading="eager"
+        decoding="async"
+      />
+      <img
+        class="art-dark"
+        src={`${base}/assets/alpine-hero-horizon-dark.svg`}
         alt=""
         width="1376"
         height="768"
@@ -55,17 +55,20 @@ const featuredNotes = [
 
     <div class="wrap">
       <div class="hero-head">
-        <h1>Private LLM infrastructure without the cloud tax</h1>
-        <p class="hero-sub">
-          We size, tune, and deploy private inference, hybrid coding agents, and air-gapped AI systems measured on your real workload.
+        <span class="kicker">Qwen4 · llamAmpere · Single 24 GB GPU</span>
+        <h1>Local inference at cloud speed.</h1>
+        <p class="lede">
+          Castor serves {decodeTps} tok/s decode, {effPrefillDisplay} tok/s effective prefill, and{' '}
+          {cacheHitPct}% KV cache hits on one RTX 3090 — {LEDGER.localMultiple}× cheaper than cloud APIs.
         </p>
-        <div class="hero-actions" id="install">
-          <a class="btn btn--primary" href="/contact/">Book a deployment review</a>
-          <button class="cli-copy" type="button" data-copy-cli={SITE.install} aria-label="Copy install command">
-            <span>{SITE.install}</span>
-            <span class="cli-copy-hint" data-copy-hint>Copy</span>
-          </button>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/contact/">Start a deployment</a>
+          <a class="btn btn--ghost" href="/proof/">Inspect the {LEDGER.days}-day ledger</a>
         </div>
+        <button class="cli-copy" type="button" data-copy-cli={SITE.install} aria-label="Copy install command">
+          <span>{SITE.install}</span>
+          <span class="cli-copy-hint" data-copy-hint>Copy</span>
+        </button>
       </div>
 
       <div class="hero-bench-wrap">
@@ -74,174 +77,117 @@ const featuredNotes = [
     </div>
   </section>
 
-  <!-- Beat 2: Four Market-Grounded Services -->
-  <section class="section">
+  <section class="section band">
     <div class="wrap">
-      <h2>Four ways we work</h2>
-      <div class="offer-list">
-        <div class="offer-row">
-          <h3 class="offer-name">Cloud-to-private migration and sizing</h3>
-          <p class="offer-desc">
-            Moving off runaway OpenAI, Anthropic, or Bedrock bills? We model your break-even point, size the exact L40S, A100, or H100 footprint, and validate quality before you buy hardware.
-          </p>
-          <div class="offer-meta">
-            <span class="offer-price">From $2,500 X-ray</span>
-            <a class="offer-link" href="/services/inference/">Explore migration</a>
-          </div>
+      <h2>{LEDGER.netSavingsPct}% of the cloud bill never left the building.</h2>
+      <div class="band-grid">
+        <div class="band-cell">
+          <div class="band-val">${LEDGER.electricityUsd.toFixed(2)}</div>
+          <div class="band-label">Electricity, {LEDGER.days} days at ${LEDGER.electricityRateUsdPerKwh}/kWh</div>
         </div>
+        <div class="band-cell">
+          <div class="band-val band-val--accent">${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US')}</div>
+          <div class="band-label">Same workload priced at cloud API rates</div>
+        </div>
+        <div class="band-cell">
+          <div class="band-val">{LEDGER.totalTokensDisplay}</div>
+          <div class="band-label">Tokens across {LEDGER.days} days of production turns</div>
+        </div>
+      </div>
+      <p class="band-take">
+        {LEDGER.totalTokensDisplay} tokens, ${LEDGER.netSavingsUsd.toLocaleString('en-US')} net savings.
+        <a class="offer-link" href="/proof/">See the full ledger →</a>
+      </p>
+    </div>
+  </section>
 
-        <div class="offer-row">
-          <h3 class="offer-name">Inference tuning and GPU saturation</h3>
-          <p class="offer-desc">
-            Already running dedicated GPUs or managed endpoints? We re-stack vLLM or SGLang with prefix caching, quantization, and continuous batching to unlock 3 to 5x higher throughput.
-          </p>
-          <div class="offer-meta">
-            <span class="offer-price">$8,500 fixed sprint</span>
-            <a class="offer-link" href="/services/inference/#sprint">Explore tuning</a>
-          </div>
+  <section class="section band">
+    <div class="wrap">
+      <h2>{CANONICAL_STACK.model} on {CANONICAL_STACK.engine}.</h2>
+      <div class="ladder" role="list" aria-label="Throughput by context length">
+        {
+          CANONICAL_STACK.throughput.map((t) => (
+            <div class="ladder-step" role="listitem">
+              <span class="ladder-tps">{t.tps}</span>
+              <span class="ladder-ctx">tok/s @ {t.ctx}</span>
+            </div>
+          ))
+        }
+        <div class="ladder-step">
+          <span class="ladder-tps">{CANONICAL_STACK.cachedPrefill.ttft}</span>
+          <span class="ladder-ctx">cached prefill</span>
         </div>
-
-        <div class="offer-row">
-          <h3 class="offer-name">Castor Hybrid coding agents</h3>
-          <p class="offer-desc">
-            Keep frontier models for architecture while offloading file reads, grep, edits, and tests to fast local or VPC inference inside Castor's zero-trust sandbox.
-          </p>
-          <div class="offer-meta">
-            <span class="offer-price">AGPL-3.0 or $5,500 rollout</span>
-            <a class="offer-link" href="/services/hybrid/">Explore hybrid</a>
-          </div>
+        <div class="ladder-step">
+          <span class="ladder-tps">{CANONICAL_STACK.multiNeedle.score}</span>
+          <span class="ladder-ctx">needle recall @ 92K</span>
         </div>
-
-        <div class="offer-row">
-          <h3 class="offer-name">Sovereign and air-gapped AI systems</h3>
-          <p class="offer-desc">
-            Zero-egress coding and analyst agents for regulated teams, pairing auditable local harnesses such as pi or OpenCode with Castor's sandbox, hash-chained audit ledger, and on-prem serving.
-          </p>
-          <div class="offer-meta">
-            <span class="offer-price">$18,000 fixed pilot</span>
-            <a class="offer-link" href="/services/sovereign/">Explore sovereign</a>
-          </div>
+        <div class="ladder-step">
+          <span class="ladder-tps">{CANONICAL_STACK.vram}</span>
+          <span class="ladder-ctx">VRAM footprint</span>
         </div>
+      </div>
+      <div class="band-cards">
+        <a class="card band-card" href="/deployments/">
+          <span class="card-kicker">Deployment atlas</span>
+          <h3 class="card-title">Verified GPU recipes</h3>
+          <p class="small">Engines, quantisations, and measured throughput per card.</p>
+        </a>
+        <a class="card band-card" href="/proof/">
+          <span class="card-kicker">Proof</span>
+          <h3 class="card-title">Benchmarks & method</h3>
+          <p class="small">Independent suites, contamination-free task sets, raw logs.</p>
+        </a>
+        <a class="card band-card" href="/notes/castor-v2-architecture/">
+          <span class="card-kicker">Architecture</span>
+          <h3 class="card-title">How v2 is built</h3>
+          <p class="small">Paged KV residency, continuous batching, TaskGate serialization.</p>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- Beat 3: Measured Proof + Real 2026 Market Break-Even Calculator -->
-  <section class="section section--paper">
+  <section class="section band">
     <div class="wrap">
-      <div class="proof-grid">
-        <div class="stack">
-          <h2>Measured across {LEDGER.days} days of real work</h2>
-          <div class="stat-ledger">
-            <div class="stat-cell">
-              <div class="stat-val">{LEDGER.totalTokensDisplay}</div>
-              <div class="stat-name">Local tokens processed</div>
-              <div class="stat-src">{LEDGER.days}-day disk ledger</div>
-            </div>
-            <div class="stat-cell">
-              <div class="stat-val stat-val--accent">{LEDGER.decodeTps} tok/s</div>
-              <div class="stat-name">Weighted decode speed</div>
-              <div class="stat-src">127 tok/s single-stream peak</div>
-            </div>
-            <div class="stat-cell">
-              <div class="stat-val">{LEDGER.cacheHitPct}%</div>
-              <div class="stat-name">KV cache hit rate</div>
-              <div class="stat-src">Prefix reuse across turns</div>
-            </div>
-            <div class="stat-cell">
-              <div class="stat-val">{lcbRow.score.toFixed(1)}%</div>
-              <div class="stat-name">LiveCodeBench v6</div>
-              <div class="stat-src">Vals AI dynamic coding eval</div>
-            </div>
-          </div>
-          <div class="row">
-            <a class="btn btn--ghost" href="/proof/">Inspect the {LEDGER.days}-day ledger</a>
-          </div>
+      <h2>Agents run inside a measured perimeter.</h2>
+      <div class="control-strip">
+        <div class="control-item">
+          <h3>Deterministic AST edits</h3>
+          <p class="small">Structured edits and syntax gates — no blind text patches.</p>
         </div>
-
-        <div class="estimator" data-breakeven>
-          <h3>2026 inference break-even calculator</h3>
-
-          <div class="calc-slider-wrap">
-            <div class="calc-slider-head">
-              <label for="be-volume">Monthly token volume</label>
-              <strong data-be-vol-label>300M tokens / mo</strong>
-            </div>
-            <input
-              id="be-volume"
-              class="calc-slider"
-              type="range"
-              min="20"
-              max="2000"
-              step="20"
-              value="300"
-              data-be-slider
-            />
-          </div>
-
-          <div>
-            <div class="estimator-label">Current baseline</div>
-            <div class="estimator-seg" role="group" aria-label="Current baseline">
-              <button class="estimator-btn" type="button" aria-pressed="true" data-be-base="frontier">Frontier API</button>
-              <button class="estimator-btn" type="button" aria-pressed="false" data-be-base="mid">Mid-tier API</button>
-              <button class="estimator-btn" type="button" aria-pressed="false" data-be-base="managed">Managed GPU</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="estimator-label">Target architecture</div>
-            <div class="estimator-seg" role="group" aria-label="Target architecture">
-              <button class="estimator-btn" type="button" aria-pressed="true" data-be-target="vpc">Tuned VPC GPU</button>
-              <button class="estimator-btn" type="button" aria-pressed="false" data-be-target="hybrid">Castor Hybrid</button>
-              <button class="estimator-btn" type="button" aria-pressed="false" data-be-target="onprem">On-prem server</button>
-            </div>
-          </div>
-
-          <div class="estimator-nums">
-            <div>
-              <div class="estimator-k" data-be-base-sub>Frontier API ($10/1M blended)</div>
-              <div class="estimator-v" data-be-base-cost>$3,000/mo</div>
-            </div>
-            <div>
-              <div class="estimator-k" data-be-target-sub>1x L40S 48 GB + ops floor</div>
-              <div class="estimator-v estimator-v--cobalt" data-be-target-cost>$1,450/mo</div>
-            </div>
-          </div>
-
-          <div class="breakeven-verdict" data-be-verdict>
-            Self-hosting breaks even: save ~$1,550/mo (~$18,600/yr) with 1x L40S 48 GB and continuous batching.
-          </div>
-
-          <div class="row">
-            <a class="offer-link" href="/deployments/">Browse verified GPU recipes</a>
-          </div>
+        <div class="control-item">
+          <h3>Sandboxed shell</h3>
+          <p class="small">Multi-layer command policy with SSRF and egress blocking.</p>
+        </div>
+        <div class="control-item">
+          <h3>Castor Trace</h3>
+          <p class="small">Real-time telemetry on every tool call, token, and turn.</p>
         </div>
       </div>
+      <p class="band-take"><a class="offer-link" href="/security/">Read the security model →</a></p>
     </div>
   </section>
 
-  <!-- Beat 4: Notes from the Bench -->
-  <section class="section">
+  <section class="section band">
     <div class="wrap">
-      <div class="row" style="justify-content:space-between; align-items:baseline;">
-        <h2>Notes from the bench</h2>
-        <a class="offer-link" href="/notes/">Read all {NOTES.length} articles →</a>
+      <span class="kicker">Clear engagements</span>
+      <h2>Start free. Scale to sovereign.</h2>
+      <div class="band-cards">
+        {
+          engagements.map((p) => (
+            <a class="card band-card" href={p.href}>
+              <span class="card-kicker">{p.price} · {p.time}</span>
+              <h3 class="card-title">{p.name}</h3>
+              <p class="small">{p.summary}</p>
+            </a>
+          ))
+        }
       </div>
-      <div class="note-list">
-        {featuredNotes.map((note) => (
-          <a class="note-item" href={`/notes/${note.slug}/`}>
-            <span class="note-item-title">{note.title}</span>
-            <span class="note-item-sum">{note.summary}</span>
-            <span class="note-item-meta">{note.reading}</span>
-          </a>
-        ))}
-      </div>
+      <p class="band-take"><a class="offer-link" href="/pricing/">All engagements & pricing →</a></p>
     </div>
   </section>
 </Layout>
 
 <script>
-  // Copy CLI install command
   const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-cli]');
   const hintEl = document.querySelector<HTMLElement>('[data-copy-hint]');
   if (copyBtn && hintEl) {
@@ -253,120 +199,10 @@ const featuredNotes = [
         setTimeout(() => {
           hintEl.textContent = 'Copy';
         }, 1800);
-        (window as any).castorTrack?.('copy_install_cli');
+        (window as unknown as { castorTrack?: (name: string) => void }).castorTrack?.('copy_install_cli');
       } catch {
         hintEl.textContent = 'Select';
       }
     });
-  }
-
-  // Real 2026 Market Inference Break-Even Calculator
-  const beRoot = document.querySelector<HTMLElement>('[data-breakeven]');
-  if (beRoot) {
-    const slider = beRoot.querySelector<HTMLInputElement>('[data-be-slider]')!;
-    const volLabel = beRoot.querySelector<HTMLElement>('[data-be-vol-label]')!;
-    const baseBtns = Array.from(beRoot.querySelectorAll<HTMLButtonElement>('[data-be-base]'));
-    const targetBtns = Array.from(beRoot.querySelectorAll<HTMLButtonElement>('[data-be-target]'));
-    const baseSubEl = beRoot.querySelector<HTMLElement>('[data-be-base-sub]')!;
-    const baseCostEl = beRoot.querySelector<HTMLElement>('[data-be-base-cost]')!;
-    const targetSubEl = beRoot.querySelector<HTMLElement>('[data-be-target-sub]')!;
-    const targetCostEl = beRoot.querySelector<HTMLElement>('[data-be-target-cost]')!;
-    const verdictEl = beRoot.querySelector<HTMLElement>('[data-be-verdict]')!;
-
-    let baseMode: 'frontier' | 'mid' | 'managed' = 'frontier';
-    let targetMode: 'vpc' | 'hybrid' | 'onprem' = 'vpc';
-
-    const fmtUsd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}/mo`;
-
-    function recompute() {
-      const volM = Number(slider.value);
-      volLabel.textContent = volM >= 1000 ? `${(volM / 1000).toFixed(1)}B tokens / mo` : `${volM}M tokens / mo`;
-
-      let baseCost = 0;
-      let baseSub = '';
-      if (baseMode === 'frontier') {
-        baseCost = volM * 10;
-        baseSub = 'Frontier API ($10/1M blended)';
-      } else if (baseMode === 'mid') {
-        baseCost = volM * 4.5;
-        baseSub = 'Mid-tier API ($4.50/1M blended)';
-      } else {
-        baseCost = Math.max(25000, volM * 16);
-        baseSub = 'Unoptimized managed GPU cluster';
-      }
-
-      let targetCost = 0;
-      let targetSub = '';
-      let footprint = '';
-
-      if (targetMode === 'vpc') {
-        if (volM <= 450) {
-          targetCost = 1450;
-          footprint = '1x L40S 48 GB';
-        } else if (volM <= 1100) {
-          targetCost = 3900;
-          footprint = '1x H100 80 GB';
-        } else {
-          targetCost = 7600;
-          footprint = '2x H100 80 GB';
-        }
-        targetSub = `${footprint} + 20% ops floor`;
-      } else if (targetMode === 'hybrid') {
-        const cloudRate = baseMode === 'mid' ? 4.5 : 10;
-        const retainedCloud = volM * 0.15 * cloudRate * 0.35;
-        const localHw = volM <= 300 ? 180 : volM <= 900 ? 750 : 1850;
-        targetCost = retainedCloud + localHw;
-        footprint = volM <= 300 ? 'workstation 24 GB + frontier plan' : 'shared L40S + frontier plan';
-        targetSub = `15% frontier plan + ${volM <= 300 ? 'local 24 GB' : 'shared GPU'}`;
-      } else {
-        if (volM <= 500) {
-          targetCost = 680;
-          footprint = 'owned L40S node (36-mo amort.)';
-        } else if (volM <= 1200) {
-          targetCost = 1450;
-          footprint = 'owned 2x A100 / H100 node';
-        } else {
-          targetCost = 2800;
-          footprint = 'owned multi-GPU cluster';
-        }
-        targetSub = `${footprint}`;
-      }
-
-      baseSubEl.textContent = baseSub;
-      baseCostEl.textContent = fmtUsd(baseCost);
-      targetSubEl.textContent = targetSub;
-      targetCostEl.textContent = fmtUsd(targetCost);
-
-      const diff = baseCost - targetCost;
-      if (diff <= 0) {
-        verdictEl.className = 'breakeven-verdict breakeven-verdict--cloud';
-        verdictEl.textContent = `Stay on pay-as-you-go cloud APIs at ${volM}M tokens/mo. Fixed dedicated GPU rent exceeds your current bill; switch to Castor Hybrid if you already own a workstation GPU.`;
-      } else {
-        verdictEl.className = 'breakeven-verdict';
-        const pct = Math.round((diff / baseCost) * 100);
-        const annual = Math.round(diff * 12).toLocaleString('en-US');
-        verdictEl.textContent = `Break-even cleared: save ~${pct}% (${fmtUsd(diff)}, ~$${annual}/yr) on ${footprint}, verified on your load first.`;
-      }
-    }
-
-    slider.addEventListener('input', recompute);
-    baseBtns.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        baseMode = (btn.dataset.beBase as typeof baseMode) || 'frontier';
-        baseBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        recompute();
-        (window as any).castorTrack?.('breakeven_base', { base: baseMode });
-      }),
-    );
-    targetBtns.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        targetMode = (btn.dataset.beTarget as typeof targetMode) || 'vpc';
-        targetBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        recompute();
-        (window as any).castorTrack?.('breakeven_target', { target: targetMode });
-      }),
-    );
-
-    recompute();
   }
 </script>

@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageArt from '../components/PageArt.astro';
 import { SITE } from '../data/site';
 ---
 
@@ -8,7 +9,7 @@ import { SITE } from '../data/site';
   description="Plain-language terms for Castor deployment engagements: fixed scope, payment, confidentiality, IP, and the limits of the warranty."
   canonicalPath="/terms/"
 >
-  <section class="section">
+  <section class="section section--tight page-hero">
     <div class="wrap narrow">
       <span class="kicker">Terms</span>
       <h1 class="mt-2">Plain-language terms.</h1>
@@ -16,8 +17,13 @@ import { SITE } from '../data/site';
         This page is a summary, not the contract. A signed statement of work (SOW) governs each
         engagement; if the two disagree, the SOW wins.
       </p>
+    </div>
+    <PageArt variant="default" />
+  </section>
 
-      <div class="prose mt-3">
+  <section class="section">
+    <div class="wrap narrow">
+      <div class="prose">
         <h2>Scope</h2>
         <p>Every engagement is fixed scope. The SOW names the deliverables, the metric, the acceptance criterion, the start date, and the end date. Work outside that scope is quoted separately before it starts.</p>
 
@@ -37,7 +43,7 @@ import { SITE } from '../data/site';
         <p>We warrant that the work is performed with reasonable skill and that the deliverables match the SOW. We do not warrant that a model, an engine, or a benchmark will reproduce on hardware we have not tested. Liability is limited to the fees paid for the engagement, except where the law does not allow that limit.</p>
 
         <h2>Compliance</h2>
-        <p>We provide evidence, not a certificate. SOC 2, ISO 27001, CMMC, and cATO outcomes belong to your assessor. You remain responsible for the legality of the models and data you run.</p>
+        <p>We deliver signed build manifests, SBOMs, and reproducible benchmark reports. SOC 2, ISO 27001, CMMC, and cATO outcomes belong to your assessor. You remain responsible for the legality of the models and data you run.</p>
 
         <h2>Contact</h2>
         <p>Questions: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Last updated {SITE.updatedLabel}.</p>

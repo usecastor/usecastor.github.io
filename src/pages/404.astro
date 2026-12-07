@@ -4,38 +4,79 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout
   title="404 — page not found | Castor"
-  description="That page is not on the bench. Try the deployment atlas, the proof page, or the contact page."
-  canonicalPath="/404/"
+  description="That route is not on usecastor.com."
+  canonicalPath={null}
   bare={false}
 >
-  <section class="section">
-    <div class="wrap narrow">
-      <span class="kicker">404</span>
-      <h1 class="mt-2">That page is not on the bench.</h1>
-      <p class="lede mt-2">
-        The link may be old, or the page may have moved. The useful things are still here.
-      </p>
-      <div class="card-grid mt-4">
-        <a class="card" href="/deployments/">
-          <span class="card-kicker">Find a recipe</span>
-          <h3 class="card-title">Deployment atlas</h3>
-          <p class="small">The cards, engines, and quantisations that fit your GPU.</p>
-        </a>
-        <a class="card" href="/proof/">
-          <span class="card-kicker">Check the numbers</span>
-          <h3 class="card-title">Proof</h3>
-          <p class="small">The 88-day ledger, independent benchmarks, and method.</p>
-        </a>
-        <a class="card" href="/contact/">
-          <span class="card-kicker">Talk to us</span>
-          <h3 class="card-title">Contact</h3>
-          <p class="small">A free 30-minute review of your card, model, and workload.</p>
-        </a>
+  <section class="notfound">
+    <div class="wrap narrow notfound-inner">
+      <span class="notfound-eyebrow mono">404</span>
+      <h1>Page not found.</h1>
+      <p class="notfound-line">That route is not on usecastor.com.</p>
+      <div class="btn-row notfound-actions">
+        <a class="btn btn--primary" href="/">Back to home</a>
       </div>
-      <div class="btn-row mt-3">
-        <a class="btn btn--primary" href="/">Back home</a>
-        <a class="btn btn--ghost" href="/notes/">Field notes</a>
-      </div>
+      <nav class="notfound-dir" aria-label="Directory">
+        <a href="/proof/">Proof</a>
+        <a href="/deployments/">Deployments</a>
+        <a href="/pricing/">Pricing</a>
+      </nav>
     </div>
   </section>
 </Layout>
+
+<style>
+  .notfound {
+    display: flex;
+    align-items: center;
+    min-height: min(62vh, 560px);
+    padding-block: clamp(64px, 10vw, 128px);
+  }
+
+  .notfound-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .notfound-eyebrow {
+    font-size: var(--text-sm);
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .notfound h1 {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .notfound-line {
+    font-size: var(--text-body);
+    color: var(--ink-2);
+  }
+
+  .notfound-actions {
+    margin-top: 8px;
+  }
+
+  .notfound-dir {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    width: 100%;
+  }
+
+  .notfound-dir a {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color 160ms var(--ease);
+  }
+
+  .notfound-dir a:hover {
+    color: var(--accent);
+  }
+</style>
