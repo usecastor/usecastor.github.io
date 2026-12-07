@@ -18,17 +18,18 @@ const services = {
   '@type': 'ItemList',
   name: 'Castor private AI infrastructure services',
   itemListElement: [
-    { '@type': 'Service', name: 'Cloud-to-private migration and sizing', offers: { '@type': 'Offer', price: '2500', priceCurrency: 'USD' } },
-    { '@type': 'Service', name: 'Inference tuning and GPU saturation', offers: { '@type': 'Offer', price: '8500', priceCurrency: 'USD' } },
-    { '@type': 'Service', name: 'Castor Hybrid coding agents', offers: { '@type': 'Offer', price: '5500', priceCurrency: 'USD' } },
-    { '@type': 'Service', name: 'Sovereign and air-gapped AI systems', offers: { '@type': 'Offer', price: '18000', priceCurrency: 'USD' } },
+    { '@type': 'Service', name: 'Private AI X-ray', offers: { '@type': 'Offer', price: '3500', priceCurrency: 'USD' } },
+    { '@type': 'Service', name: 'Migration & GPU Rescue Sprint', offers: { '@type': 'Offer', price: '12000', priceCurrency: 'USD' } },
+    { '@type': 'Service', name: 'Hybrid Agent Rollout', offers: { '@type': 'Offer', price: '12000', priceCurrency: 'USD' } },
+    { '@type': 'Service', name: 'Sovereign & air-gapped rollout', offers: { '@type': 'Offer', price: '25000', priceCurrency: 'USD' } },
+    { '@type': 'Service', name: 'Frontier Stack Retainer', offers: { '@type': 'Offer', price: '2500', priceCurrency: 'USD' } },
   ],
 };
 ---
 
 <Layout
   title="Castor: Local inference at cloud speed"
-  description={`Castor serves ${decodeTps} tok/s decode, ${effPrefillDisplay} tok/s effective prefill, and ${cacheHitPct}% KV cache hits on a single 24 GB GPU, at a fraction of cloud API token cost.`}
+  description={`Castor replaces $10k–$50k/month cloud AI bills with tuned 2026 open models and a zero-trust Rust agent runtime — ${decodeTps} tok/s decode and ${cacheHitPct}% KV cache hits proven on a single 24 GB GPU.`}
   jsonLd={[services]}
 >
   <section class="hero-stage">
@@ -55,11 +56,13 @@ const services = {
 
     <div class="wrap">
       <div class="hero-head">
-        <span class="kicker">Qwen4 · llamAmpere · Single 24 GB GPU</span>
-        <h1>Local inference at cloud speed.</h1>
+        <span class="kicker">Private AI Infrastructure · On-Prem &amp; VPC</span>
+        <h1>Private AI without the cloud tax.</h1>
         <p class="lede">
-          Castor serves {decodeTps} tok/s decode, {effPrefillDisplay} tok/s effective prefill, and{' '}
-          {cacheHitPct}% KV cache hits on one RTX 3090 — {LEDGER.localMultiple}× cheaper than cloud APIs.
+          We replace $10k–$50k/month cloud AI bills and legacy GPU stacks with tuned 2026 open
+          models and a zero-trust Rust agent runtime — for coding, internal DB analysts, RAG, and
+          document workflows. Proven on real hardware: {decodeTps} tok/s decode and{' '}
+          {cacheHitPct}% KV cache hits even on a single 24 GB card.
         </p>
         <div class="btn-row">
           <a class="btn btn--primary" href="/contact/">Start a deployment</a>
@@ -103,7 +106,7 @@ const services = {
 
   <section class="section band">
     <div class="wrap">
-      <h2>{CANONICAL_STACK.model} on {CANONICAL_STACK.engine}.</h2>
+      <h2>{CANONICAL_STACK.model} on {CANONICAL_STACK.engine} — our single-GPU floor.</h2>
       <div class="ladder" role="list" aria-label="Throughput by context length">
         {
           CANONICAL_STACK.throughput.map((t) => (
@@ -126,6 +129,10 @@ const services = {
           <span class="ladder-ctx">VRAM footprint</span>
         </div>
       </div>
+      <p class="section-lede">
+        Benchmarked from a single 24 GB card up to multi-GPU VPC clusters. The 3090 floor proves the
+        craft; the same runtime, prompts, and caches scale to A100, H100, and L40S fleets.
+      </p>
       <div class="band-cards">
         <a class="card band-card" href="/deployments/">
           <span class="card-kicker">Deployment atlas</span>
@@ -149,10 +156,14 @@ const services = {
   <section class="section band">
     <div class="wrap">
       <h2>Agents run inside a measured perimeter.</h2>
+      <p class="section-lede">
+        The same runtime powers coding agents, internal DB and RAG analysts, SRE and log triage, and
+        confidential PDF and document workflows — every tool call sandboxed, scoped, and logged.
+      </p>
       <div class="control-strip">
         <div class="control-item">
-          <h3>Deterministic AST edits</h3>
-          <p class="small">Structured edits and syntax gates — no blind text patches.</p>
+          <h3>Coding, DB/RAG, documents</h3>
+          <p class="small">Deterministic AST edits, SQL analysis over internal data, and confidential document workflows behind one sandbox.</p>
         </div>
         <div class="control-item">
           <h3>Sandboxed shell</h3>

@@ -42,16 +42,16 @@ const service = {
   provider: { '@type': 'Organization', name: 'Castor Technologies' },
   areaServed: 'Worldwide',
   offers: [
-    { '@type': 'Offer', name: 'Deployment X-ray', price: '2500', priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Performance sprint', price: '8500', priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Deployment retainer', price: '2500', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Private AI X-ray', price: '3500', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Migration & GPU Rescue Sprint', price: '12000', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Frontier Stack Retainer', price: '2500', priceCurrency: 'USD' },
   ],
 };
 ---
 
 <Layout
   title="Inference tuning — find the right deployment for your GPU | Castor"
-  description="A fixed-scope deployment X-ray: three candidate stacks benchmarked on your GPU, a 30-task quality check, and a working launch config. $2,500, credited to a sprint."
+  description="A fixed-scope Private AI X-ray: three candidate stacks benchmarked on your hardware, a 30-task quality check, and a working launch config. From $3,500, credited to a sprint."
   canonicalPath="/services/inference/"
   jsonLd={[service, faqPage]}
 >
@@ -60,12 +60,13 @@ const service = {
       <span class="kicker">Migration and inference tuning</span>
       <h1 class="mt-2">Size the hardware. Saturate every GPU.</h1>
       <p class="lede mt-2">
-        Whether you are migrating off high cloud API bills or optimizing an existing GPU cluster, we
-        benchmark three candidate stacks on your prompts, verify task quality, and hand over the
-        winning production config.
+        Whether you are migrating off bloated Azure, Bedrock, or Claude bills, rescuing 2024 dense
+        models on owned A100, H100, L40S, or workstation fleets, or optimizing an existing GPU
+        cluster, we benchmark three candidate stacks on your prompts, verify task quality, and hand
+        over the winning production config.
       </p>
       <div class="btn-row mt-3">
-        <a class="btn btn--primary" href="/contact/?offer=xray">Book the $2,500 X-ray</a>
+        <a class="btn btn--primary" href="/contact/?offer=xray">Book the X-ray from $3,500</a>
         <a class="btn btn--ghost" href="/deployments/">Browse GPU recipes</a>
       </div>
     </div>
@@ -147,8 +148,8 @@ const service = {
           <li>One-hour handover and 14 days of follow-up questions</li>
         </ul>
         <div class="callout">
-          If no candidate beats your baseline on the agreed metric, the X-ray is free. If one does,
-          the $2,500 is credited toward the sprint.
+          If no candidate beats your baseline by at least 2× speed or 50% cost, the X-ray is free. If
+          one does, the fee from $3,500 is credited toward the sprint.
         </div>
       </div>
 
