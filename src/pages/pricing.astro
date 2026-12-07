@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import PricingTable from '../components/PricingTable.astro';
 import Calculator from '../components/Calculator.astro';
 import PageArt from '../components/PageArt.astro';
-import { TEAM_LICENSE, LEDGER } from '../data/site';
+import { TEAM_LICENSE, LEDGER, SITE } from '../data/site';
 
 const faq = [
   {
@@ -187,7 +187,13 @@ const faqPage = {
       <p class="lede">If the numbers do not support local, you will hear it before you spend anything.</p>
     </div>
     <div class="btn-row">
-      <a class="btn btn--primary" href="/contact/">Book a review</a>
+      <a
+        class="btn btn--primary"
+        href={SITE.bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        >Book a review</a
+      >
       <a class="btn btn--ghost" href="/services/inference/">See the X-ray scope</a>
     </div>
   </section>

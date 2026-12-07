@@ -1,5 +1,6 @@
 ---
 import Logo from './Logo.astro';
+import { SITE } from '../data/site';
 
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const links = [
@@ -28,7 +29,13 @@ const isActive = (href: string) =>
       ))}
     </nav>
 
-    <a class="btn btn--primary btn--small header-cta" href="/contact/">Book a review</a>
+    <a
+      class="btn btn--primary btn--small header-cta"
+      href={SITE.bookingUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      >Book a review</a
+    >
 
     <button
       class="theme-toggle"
@@ -61,7 +68,9 @@ const isActive = (href: string) =>
 
   <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" data-open="false">
     {links.map((link) => <a href={link.href}>{link.label}</a>)}
-    <a class="btn btn--primary" href="/contact/">Book a deployment review</a>
+    <a class="btn btn--primary" href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer"
+      >Book a deployment review</a
+    >
   </nav>
 </header>
 

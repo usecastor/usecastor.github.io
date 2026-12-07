@@ -18,7 +18,7 @@ export const SITE = {
   email: 'abdullah@usecastor.dev',
   github: 'https://github.com/usecastor/castor',
   npm: 'https://www.npmjs.com/package/mcp-castor',
-  bookingUrl: 'mailto:abdullah@usecastor.dev?subject=Castor%20%E2%80%94%20deployment%20review',
+  bookingUrl: 'https://cal.com/muhammad-abdullah-ali-castor/review',
   install: 'npx -y mcp-castor install',
   updated: ledgerData.updated,
   updatedLabel: ledgerData.updatedLabel,
@@ -260,7 +260,7 @@ export const PRICING = [
       'A go / no-go decision and expected range',
     ],
     cta: 'Book the review',
-    href: '/contact/?offer=review',
+    href: SITE.bookingUrl,
     featured: false,
   },
   {

@@ -30,7 +30,15 @@ import { PRICING, TEAM_LICENSE } from '../data/site';
               {offer.includes.map((item) => <li>{item}</li>)}
             </ul>
           </td>
-          <td class="tbl-cta"><a class="btn btn--small" href={offer.href}>{offer.cta}</a></td>
+          <td class="tbl-cta">
+            <a
+              class="btn btn--small"
+              href={offer.href}
+              target={offer.href.startsWith('http') ? '_blank' : undefined}
+              rel={offer.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >{offer.cta}</a
+            >
+          </td>
         </tr>
       ))}
       <tr>

@@ -6,35 +6,35 @@
     "windowStart": "4 Sep 2026",
     "windowEnd": "7 Dec 2026",
     "days": 94,
-    "turns": 74118,
-    "sessions": 1626,
+    "turns": 74194,
+    "sessions": 1630,
     "historicalSessions": 432,
-    "tasks": 663,
-    "toolCalls": 102042,
+    "tasks": 667,
+    "toolCalls": 102137,
     "toolErrors": 2672,
     "toolSuccessPct": 97.4,
-    "totalTokens": 4644055579,
+    "totalTokens": 4644881829,
     "totalTokensDisplay": "4.64B",
-    "promptTokens": 4564000422,
+    "promptTokens": 4564802714,
     "promptTokensDisplay": "4.56B",
-    "cachedTokens": 4305969434,
+    "cachedTokens": 4306670416,
     "cachedTokensDisplay": "4.31B",
-    "cacheEligibleTokens": 4530688978,
+    "cacheEligibleTokens": 4531491270,
     "cacheHitPct": 95,
-    "completionTokens": 80055157,
-    "completionTokensDisplay": "80.06M",
-    "reasoningTokens": 62190152,
-    "reasoningTokensDisplay": "62.19M",
+    "completionTokens": 80079115,
+    "completionTokensDisplay": "80.08M",
+    "reasoningTokens": 62197304,
+    "reasoningTokensDisplay": "62.20M",
     "reasoningSharePct": 77.7,
     "decodeTps": 111.2,
     "prefillTps": 914,
     "ingestionTps": 16897,
-    "cloudCounterfactualUsd": 2229.53,
-    "electricityUsd": 11.85,
-    "electricityKwh": 65.85,
+    "cloudCounterfactualUsd": 2230.14,
+    "electricityUsd": 11.86,
+    "electricityKwh": 65.88,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 2217.68,
+    "netSavingsUsd": 2218.28,
     "netSavingsPct": 99.47,
     "cloudPerMillionUsd": 0.48,
     "localPerMillionUsd": 0.0026,
@@ -47,20 +47,20 @@
   "v2EngineCohort": {
     "cutoff": "2026-12-05T00:00:00Z",
     "engine": "llamAmpere (llama.cpp engine-timed)",
-    "sessions": 93,
-    "turns": 8427,
-    "totalTokens": 856127556,
-    "promptTokens": 853053289,
-    "cachedTokens": 837829202,
+    "sessions": 97,
+    "turns": 8503,
+    "totalTokens": 856953806,
+    "promptTokens": 853855581,
+    "cachedTokens": 838530184,
     "cacheHitPct": 98.2,
-    "completionTokens": 3074267,
-    "reasoningSharePct": 17.9,
-    "decodeTps": 187.4,
-    "prefillTps": 2210,
-    "ingestionTps": 123828,
+    "completionTokens": 3098225,
+    "reasoningSharePct": 18,
+    "decodeTps": 186.7,
+    "prefillTps": 2208,
+    "ingestionTps": 123032,
     "p95DecodeTps": 285.5,
     "peakDecodeTps": 397.9,
-    "decodeSampleTurns": 7769,
+    "decodeSampleTurns": 7841,
     "medianTtftMs": 460.5
   },
   "counterfactualTiers": [
@@ -73,7 +73,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 2.5,
       "outPerMillion": 10,
-      "totalUsd": 2229.53
+      "totalUsd": 2230.14
     },
     {
       "id": "flagship-architect",
@@ -84,7 +84,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 5,
       "outPerMillion": 20,
-      "totalUsd": 3602.37
+      "totalUsd": 3603.44
     },
     {
       "id": "heavy-flagship",
@@ -95,19 +95,19 @@
       "readPerMillion": 0.4,
       "writePerMillion": 10,
       "outPerMillion": 40,
-      "totalUsd": 7204.73
+      "totalUsd": 7206.88
     }
   ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 46165,
-      "share": 45.2,
+      "calls": 46241,
+      "share": 45.3,
       "errors": 96
     },
     {
       "name": "read_file",
-      "calls": 24422,
+      "calls": 24430,
       "share": 23.9,
       "errors": 927
     },
@@ -119,19 +119,19 @@
     },
     {
       "name": "search_code",
-      "calls": 6785,
+      "calls": 6787,
       "share": 6.6,
       "errors": 71
     },
     {
       "name": "write_file",
-      "calls": 2826,
+      "calls": 2828,
       "share": 2.8,
       "errors": 72
     },
     {
       "name": "list_dir",
-      "calls": 2789,
+      "calls": 2792,
       "share": 2.7,
       "errors": 60
     },
@@ -149,10 +149,10 @@
     },
     {
       "name": "other",
-      "calls": 1570,
+      "calls": 1574,
       "share": 1.5,
       "errors": 62
     }
   ],
-  "sha256": "01f720eb569bf843"
+  "sha256": "59d2551d9e4a0a7b"
 }
