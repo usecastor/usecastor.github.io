@@ -631,7 +631,7 @@ export function getNote(slug: string): Note | undefined {
 export const CLUSTERS = [
   {
     slug: 'cost',
-    title: 'LLM inference cost: what self-hosting actually costs',
+    title: 'LLM inference cost: what self-hosting costs',
     h1: 'What private inference actually costs',
     lede: 'Metered economics: what a self-hosted token costs against list price, where the break-even sits, and why KV cache — not model size — decides the bill.',
     intro: [
@@ -673,7 +673,7 @@ export const CLUSTERS = [
   },
   {
     slug: 'sovereign',
-    title: 'Air-gapped LLM coding agent: reference architecture',
+    title: 'Air-gapped LLM coding agent: the architecture',
     h1: 'Air-gapped and regulated deployment',
     lede: 'Reference architectures, egress attestation and audit ledgers for teams that cannot send code or documents out of their own network boundary.',
     intro: [
