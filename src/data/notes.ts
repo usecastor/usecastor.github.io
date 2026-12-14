@@ -490,6 +490,108 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
 <p>The agent used for the ledger window is Claude Code against a local endpoint with TaskGate N=1, 24 GB VRAM and a ${CANONICAL_STACK.dailyContext}-token window. The same registration works for Cursor, Codex and OpenCode over standard MCP config.</p>
 `,
   },
+  {
+    slug: 'self-hosting-break-even',
+    title: 'The token volume where self-hosting beats the API',
+    category: 'Economics',
+    date: '2026-12-14',
+    dateLabel: '14 December 2026',
+    summary: `At a blended cloud rate of $${((LEDGER.cloudCounterfactualUsd / LEDGER.totalTokens) * 1e6).toFixed(3)} per 1M tokens, a single-3090 build breaks even at roughly 700M tokens a month. Here is the arithmetic, and the three inputs that move it most.`,
+    reading: '7 min',
+    body: `
+<p><strong>A single-RTX-3090 build pays for itself at roughly 700 million tokens a month at current list prices. A 48 GB team node needs about 1.8 billion. An 80 GB server needs about 3.1 billion. Below those volumes the API is cheaper, and pretending otherwise is how self-hosting projects get cancelled in month four.</strong></p>
+
+<h2>The formula</h2>
+<pre><code>break-even tokens/month = (capex/36 + energy + ops) / blended cloud rate</code></pre>
+<p>Three inputs dominate: capex amortisation, the hours you actually run the card, and the ops time you charge yourself. Everything else is rounding.</p>
+
+<h2>Inputs, stated</h2>
+<table>
+  <thead><tr><th>Input</th><th>3090 workstation</th><th>48 GB node</th><th>80 GB server</th></tr></thead>
+  <tbody>
+    <tr><td>Capex incl. host</td><td>$3,500</td><td>$15,000</td><td>$30,000</td></tr>
+    <tr><td>Amortisation</td><td>36 months</td><td>36 months</td><td>36 months</td></tr>
+    <tr><td>Draw at the wall</td><td>250 W</td><td>350 W</td><td>400 W</td></tr>
+    <tr><td>Session hours/month</td><td>300</td><td>300</td><td>300</td></tr>
+    <tr><td>Electricity</td><td>$0.18/kWh</td><td>$0.18/kWh</td><td>$0.18/kWh</td></tr>
+    <tr><td>Ops time charged</td><td>2 h/mo</td><td>3 h/mo</td><td>4 h/mo</td></tr>
+  </tbody>
+</table>
+
+<h2>The arithmetic</h2>
+<table>
+  <thead><tr><th></th><th>3090 workstation</th><th>48 GB node</th><th>80 GB server</th></tr></thead>
+  <tbody>
+    <tr><td>Amortised capex</td><td>$97</td><td>$417</td><td>$833</td></tr>
+    <tr><td>Energy (300 h)</td><td>$14</td><td>$19</td><td>$22</td></tr>
+    <tr><td>Ops</td><td>$150</td><td>$225</td><td>$300</td></tr>
+    <tr><td><strong>Monthly floor</strong></td><td><strong>$261</strong></td><td><strong>$661</strong></td><td><strong>$1,155</strong></td></tr>
+    <tr><td><strong>Break-even at $${((LEDGER.cloudCounterfactualUsd / LEDGER.totalTokens) * 1e6).toFixed(3)}/1M</strong></td><td><strong>~703M tokens</strong></td><td><strong>~1.78B tokens</strong></td><td><strong>~3.11B tokens</strong></td></tr>
+  </tbody>
+</table>
+<p>The blended rate is not the sticker price. It is this bench's actual mix — ${LEDGER.promptTokensDisplay} prompt tokens against ${LEDGER.completionTokensDisplay} generated — priced at Sonnet 5 list with a 5-minute cache TTL. A code-generation-heavy workload with a higher output share produces a higher blended rate and a lower break-even; a retrieval-heavy workload does the opposite.</p>
+
+<h2>What the floor hides</h2>
+<p><strong>Capital is not free.</strong> The 3090 line assumes you already own a workstation. If the card is bought for this purpose, add its full price and the CPU, RAM and PSU that feed it — a 24 GB build is closer to $3,500 than to the card's own price.</p>
+<p><strong>300 hours is generous.</strong> At 150 hours a month the energy term halves but the capex term does not, so the break-even barely moves. Amortisation is the dominant line at every tier, which is why utilisation rarely rescues a bad purchase.</p>
+<p><strong>Ops is the honest number nobody enters.</strong> Two hours a month at $75/h is $150 — more than the electricity by an order of magnitude. Charge nothing for your time and the 3090 break-even falls to about 300M tokens, which is the figure most blog posts quote.</p>
+
+<h2>Where the curve bends</h2>
+<p>The break-even is a straight line against volume only while the workload stays single-stream. Add a second developer and the 3090 does not double its throughput; it evicts KV state and cache hits collapse. That is the real upgrade trigger, and it arrives long before the token bill does: at N=1 the card saturates at what one person can type.</p>
+<p>For a team, the honest comparison is not tokens per dollar. It is whether the API bill for two to twenty seats exceeds roughly $660 a month including your ops time. Above that, a 48 GB node wins on cost and on latency.</p>
+
+<h2>When the API is simply correct</h2>
+<p>Under ~100M tokens a month, on intermittent work, or when the workload changes model requirements every quarter, a managed API is cheaper and better. The economics favour self-hosting on volume and on prompt reuse, not on principle.</p>
+
+<h2>Method</h2>
+<p>Cloud rates come from <code>castor stats</code> using the Sonnet 5 list with a 5-minute cache TTL, written to <code>src/data/ledger.json</code> at build time. Capex, session hours, power draw and ops rate are stated assumptions, not measurements — change them and the table changes with them.</p>
+`,
+  },
+  {
+    slug: 'air-gapped-reference-architecture',
+    title: 'An air-gapped coding agent, as a reference architecture',
+    category: 'Security',
+    date: '2026-12-14',
+    dateLabel: '14 December 2026',
+    summary: 'Boundary first, then build: web tools excluded at compile time, a local orchestrator, a hash-chained audit ledger and one command that proves the boundary without trusting the vendor.',
+    reading: '9 min',
+    body: `
+<p><strong>An air-gapped coding agent is an architectural property, not a setting. Either the build cannot reach the network, or the word means nothing. This is the reference shape: what sits inside the boundary, what is removed at compile time, and what the buyer can verify without believing the seller.</strong></p>
+
+<h2>The boundary</h2>
+<table>
+  <thead><tr><th>Layer</th><th>Inside the perimeter</th><th>Removed at build</th></tr></thead>
+  <tbody>
+    <tr><td>Weights</td><td>Quantised model files, hashed</td><td>Any remote pull or model download at runtime</td></tr>
+    <tr><td>Serving</td><td>llamAmpere / llama.cpp / vLLM on local GPUs</td><td>Telemetry, usage reporting, licence callbacks</td></tr>
+    <tr><td>Agent</td><td>MCP runtime plus a local harness</td><td>Web search, browser, URL fetch tools</td></tr>
+    <tr><td>Tools</td><td>File, shell, test, local search</td><td>Package installs, git push, DNS resolution</td></tr>
+    <tr><td>Audit</td><td>Hash-chained local ledger</td><td>Any sync of that ledger off-host</td></tr>
+  </tbody>
+</table>
+<p>The distinction that matters is <em>removed at build</em> versus <em>disabled by policy</em>. A policy flag is one config edit away from being wrong. A binary that does not contain the egress code cannot be re-enabled by a tired engineer at 2am.</p>
+
+<h2>Why the agent is the hard part</h2>
+<p>The model is easy to box. The agent is not, because its whole job is to execute things. A coding agent that cannot run <code>pytest</code> is a chatbot; one that can run <code>pytest</code> can also run <code>curl</code> unless something structural stops it.</p>
+<p>The sandbox answers that with layers rather than one gate: path resolution confined to the workspace root, a lexical scan of every shell command against an allow policy, a pre-write syntax check so a malformed edit cannot corrupt a repo mid-session, loopback-only port binding, and egress blocking at the process level. Each layer is independent, so a single mistake does not become an incident.</p>
+
+<h2>The audit ledger</h2>
+<p>Every tool call writes a structured record: timestamp, tool, arguments hash, exit status, bytes touched. Records are chained by hash, so altering entry <em>n</em> invalidates every entry after it.</p>
+<pre><code>castor stats --verify</code></pre>
+<p>That command walks the chain and reports the first break, or confirms there is none. It runs on the buyer's machine against the buyer's ledger, which is the point: the evidence does not require trusting the vendor.</p>
+
+<h2>What procurement actually asks</h2>
+<p>In order, from the teams that buy this: which ports bind and to what address; whether weights are hashed and where the hashes live; how SSO maps to seat limits when the IdP is also air-gapped; what happens to a session when a node dies mid-task; and who can read the audit ledger.</p>
+<p>The answers that survive review are boring. Ports bind to loopback. Weight hashes live in a signed manifest next to the weights. SSO maps through a local IdP assertion with seat count enforced by the serving layer, not by the UI. A dead node loses the in-flight turn and nothing else, because sessions are stateless beyond the ledger. The audit ledger is readable by the security team and writable by nothing human.</p>
+
+<h2>What this is not</h2>
+<p>A sandbox is not a certification. SOC 2, ISO 27001 and CMMC are audit opinions issued by auditors against controls; a five-layer path sandbox and a hash-chained ledger are engineering controls that make those audits shorter and cheaper. Teams that need the certificate still need the auditor — what they should not need is eighteen months of re-architecture to reach the starting line.</p>
+<p>Equally, air-gapped does not mean air-gapped forever. Model updates arrive as transferred media, which means a versioned drop, a hash check and a rollback plan. A deployment without an update path is a deployment that becomes stale in one quarter.</p>
+
+<h2>Method</h2>
+<p>This architecture describes the sovereign pilot scope. The sandbox layers, the audit record shape and the verification command are the ones that ship in the open-source runtime; the air-gapped build excludes the web and egress tool family at compile time rather than disabling it at runtime.</p>
+`,
+  },
 ];
 
 export function getNote(slug: string): Note | undefined {
@@ -593,6 +695,8 @@ export const CLUSTER_OF: Record<string, ClusterSlug> = {
   'contamination-free-repo-benchmarks': 'agents',
   'vendor-vs-independent': 'agents',
   'claude-code-local-model': 'agents',
+  'self-hosting-break-even': 'cost',
+  'air-gapped-reference-architecture': 'sovereign',
 };
 
 export const clusterOf = (slug: string): ClusterSlug => CLUSTER_OF[slug] ?? 'engines';
