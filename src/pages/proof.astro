@@ -21,7 +21,7 @@ const stats = [
 
 <Layout
   title={`Proof — the ${LEDGER.days}-day ledger, benchmarks, and method | Castor`}
-  description={`The ${LEDGER.days}-day ledger: ${LEDGER.totalTokensDisplay} tokens, ${v2 ? `${v2.cacheHitPct}% KV cache hit` : `${LEDGER.cacheHitPct}% KV cache hit`}, $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud counterfactual vs $${LEDGER.electricityUsd.toFixed(2)} local. Every method note published.`}
+  description={`The ${LEDGER.days}-day ledger: ${LEDGER.totalTokensDisplay} tokens processed, $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud counterfactual vs $${LEDGER.electricityUsd.toFixed(2)} local, and the method behind every number.`}
   canonicalPath="/proof/"
 >
   <section class="section section--tight page-hero">
