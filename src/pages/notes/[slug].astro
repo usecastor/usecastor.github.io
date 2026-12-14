@@ -96,6 +96,10 @@ const breadcrumbs = {
         <a class="btn btn--ghost" href="/notes/">All articles</a>
         <a class="btn btn--primary" href="/contact/?offer=review">Book a deployment review</a>
       </div>
+      <p class="small muted mt-3">
+        Working on this? <a href={hub.service.href}>{hub.service.label}</a> — or start with the
+        rest of the <a href={`/notes/${cluster}/`}>{hub.title.toLowerCase()}</a> notes.
+      </p>
     </div>
   </article>
 
