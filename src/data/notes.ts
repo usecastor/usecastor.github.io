@@ -314,28 +314,54 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
     summary: 'A 35B sparse MoE at 4.6bpw fits a 500K-token window in 21.21 GiB on one 24 GB card. The VRAM bill, line by line.',
     reading: '6 min',
     body: `
-<p>Conversations about workstation AI usually start with parameter count. In production, they should start with how much VRAM remains left over for the KV cache.</p>
+<p><strong>A 35B sparse mixture-of-experts model runs on a single 24 GB card with a 500,224-token window and 2.79 GiB left over. Decode holds ${CANONICAL_STACK.throughput[0].tps} tok/s at 14K context and ${CANONICAL_STACK.throughput[3].tps} tok/s at 209K. The trick is not compression — it is choosing a model whose shape fits the card.</strong></p>
 
-<h2>The 24 GB solo developer budget</h2>
-<p>Qwen4-35B-A3B — a 35B MoE with about 3B active parameters — quantized to <strong>ATX-24GB-4.6bpw</strong> with an <strong>engram-q8_0</strong> PLE sidecar and served on llamAmpere takes <strong>${CANONICAL_STACK.vram}</strong> (${CANONICAL_STACK.vramDetail}) of an RTX 3090's 24 GB while holding a <strong>${CANONICAL_STACK.dailyContext}-token (${CANONICAL_STACK.dailyContextLabel}) daily context</strong> with built-in MTP speculative decode and QSA CLOCK host KV paging: ${CANONICAL_STACK.throughput[0].tps} tok/s at ${CANONICAL_STACK.throughput[0].ctx}, ${CANONICAL_STACK.throughput[3].tps} tok/s at ${CANONICAL_STACK.throughput[3].ctx}, and a ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT. One active developer runs full-repo edits and local test gates without leaving the card.</p>
-<p>Castor stays native on Windows and POSIX with zero WSL dependency, and the FIFO <code>TaskGate</code> keeps the workstation deterministic at its default <code>N=1</code>. Need a marathon context instead of a daily one? Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context.</p>
-<p>Drop to a 12–16 GB card, and you move down to a 14B checkpoint (Qwen3-14B or Phi-4) to preserve responsive context headroom.</p>
+<h2>Why sparse changes the arithmetic</h2>
+<p>A dense 35B model at 4.6 bits per weight needs roughly 20 GiB just for weights, and then you have nothing left for the KV cache. A sparse MoE of the same total size activates about 3B parameters per token, so it decodes like a 3B model, but every expert still has to be resident.</p>
+<p>That gives two independent numbers. Active parameters set speed. Total parameters set VRAM. Confusing them is why people conclude that a "35B" model cannot fit on 24 GB — it fits, as long as the total weight footprint is what you measure, not the active slice.</p>
 
+<h2>The VRAM bill</h2>
 <table>
-  <thead><tr><th>VRAM envelope</th><th>Recommended model</th><th>Context pool</th><th>Optimal team fit</th></tr></thead>
+  <thead><tr><th>Component</th><th>GiB</th><th>What it is</th></tr></thead>
   <tbody>
-    <tr><td>12–16 GB</td><td>Qwen3-14B / Phi-4 (Q4/FP8)</td><td>64K–128K</td><td>1 developer (laptop / mid-range GPU autocomplete &amp; light tools)</td></tr>
-    <tr><td>24–32 GB</td><td>Qwen4-35B-A3B 4.6bpw + engram Q8_0 on llamAmpere</td><td>500,224 daily</td><td>1 active developer full-repo coding loop</td></tr>
-    <tr><td>48 GB (L40S / 2×24)</td><td>Qwen4-35B-A3B FP8</td><td>500K shared</td><td>2–6 concurrent developers or SQL analysts</td></tr>
-    <tr><td>80 GB (H100 / A100)</td><td>Qwen4-35B-A3B BF16 or gpt-oss-120b</td><td>256K–500K</td><td>8–20 concurrent team seats on one VPC card</td></tr>
+    <tr><td>Model weights</td><td>18.20</td><td>${CANONICAL_STACK.model} at ${CANONICAL_STACK.quant}</td></tr>
+    <tr><td>KV cache and context</td><td>2.26</td><td>sjkvarn4 KV with QSA CLOCK host paging</td></tr>
+    <tr><td>Runtime</td><td>0.75</td><td>Engine, CUDA context, buffers</td></tr>
+    <tr><td><strong>Used</strong></td><td><strong>${CANONICAL_STACK.vram}</strong></td><td>${CANONICAL_STACK.vramDetail}</td></tr>
+    <tr><td>Capacity</td><td>24.00</td><td>1x RTX 3090</td></tr>
   </tbody>
 </table>
+<p>The KV line is small because the model uses a hybrid attention stack that keeps state growth sublinear, and because host paging moves cold KV to system RAM rather than evicting it. On a conventional transformer of this size, the KV cache alone at 500K context would not fit in 24 GB at any quantisation.</p>
 
-<h2>When concurrency forces an upgrade</h2>
-<p>A single 24 GB card works well for one person because their turns hit the same workspace prefix sequentially. Put two or three developers working on unrelated repositories onto one 24 GB card, and their active KV states evict one another constantly, tanking cache hits and stalling TTFT. Moving small teams onto 48 GB L40S or 80 GB H100 nodes restores high cache residency across concurrent seats.</p>
+<h2>The quantisation decision</h2>
+<p>4.6 bits per weight is a deliberate trade. It buys the headroom that makes a 500K window possible on this card, and the engram-q8_0 PLE sidecar keeps the embedding pathway at higher precision than the rest of the network. The cost is measurable on tasks that need fine numeric work; the benefit is that the whole agent loop fits on hardware you already own.</p>
+<p>Full precision on the same model needs roughly 70 GiB. That is a different card and a different budget, and pretending a 4-bit card is equivalent to an 80 GB server is how benchmarks get gamed.</p>
 
-<p><a href="/deployments/">Explore workstation and team sizing →</a></p>
-`,
+<h2>The throughput ladder</h2>
+<table>
+  <thead><tr><th>Context</th><th>Decode</th><th>Prefill</th><th>What changes</th></tr></thead>
+  <tbody>
+    <tr><td>14K</td><td>${CANONICAL_STACK.throughput[0].tps} tok/s</td><td>—</td><td>Everything cached, nothing evicted</td></tr>
+    <tr><td>58K</td><td>${CANONICAL_STACK.throughput[1].tps} tok/s</td><td>—</td><td>Still fully resident</td></tr>
+    <tr><td>92K</td><td>${CANONICAL_STACK.throughput[2].tps} tok/s</td><td>${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s</td><td>Warm-cache turn-1 TTFT ${CANONICAL_STACK.cachedPrefill.ttft}</td></tr>
+    <tr><td>209K</td><td>${CANONICAL_STACK.throughput[3].tps} tok/s</td><td>—</td><td>Cold KV pages fetched from host memory</td></tr>
+  </tbody>
+</table>
+<p>The dip at 58K and the recovery at 92K are not noise: they are different prompt shapes hitting different cache states. The meaningful drop is 209K, where decode falls about 40% because part of the KV state is no longer in VRAM.</p>
+
+<h2>What 24 GB cannot do</h2>
+<p><strong>Two developers at once.</strong> TaskGate runs N=1. A second concurrent session evicts the first one's KV state and both cache hit rates collapse. 48 GB is where two becomes viable, and that is an arithmetic limit, not a tuning problem.</p>
+<p><strong>Full precision on a 35B model.</strong> Weights alone exceed the card. Nothing recovers that.</p>
+<p><strong>Sustained 200K+ context with high cache residency.</strong> It works, and it is slower. If every turn genuinely needs 200K of live context, the card is the bottleneck.</p>
+
+<h2>When to step up</h2>
+<p>The trigger is almost never the token bill. It is the second person, or the first workload that needs a file set larger than one repository. At that point the comparison is 48 GB for two to six seats or 80 GB for a team, and the break-even arithmetic in our cost cluster applies.</p>
+<p>Until then, one 3090 is enough, and the interesting question is not which card to buy but how much of the prompt you can keep stable.</p>
+
+<h2>Method</h2>
+<p>All figures are measured on one RTX 3090 running ${CANONICAL_STACK.engine} on native Windows with ${CANONICAL_STACK.profiles}. Throughput is decode tokens per second at the stated context after warm-up, prefilling from a cached prefix. VRAM figures are engine-reported at runtime, not estimated from parameter counts.</p>
+<p>The canonical stack, its context, VRAM and throughput are written into the page from <code>src/data/site.ts</code> so that a re-measurement updates every mention at once.</p>
+    `,
   },
   {
     slug: '101-day-ledger',
