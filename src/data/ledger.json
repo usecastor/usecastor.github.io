@@ -6,35 +6,35 @@
     "windowStart": "4 Sep 2026",
     "windowEnd": "14 Dec 2026",
     "days": 101,
-    "turns": 105953,
+    "turns": 105957,
     "sessions": 1934,
     "historicalSessions": 432,
     "tasks": 1097,
-    "toolCalls": 139400,
+    "toolCalls": 139404,
     "toolErrors": 3523,
     "toolSuccessPct": 97.5,
-    "totalTokens": 8895029801,
+    "totalTokens": 8895760481,
     "totalTokensDisplay": "8.90B",
-    "promptTokens": 8804133470,
+    "promptTokens": 8804863921,
     "promptTokensDisplay": "8.80B",
-    "cachedTokens": 8493906484,
+    "cachedTokens": 8494636723,
     "cachedTokensDisplay": "8.49B",
-    "cacheEligibleTokens": 8770822026,
+    "cacheEligibleTokens": 8771552477,
     "cacheHitPct": 96.8,
-    "completionTokens": 90896331,
+    "completionTokens": 90896560,
     "completionTokensDisplay": "90.90M",
     "reasoningTokens": 64854196,
     "reasoningTokensDisplay": "64.85M",
     "reasoningSharePct": 71.3,
     "decodeTps": 307.8,
     "prefillTps": 914,
-    "ingestionTps": 49234,
-    "cloudCounterfactualUsd": 3297.7,
+    "ingestionTps": 49238,
+    "cloudCounterfactualUsd": 3297.85,
     "electricityUsd": 13.55,
     "electricityKwh": 75.28,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 3284.15,
+    "netSavingsUsd": 3284.3,
     "netSavingsPct": 99.59,
     "cloudPerMillionUsd": 0.371,
     "localPerMillionUsd": 0.0015,
@@ -47,21 +47,21 @@
   "v2EngineCohort": {
     "cutoff": "2026-12-05T00:00:00Z",
     "engine": "llamAmpere (llama.cpp engine-timed)",
-    "sessions": 91,
-    "turns": 9464,
-    "totalTokens": 1203015814,
-    "promptTokens": 1200224978,
-    "cachedTokens": 1191125938,
+    "sessions": 93,
+    "turns": 9695,
+    "totalTokens": 1219744248,
+    "promptTokens": 1216915925,
+    "cachedTokens": 1207706913,
     "cacheHitPct": 99.2,
-    "completionTokens": 2790836,
-    "reasoningSharePct": 19.9,
-    "decodeTps": 307.3,
-    "prefillTps": 3420,
-    "ingestionTps": 451176,
-    "p95DecodeTps": 538.9,
+    "completionTokens": 2828323,
+    "reasoningSharePct": 19.7,
+    "decodeTps": 306.7,
+    "prefillTps": 3361,
+    "ingestionTps": 444105,
+    "p95DecodeTps": 537.5,
     "peakDecodeTps": 698.1,
-    "decodeSampleTurns": 8254,
-    "medianTtftMs": 224.8
+    "decodeSampleTurns": 8443,
+    "medianTtftMs": 224.1
   },
   "counterfactualTiers": [
     {
@@ -73,7 +73,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 2.5,
       "outPerMillion": 10,
-      "totalUsd": 3297.7
+      "totalUsd": 3297.85
     },
     {
       "id": "flagship-architect",
@@ -84,7 +84,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 5,
       "outPerMillion": 20,
-      "totalUsd": 4902.67
+      "totalUsd": 4902.82
     },
     {
       "id": "heavy-flagship",
@@ -95,13 +95,13 @@
       "readPerMillion": 0.4,
       "writePerMillion": 10,
       "outPerMillion": 40,
-      "totalUsd": 9805.34
+      "totalUsd": 9805.65
     }
   ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 71329,
+      "calls": 71330,
       "share": 51.2,
       "errors": 228
     },
@@ -149,10 +149,10 @@
     },
     {
       "name": "other",
-      "calls": 3097,
+      "calls": 3100,
       "share": 2.2,
       "errors": 68
     }
   ],
-  "sha256": "153fc021378aac3e"
+  "sha256": "50f9ca133d377139"
 }
