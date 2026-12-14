@@ -5,7 +5,6 @@ import { NOTES, CLUSTERS, notesIn, readingTime } from '../../data/notes';
 import { LEDGER } from '../../data/site';
 
 const featured = NOTES.find((n) => n.featured) || NOTES[0];
-const rest = NOTES.filter((n) => n.slug !== featured.slug);
 ---
 
 <Layout
@@ -50,7 +49,7 @@ const rest = NOTES.filter((n) => n.slug !== featured.slug);
 
   {
     CLUSTERS.map((cluster) => {
-      const posts = rest.filter((n) => notesIn(cluster.slug).some((p) => p.slug === n.slug));
+      const posts = notesIn(cluster.slug);
       return (
         <section class="section">
           <div class="wrap">
@@ -61,7 +60,7 @@ const rest = NOTES.filter((n) => n.slug !== featured.slug);
                   <a href={`/notes/${cluster.slug}/`} style="text-decoration:none;">{cluster.h1}</a>
                 </h2>
               </div>
-              <a class="offer-link" href={`/notes/${cluster.slug}/`}>All {cluster.title.toLowerCase()} notes →</a>
+              <a class="offer-link" href={`/notes/${cluster.slug}/`}>Open cluster →</a>
             </div>
             <p class="section-lede">{cluster.lede}</p>
             <div class="blog-grid">

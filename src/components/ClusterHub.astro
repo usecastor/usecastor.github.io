@@ -49,7 +49,7 @@ const collection = {
 ---
 
 <Layout
-  title={`${meta.title}: measured notes | usecastor`}
+  title={`${meta.title} | usecastor`}
   description={meta.lede.slice(0, 155)}
   canonicalPath={`/notes/${cluster}/`}
   jsonLd={[collection, breadcrumbs]}
@@ -67,6 +67,14 @@ const collection = {
       </div>
     </div>
     <PageArt variant="notes" />
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap narrow">
+      <div class="prose">
+        {meta.intro.map((para) => <p>{para}</p>)}
+      </div>
+    </div>
   </section>
 
   <section class="section section--paper">

@@ -65,7 +65,7 @@ const breadcrumbs = {
 ---
 
 <Layout
-  title={`${note.title} | Castor`}
+  title={note.title.length > 45 ? note.title : `${note.title} | usecastor`}
   description={note.summary}
   canonicalPath={`/notes/${note.slug}/`}
   jsonLd={[article, breadcrumbs]}

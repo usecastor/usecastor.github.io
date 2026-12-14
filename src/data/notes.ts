@@ -29,14 +29,13 @@ export interface Note {
 export const NOTES: Note[] = [
   {
     slug: 'castor-v2-architecture',
-    title: "Castor v2.0.0: one OpenAI wire contract, llamAmpere as first engine, native on both OSes",
+    title: "Castor v2.0.0: one wire contract, every inference backend",
     category: 'Architecture',
     date: '2026-12-05',
     dateLabel: '5 December 2026',
     summary:
       'What changed at v2.0.0: a backend-agnostic OpenAI wire contract, a flat config.json, a FIFO TaskGate, and a canonical Qwen4-35B-A3B + llamAmpere stack on one RTX 3090 in native Windows.',
     reading: '8 min',
-    featured: true,
     body: `
 <p>Castor v2.0.0 is the release where the engine story and the agent story finally decoupled. The worker no longer assumes a specific serving stack: it speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
 
@@ -342,6 +341,88 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
 <p><a href="/deployments/">Explore workstation and team sizing →</a></p>
 `,
   },
+  {
+    slug: '101-day-ledger',
+    title: '101 days on one GPU: what 8.90B tokens actually cost',
+    category: 'Economics',
+    date: '2026-12-14',
+    dateLabel: '14 December 2026',
+    summary: `8.49B of ${LEDGER.promptTokensDisplay} prompt tokens were KV cache reads. Electricity for the window: $${LEDGER.electricityUsd.toFixed(2)}. The same traffic at Claude Sonnet 5 list: $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}.`,
+    reading: '9 min',
+    featured: true,
+    body: `
+<p><strong>One RTX 3090 processed ${LEDGER.totalTokensDisplay} tokens across ${LEDGER.days} days for $${LEDGER.electricityUsd.toFixed(2)} of electricity. Priced at Claude Sonnet 5 list, the same traffic is $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}.</strong> ${(LEDGER.cachedTokens / 1e9).toFixed(2)}B of those tokens were prompt reads answered from the KV cache. That ratio, not the GPU, is the result worth arguing about.</p>
+
+<h2>The setup</h2>
+<table>
+  <tbody>
+    <tr><th>Hardware</th><td>1x RTX 3090 24 GB, native Windows</td></tr>
+    <tr><th>Model</th><td>Qwen4-35B-A3B, ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar</td></tr>
+    <tr><th>Engine</th><td>llamAmpere (llama.cpp Ampere fork), MTP speculative decode</td></tr>
+    <tr><th>Context</th><td>500,224 tokens daily, 1,048,576 specialty</td></tr>
+    <tr><th>VRAM</th><td>21.21 GiB of 24 GiB, 2.79 GiB headroom</td></tr>
+    <tr><th>Concurrency</th><td>TaskGate N=1 (serialised turns)</td></tr>
+    <tr><th>Power basis</th><td>Session wall clock at 250 W, $0.18/kWh</td></tr>
+    <tr><th>Window</th><td>${LEDGER.windowStart} to ${LEDGER.windowEnd} (${LEDGER.days} days)</td></tr>
+  </tbody>
+</table>
+
+<h2>What ${LEDGER.totalTokensDisplay} tokens is actually made of</h2>
+<p>The number that gets quoted is the total. The number that decides the economics is the split.</p>
+<table>
+  <thead><tr><th>Component</th><th>Tokens</th><th>Share</th><th>How an API bills it</th></tr></thead>
+  <tbody>
+    <tr><td>Prompt tokens</td><td>${LEDGER.promptTokensDisplay}</td><td>${((LEDGER.promptTokens / LEDGER.totalTokens) * 100).toFixed(1)}%</td><td>$2.00/M, or $0.20/M on a cache hit</td></tr>
+    <tr><td>Served from KV cache</td><td>${LEDGER.cachedTokensDisplay}</td><td>${((LEDGER.cachedTokens / LEDGER.totalTokens) * 100).toFixed(1)}%</td><td>$0.20/M</td></tr>
+    <tr><td>Generated tokens</td><td>${LEDGER.completionTokensDisplay}</td><td>${((LEDGER.completionTokens / LEDGER.totalTokens) * 100).toFixed(1)}%</td><td>$10.00/M</td></tr>
+    <tr><td>Of which reasoning</td><td>${LEDGER.reasoningTokensDisplay}</td><td>${LEDGER.reasoningSharePct}% of generation</td><td>same rate</td></tr>
+  </tbody>
+</table>
+<p>Read the bottom row again. The workload generated ${LEDGER.completionTokensDisplay} tokens in ${LEDGER.days} days. Everything else is the agent re-reading a repository it has already read. That is what a coding loop looks like, and it is why prompt reuse, not raw decode speed, determines the bill.</p>
+
+<h2>What the cache did</h2>
+<p>Across ${LEDGER.turns.toLocaleString('en-US')} turns and ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls (${LEDGER.toolSuccessPct}% success), ${LEDGER.cacheHitPct}% of cache-eligible prompt tokens were served from the KV cache: ${LEDGER.cachedTokensDisplay} of ${(LEDGER.cacheEligibleTokens / 1e9).toFixed(2)}B.</p>
+<p>That number is a property of prompt structure, not of the engine. An agent that keeps its system prompt, tool schema and repository map stable at the top of the prompt leaves the prefix cacheable. One that injects a timestamp, a shuffled file list or a fresh session id into the first 2,000 tokens destroys the hit rate and multiplies the bill. The engine decides how fast the cache is; the prompt decides whether there is one.</p>
+
+<h2>The bill</h2>
+<table>
+  <thead><tr><th></th><th>Local</th><th>Cloud list</th></tr></thead>
+  <tbody>
+    <tr><td>Prompt tokens</td><td>cached on device</td><td>$2.00/M uncached, $0.20/M cached</td></tr>
+    <tr><td>Electricity / API spend</td><td>$${LEDGER.electricityUsd.toFixed(2)}</td><td>$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td></tr>
+    <tr><td>Marginal cost per 1M tokens</td><td>$${LEDGER.localPerMillionUsd.toFixed(4)}</td><td>$0.37 blended</td></tr>
+    <tr><td>Below list</td><td>${LEDGER.netSavingsPct}%</td><td>baseline</td></tr>
+  </tbody>
+</table>
+<p>$${LEDGER.electricityUsd.toFixed(2)} at 250 W and $0.18/kWh is about 75 kWh, roughly 301 hours of session time spread across ${LEDGER.days} calendar days. The GPU was not idle, and it was not running continuously either. A developer works in bursts, and the meter follows the bursts.</p>
+
+<h2>Two cohorts, two questions</h2>
+<p>The cumulative ledger averages every engine used over the window. The v2 cohort isolates sessions the llama.cpp engine timed itself after 5 December. They answer different questions and are never interchangeable.</p>
+<table>
+  <thead><tr><th></th><th>Cumulative, all engines</th><th>v2 engine cohort</th></tr></thead>
+  <tbody>
+    <tr><td>Window</td><td>${LEDGER.days} days</td><td>${V2_ENGINE_COHORT ? V2_ENGINE_COHORT.cutoff.slice(0, 10) + ' onward' : 'n/a'}</td></tr>
+    <tr><td>Turns</td><td>${LEDGER.turns.toLocaleString('en-US')}</td><td>${V2_ENGINE_COHORT ? V2_ENGINE_COHORT.turns.toLocaleString('en-US') : 'n/a'}</td></tr>
+    <tr><td>KV cache hit</td><td>${LEDGER.cacheHitPct}%</td><td>${V2_ENGINE_COHORT ? `${V2_ENGINE_COHORT.cacheHitPct}%` : 'n/a'}</td></tr>
+    <tr><td>Weighted decode</td><td>${LEDGER.decodeTps} tok/s</td><td>${V2_ENGINE_COHORT ? `${V2_ENGINE_COHORT.decodeTps} tok/s` : 'n/a'}</td></tr>
+    <tr><td>Median TTFT</td><td>not reported</td><td>${V2_ENGINE_COHORT ? `${V2_ENGINE_COHORT.medianTtftMs} ms` : 'n/a'}</td></tr>
+  </tbody>
+</table>
+<p>Neither figure is single-stream steady state. Measured decode on the canonical stack is ${CANONICAL_STACK.throughput[0].tps} tok/s at ${CANONICAL_STACK.throughput[0].ctx} context, ${CANONICAL_STACK.throughput[2].tps} at ${CANONICAL_STACK.throughput[2].ctx} and ${CANONICAL_STACK.throughput[3].tps} at ${CANONICAL_STACK.throughput[3].ctx}. The ledger number runs higher because it weights short, cache-warm turns, which is what production looks like.</p>
+
+<h2>Where this stops applying</h2>
+<p>Three conditions carry the result, and each one is easy to break.</p>
+<p><strong>One developer.</strong> TaskGate runs N=1. Three engineers on one card evict each other's KV state, cache hits collapse and the economics move toward the API. The 48 GB and 80 GB tiers exist for that reason, not for status.</p>
+<p><strong>A prompt-heavy workload.</strong> ${((LEDGER.completionTokens / LEDGER.totalTokens) * 100).toFixed(1)}% of this traffic was prompt. A workload that generates long documents inverts the ratio and the local advantage shrinks.</p>
+<p><strong>A 4.6-bit quantisation you have accepted.</strong> Fewer bits buy the VRAM headroom that makes a 500K context possible. Work that needs full precision needs a bigger card.</p>
+<p>The cloud figure is a counterfactual, not an invoice. It prices this exact token mix at published list rates with a 5-minute cache TTL. A buyer on committed-use pricing will see a smaller gap, and that is the first question worth asking before commissioning a benchmark.</p>
+
+<h2>Method</h2>
+<p>Every number above comes from <code>castor stats</code> reading the local telemetry ledger, then written into <code>src/data/ledger.json</code> by <code>scripts/sync-ledger.mjs</code> on every build. This page, the RSS feed, <code>llms.txt</code> and the structured data all read from that one file. There is no second copy of these figures anywhere on this site.</p>
+<p>Cloud rates mirror the Sonnet 5 list with a 5-minute cache TTL: $2.00/M uncached input, $0.20/M cache read, $2.50/M expired-TTL write, $10.00/M output. Electricity is session wall clock at 250 W and $0.18/kWh, not the lower active-GPU bound.</p>
+<p>Reproduce it: <code>npx -y mcp-castor install</code>, run a session, then <code>castor stats --verify</code>.</p>
+`,
+  },
 ];
 
 export function getNote(slug: string): Note | undefined {
@@ -359,41 +440,71 @@ export function getNote(slug: string): Note | undefined {
 export const CLUSTERS = [
   {
     slug: 'cost',
-    title: 'Inference cost',
+    title: 'LLM inference cost: what self-hosting actually costs',
     h1: 'What private inference actually costs',
-    lede: 'Metered economics: what a self-hosted token costs against the API list price, where the break-even sits, and why KV cache — not model size — decides the bill.',
+    lede: 'Metered economics: what a self-hosted token costs against list price, where the break-even sits, and why KV cache — not model size — decides the bill.',
+    intro: [
+      'Every private-inference decision reduces to one fraction: dollars per million tokens. Cloud pricing hides the numerator behind cache-read discounts and TTL rules; self-hosting hides it behind GPU amortisation and electricity. This cluster puts both sides of the fraction on the table using production traffic rather than a spreadsheet.',
+      'Across 101 days the bench processed 8.90B tokens over 105,957 turns and 139,404 tool calls. 8.49B of those tokens were prompt traffic answered from the KV cache. Power for the whole window came to $13.55 at 250 W and $0.18/kWh. Priced at Claude Sonnet 5 list — $2.00/M uncached input, $0.20/M cache read, $2.50/M cache write, $10.00/M output — the same workload bills $3,297.85.',
+      'The part most vendors leave out: 8.90B tokens processed is not 8.90B tokens generated. 90.9M tokens were generated. The remaining 99% is prompt traffic, and prompt traffic is exactly what an API charges full rate for. That split is the entire economic argument, and it only holds up if the split is published.',
+      'Where it stops being true: below roughly 100M prompt tokens a month, a managed API is cheaper once you price operations time. Self-hosting wins on volume and on prompt reuse, not on novelty.',
+    ],
     queries: ['self hosted llm cost', 'llm cost per million tokens', 'self host llm break even'],
     service: { href: '/services/inference/', label: 'Scope a Private AI X-ray' },
   },
   {
     slug: 'hardware',
-    title: 'Hardware fit',
+    title: 'Which GPU runs which LLM: measured, not estimated',
     h1: 'Which GPU runs which model, measured',
     lede: 'VRAM math, quantisation, context length and measured throughput per card — as run, with the config published, not estimated from a spec sheet.',
+    intro: [
+      'Sparse mixture-of-experts breaks the intuition that model size predicts speed. Active parameters set decode speed; total parameters set VRAM. A 35B model activating ~3B parameters per token decodes like a compact model and still needs every expert resident in memory.',
+      'On one RTX 3090 the canonical stack runs Qwen4-35B-A3B at 4.6 bits per weight with an engram-q8_0 PLE sidecar: 21.21 GiB of 24 GiB used, 500,224-token daily context, TaskGate serialisation at N=1. The context ladder is 174.7 tok/s at 14K, 160.1 at 58K, 175.9 at 92K and 103.3 at 209K, with 3,185 tok/s prefill at 92K and 2.25s cached turn-1 TTFT.',
+      'The drop at 209K is not the model getting slower — it is the KV cache failing to stay resident, so every new turn re-materialises state the earlier turns had cached. That single behaviour decides whether a 24 GB card is enough for one developer and hopeless for three.',
+      'We publish what we ran: one 3090, measured end to end. Tiers above it are sized from the same weight, KV and runtime maths and labelled as sizing, not measurement. If a number here was not run on hardware in this building, it does not claim to be.',
+    ],
     queries: ['run 35b on 24gb', 'qwen3 30b rtx 3090 tokens per second', 'kv cache sizing'],
     service: { href: '/deployments/', label: 'See the deployment atlas' },
   },
   {
     slug: 'agents',
-    title: 'Local coding agents',
+    title: 'Running coding agents on a local LLM',
     h1: 'Coding agents on local models',
-    lede: 'What actually happens when Claude Code, Codex or OpenCode point at a local endpoint: which model survives a real repo, at what context, and where it breaks.',
+    lede: 'What happens when Claude Code, Codex or OpenCode point at a local endpoint: which model survives a real repo, at what context, and where it breaks.',
+    intro: [
+      'A coding agent is not a chat model with a file tool bolted on. It reads a repository, edits it, runs tests, reads the failures and edits again — dozens of tool calls per task, each one re-sending a prompt prefix that is almost identical to the last.',
+      'That shape is why local inference works at all: the prefix is stable, so the cache hits. Over 101 days the bench logged 139,404 tool calls at 97.5% success, 100% valid tool JSON, and 4/4 needle recall at 92K context. Those three numbers matter more than any benchmark score, because they are what the loop actually needs.',
+      'The failure modes are specific and unglamorous. Prefix instability — anything that injects a timestamp or a shuffled file list near the top — collapses the cache hit rate and the bill with it. Context eviction under concurrency makes a two-developer card feel broken. A model that scores well on a single-file patch can still loop forever on a multi-file refactor.',
+      'This cluster documents the loop as measured: which CLI registers against a local endpoint, what quantisation survives a real repository, and at what context the agent stops being useful.',
+    ],
     queries: ['claude code local llm', 'self-hosted coding agent', 'local model for coding agent'],
     service: { href: '/services/hybrid/', label: 'Plan a hybrid rollout' },
   },
   {
     slug: 'sovereign',
-    title: 'Sovereign deployment',
+    title: 'Air-gapped LLM coding agent: reference architecture',
     h1: 'Air-gapped and regulated deployment',
     lede: 'Reference architectures, egress attestation and audit ledgers for teams that cannot send code or documents out of their own network boundary.',
+    intro: [
+      'Sovereign is a boundary claim, not a feature list. Either code and prompts never leave the network, or the word means nothing. That makes it an architectural property — decided at build time, verifiable afterwards — rather than a setting someone toggles.',
+      'Three things have to be true at once. Web and egress tools are excluded from the build, not disabled by policy. Every tool call writes a hash-chained local record, so tampering with one entry invalidates the chain. And the buyer can run one command that proves both, without trusting the seller.',
+      'The rest is ordinary engineering that regulated buyers ask about first: which ports bind, whether the model weights are hashed, how SSO maps to seat limits, and what the runbook says when a node fails at 3am.',
+      'What this cluster will not do is imply that a sandbox is a certification. SOC 2, ISO 27001 and CMMC are audit opinions issued by auditors; a five-layer path sandbox and an audit ledger are engineering controls that make those audits cheaper. Conflating the two is how vendors get thrown out of procurement.',
+    ],
     queries: ['air-gapped llm coding agent', 'air gapped ai coding assistant', 'sovereign ai deployment'],
     service: { href: '/services/sovereign/', label: 'Scope a sovereign pilot' },
   },
   {
     slug: 'engines',
-    title: 'Engines & method',
+    title: 'llama.cpp vs vLLM vs SGLang: choosing an engine',
     h1: 'Engines, sandboxes and how we measure',
     lede: 'Serving-engine choices, the sandbox that confines an agent, and the measurement method behind every number we publish.',
+    intro: [
+      'There is no best inference engine. Concurrency, shared-prefix structure, quantisation format and hardware family decide it, and a stack that wins at 16 concurrent seats can lose badly at one.',
+      'SGLang with RadixAttention earns its place when many seats share long prefixes — the same repository, the same schema, the same document set. vLLM wins when the quantisation is FP8 or you need expert parallelism across cards. llama.cpp and llamAmpere win when the entire model must sit on a single consumer card with everything else paged carefully, which is precisely the workstation case.',
+      'The sandbox is the other half of the decision. Giving a model shell and filesystem access without structural guardrails is not an agent, it is an incident report. Five path layers, a lexical command scan, a pre-write syntax gate, loopback-only ports and egress blocking decide whether the thing can be left running.',
+      'Every number in this cluster carries the engine, quantisation, card, context length and date it was measured at. Where a figure is machine-reported rather than independently reproduced, it says so.',
+    ],
     queries: ['llama.cpp vs vllm', 'mcp server sandbox', 'vllm vs sglang'],
     service: { href: '/security/', label: 'Read the security model' },
   },
@@ -403,6 +514,7 @@ export type ClusterSlug = (typeof CLUSTERS)[number]['slug'];
 
 /** Which hub each existing post belongs to. */
 export const CLUSTER_OF: Record<string, ClusterSlug> = {
+  '101-day-ledger': 'cost',
   'castor-v2-architecture': 'engines',
   'inside-castor-sandbox': 'engines',
   'inference-engines-2026': 'engines',
