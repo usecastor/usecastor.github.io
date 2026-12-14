@@ -33,8 +33,7 @@ export const NOTES: Note[] = [
     category: 'Architecture',
     date: '2026-12-05',
     dateLabel: '5 December 2026',
-    summary:
-      'What changed at v2.0.0: a backend-agnostic OpenAI wire contract, a flat config.json, a FIFO TaskGate, and a canonical Qwen4-35B-A3B + llamAmpere stack on one RTX 3090 in native Windows.',
+    summary: 'One OpenAI wire contract, a flat config, native Windows and POSIX, and a FIFO TaskGate. What changed at v2.0.0.',
     reading: '8 min',
     body: `
 <p>Castor v2.0.0 is the release where the engine story and the agent story finally decoupled. The worker no longer assumes a specific serving stack: it speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
@@ -59,12 +58,11 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'cutting-enterprise-gpu-waste',
-    title: 'Why 2x A100 clusters and $40k/mo managed endpoints waste most of their capacity',
+    title: 'Why 2x A100 clusters waste most of their capacity',
     category: 'Economics',
     date: '2026-12-01',
     dateLabel: '1 December 2026',
-    summary:
-      'Default enterprise LLM deployments leave 40 to 60% of GPU bandwidth idle. Practical field math on cutting cluster spend by 75 to 90% without sacrificing accuracy.',
+    summary: 'Default enterprise LLM deployments leave 40-60% of GPU bandwidth idle. Field math on cutting spend 75-90% without losing quality.',
     reading: '7 min',
     body: `
 <p>Most self-hosted and managed enterprise LLM clusters overspend for two structural reasons: legacy dense parameter counts left in 16-bit weights, and uncached agentic prefixes that recompute the same context on every turn.</p>
@@ -97,7 +95,7 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'inside-castor-sandbox',
-    title: 'Inside Castor’s zero-trust sandbox: 5 path layers, Landlock, and a 27-language AST gate',
+    title: 'Sandboxing a shell tool: five layers, in order',
     category: 'Security',
     date: '2026-11-30',
     dateLabel: '30 November 2026',
@@ -130,11 +128,11 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'prefix-caching-multiplier',
-    title: `Inside ${LEDGER.days} days and ${LEDGER.totalTokensDisplay} tokens: why KV prefix caching is the real multiplier`,
+    title: 'Why KV cache, not model size, decides your token bill',
     category: 'Architecture',
     date: '2026-12-05',
     dateLabel: '5 December 2026',
-    summary: `Across ${fmt(LEDGER.turns)} real coding turns, ${LEDGER.cacheHitPct}% of eligible prompt tokens hit the KV cache. Here is how prompt stability determines both local throughput and cloud bills.`,
+    summary: 'Across 105,957 coding turns, 96.8% of eligible prompt tokens hit the KV cache. Here is how prompt stability sets the bill.',
     reading: '7 min',
     body: `
 <p>When teams evaluate local LLM serving, they almost always benchmark raw decode tokens per second on a short 500-token prompt. In real coding and analyst agents, raw decode accounts for less than half of perceived waiting time. The hidden bottleneck is repeated prefill.</p>
@@ -159,7 +157,7 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'inference-engines-2026',
-    title: 'Choosing an inference engine in late 2026: vLLM, SGLang, TensorRT-LLM, llama.cpp, and MLX',
+    title: 'Choosing an inference engine by concurrency, not benchmarks',
     category: 'Inference',
     date: '2026-11-27',
     dateLabel: '27 November 2026',
@@ -192,12 +190,11 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'sparse-moe-memory-math',
-    title: 'Sparse MoE memory math: why active parameters set speed and total parameters set VRAM',
+    title: 'Active parameters set speed. Total parameters set VRAM.',
     category: 'Inference',
     date: '2026-11-26',
     dateLabel: '26 November 2026',
-    summary:
-      'Ultra-sparse models like Qwen3.8-Flash-Next (6B active) and DeepSeek V4.1 Flash (8–16B active) decode like compact models, but all expert weights must still fit in memory.',
+    summary: 'Ultra-sparse models decode like compact ones but still need every expert in memory. The two numbers that decide your GPU.',
     reading: '7 min',
     body: `
 <p>One of the most expensive sizing mistakes in 2026 happens when an engineering team reads that a new Mixture-of-Experts checkpoint only has 6B or 18B active parameters and assumes it will run comfortably on a single 24 GB GPU.</p>
@@ -227,11 +224,11 @@ export const NOTES: Note[] = [
   },
   {
     slug: 'peak-vs-average',
-    title: `Peak single-stream speed vs ${LEDGER.days}-day weighted throughput.`,
+    title: 'Peak speed vs production throughput: 174 vs 307 tok/s',
     category: 'Benchmarks',
     date: '2026-12-05',
     dateLabel: '5 December 2026',
-    summary: `Controlled single-stream benchmarks measure peak kernel speed (${CANONICAL_STACK.throughput[0].tps} tok/s at 41K). A multi-month ledger measures what real agent sessions deliver (${LEDGER.decodeTps} tok/s weighted).`,
+    summary: 'Controlled single-stream benchmarks measure peak kernel speed. A 101-day ledger measures what sessions deliver. Both, labelled.',
     reading: '5 min',
     body: `
 <p>Controlled single-stream benchmarks and long-running production ledgers answer two different questions. Both belong in a serious deployment evaluation.</p>
@@ -253,12 +250,11 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
   },
   {
     slug: 'contamination-free-repo-benchmarks',
-    title: 'Why we benchmark on contamination-free repo suites: DeepSWE, NL2Repo, and the Qwen4 numbers',
+    title: 'Contamination-free repo benchmarks: DeepSWE and NL2Repo',
     category: 'Benchmarks',
     date: '2026-12-05',
     dateLabel: '5 December 2026',
-    summary:
-      'Qwen4-35B-A3B scores 61.8% on DeepSWE v1.1 and 51.7% on NL2Repo — both built from original tasks that never appeared in public corpora. Here is what those suites measure that leaderboards miss.',
+    summary: 'Qwen4-35B-A3B scores 61.8% on DeepSWE v1.1 and 51.7% on NL2Repo, suites built from tasks that never appeared in public corpora.',
     reading: '6 min',
     body: `
 <p>A score is only as good as the gap between the benchmark tasks and the model's training corpus. Once a suite's problems leak into public code, a model can pass by recall instead of engineering. Contamination-free suites close that gap by construction.</p>
@@ -281,7 +277,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
   },
   {
     slug: 'vendor-vs-independent',
-    title: 'Independent agentic benchmarks vs model-card scores.',
+    title: 'Model cards vs independent harnesses: the 12-point gap',
     category: 'Benchmarks',
     date: '2026-11-24',
     dateLabel: '24 November 2026',
@@ -311,11 +307,11 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
   },
   {
     slug: '24gb-sweet-spot',
-    title: 'Why 24 GB is still the sweet spot for solo developers — and when teams outgrow it',
+    title: 'A 35B MoE on one 24 GB card: 21.21 GiB, 174 tok/s',
     category: 'Architecture',
     date: '2026-12-04',
     dateLabel: '4 December 2026',
-    summary: `Qwen4-35B-A3B at 4.6bpw + engram Q8_0 fits a ${CANONICAL_STACK.dailyContext}-token daily context in ${CANONICAL_STACK.vram} on a single 24 GB card. Once multiple engineers share an endpoint, KV eviction decides the upgrade threshold.`,
+    summary: 'A 35B sparse MoE at 4.6bpw fits a 500K-token window in 21.21 GiB on one 24 GB card. The VRAM bill, line by line.',
     reading: '6 min',
     body: `
 <p>Conversations about workstation AI usually start with parameter count. In production, they should start with how much VRAM remains left over for the KV cache.</p>
@@ -429,7 +425,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
     category: 'Inference',
     date: '2026-12-14',
     dateLabel: '14 December 2026',
-    summary: `Claude Code registers against a local endpoint with one command. The model behind it needs valid tool JSON, a 90K+ horizon and a stable prefix — here is the measured config that holds all three at ${CANONICAL_STACK.throughput[0].tps} tok/s.`,
+    summary: 'Claude Code registers against a local endpoint in one command. The model behind it needs valid tool JSON and a 90K horizon.',
     reading: '8 min',
     body: `
 <p><strong>Claude Code can run its file, shell, search and test loop entirely on your own GPU. One command registers it: <code>npx -y mcp-castor install</code>. What decides whether the loop is usable is not the model's benchmark score — it is whether it emits valid tool JSON at 90K context, and whether your prompt keeps the prefix cacheable.</strong></p>
@@ -496,7 +492,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
     category: 'Economics',
     date: '2026-12-14',
     dateLabel: '14 December 2026',
-    summary: `At a blended cloud rate of $${((LEDGER.cloudCounterfactualUsd / LEDGER.totalTokens) * 1e6).toFixed(3)} per 1M tokens, a single-3090 build breaks even at roughly 700M tokens a month. Here is the arithmetic, and the three inputs that move it most.`,
+    summary: 'At $0.371 per 1M tokens, a single-3090 build breaks even near 700M tokens a month. The arithmetic, every input stated.',
     reading: '7 min',
     body: `
 <p><strong>A single-RTX-3090 build pays for itself at roughly 700 million tokens a month at current list prices. A 48 GB team node needs about 1.8 billion. An 80 GB server needs about 3.1 billion. Below those volumes the API is cheaper, and pretending otherwise is how self-hosting projects get cancelled in month four.</strong></p>
@@ -553,7 +549,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
     category: 'Security',
     date: '2026-12-14',
     dateLabel: '14 December 2026',
-    summary: 'Boundary first, then build: web tools excluded at compile time, a local orchestrator, a hash-chained audit ledger and one command that proves the boundary without trusting the vendor.',
+    summary: 'Boundary first: web tools removed at build, a local orchestrator, a hash-chained ledger and one command that proves it.',
     reading: '9 min',
     body: `
 <p><strong>An air-gapped coding agent is an architectural property, not a setting. Either the build cannot reach the network, or the word means nothing. This is the reference shape: what sits inside the boundary, what is removed at compile time, and what the buyer can verify without believing the seller.</strong></p>
