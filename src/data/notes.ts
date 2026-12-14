@@ -423,6 +423,73 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
 <p>Reproduce it: <code>npx -y mcp-castor install</code>, run a session, then <code>castor stats --verify</code>.</p>
 `,
   },
+  {
+    slug: 'claude-code-local-model',
+    title: 'Claude Code on a local model: the config that survives',
+    category: 'Inference',
+    date: '2026-12-14',
+    dateLabel: '14 December 2026',
+    summary: `Claude Code registers against a local endpoint with one command. The model behind it needs valid tool JSON, a 90K+ horizon and a stable prefix — here is the measured config that holds all three at ${CANONICAL_STACK.throughput[0].tps} tok/s.`,
+    reading: '8 min',
+    body: `
+<p><strong>Claude Code can run its file, shell, search and test loop entirely on your own GPU. One command registers it: <code>npx -y mcp-castor install</code>. What decides whether the loop is usable is not the model's benchmark score — it is whether it emits valid tool JSON at 90K context, and whether your prompt keeps the prefix cacheable.</strong></p>
+
+<h2>What the agent actually needs</h2>
+<p>Four properties, in order of how quickly they break a session:</p>
+<table>
+  <thead><tr><th>Property</th><th>Why it kills the loop</th><th>Measured on this stack</th></tr></thead>
+  <tbody>
+    <tr><td>Valid tool JSON</td><td>One malformed call and the harness stalls or retries blindly</td><td>${CANONICAL_STACK.toolJson} at 92K</td></tr>
+    <tr><td>Context horizon</td><td>A repo map plus tool output exceeds a small window mid-task</td><td>${CANONICAL_STACK.dailyContext} tokens daily</td></tr>
+    <tr><td>Stable prefix</td><td>Cache misses re-bill the whole repository on every turn</td><td>${LEDGER.cacheHitPct}% cumulative cache hit</td></tr>
+    <tr><td>Latency floor</td><td>Under ~40 tok/s the agent feels stalled between tool calls</td><td>${CANONICAL_STACK.throughput[0].tps} tok/s at 14K</td></tr>
+  </tbody>
+</table>
+
+<h2>The stack</h2>
+<table>
+  <tbody>
+    <tr><th>Card</th><td>1x RTX 3090 24 GB</td></tr>
+    <tr><th>Model</th><td>${CANONICAL_STACK.model}, ${CANONICAL_STACK.quant}</td></tr>
+    <tr><th>Engine</th><td>${CANONICAL_STACK.engine} with ${CANONICAL_STACK.profiles}</td></tr>
+    <tr><th>VRAM</th><td>${CANONICAL_STACK.vram} (${CANONICAL_STACK.vramDetail})</td></tr>
+    <tr><th>Concurrency</th><td>${CANONICAL_STACK.gate}</td></tr>
+    <tr><th>Specialty</th><td>${CANONICAL_STACK.specialtyContext}</td></tr>
+  </tbody>
+</table>
+
+<h2>Registration</h2>
+<pre><code>npx -y mcp-castor install</code></pre>
+<p>The installer writes the MCP entry and points the worker at your endpoint. Any OpenAI-compatible server works — llamAmpere, llama.cpp, vLLM, SGLang — because the worker speaks one wire contract and does not care which engine answers.</p>
+<p>What changes the moment the loop runs locally: nothing in the agent's behaviour, and everything in the bill. Tool calls stop being billed per token. Over ${LEDGER.days} days the bench logged ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls at ${LEDGER.toolSuccessPct}% success on this configuration.</p>
+
+<h2>Why the context horizon matters more than the score</h2>
+<p>A coding turn is not a question. It is a system prompt, a tool schema, a repository map, the last few diffs and a test failure, stacked. That stack crosses 40K tokens before the model has said anything. On a 32K window the harness starts truncating and the agent forgets the file it edited two turns ago.</p>
+<p>At ${CANONICAL_STACK.dailyContext} tokens the stack stays intact. Recall is the test, not vibes: ${CANONICAL_STACK.multiNeedle.score} needle recall at 92K means a fact planted deep in the prompt is still retrieved when the turn arrives. That is the difference between an agent that finishes a refactor and one that repeats itself until you kill it.</p>
+
+<h2>Throughput across the turn</h2>
+<table>
+  <thead><tr><th>Context</th><th>Decode</th><th>What it feels like</th></tr></thead>
+  <tbody>
+    <tr><td>14K</td><td>${CANONICAL_STACK.throughput[0].tps} tok/s</td><td>Immediate</td></tr>
+    <tr><td>58K</td><td>${CANONICAL_STACK.throughput[1].tps} tok/s</td><td>Immediate</td></tr>
+    <tr><td>92K</td><td>${CANONICAL_STACK.throughput[2].tps} tok/s</td><td>Still faster than reading the diff</td></tr>
+    <tr><td>209K</td><td>${CANONICAL_STACK.throughput[3].tps} tok/s</td><td>Usable, and where KV eviction starts to show</td></tr>
+  </tbody>
+</table>
+<p>Prefill is what the agent feels first, because every tool call ends with a new block appended to a long prompt. On this stack prefill runs ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s at ${CANONICAL_STACK.prefill.at}, and a warm-cache turn-1 lands at ${CANONICAL_STACK.cachedPrefill.ttft}.</p>
+
+<h2>Where it breaks</h2>
+<p><strong>Refactors that span a whole module.</strong> The agent will still call tools correctly and still recall facts, but it will propose edits that conflict with each other across files. That is a planning limit, not a serving limit, and it is the reason hybrid mode exists: keep the architect in the cloud, run the hands locally.</p>
+<p><strong>Two developers on one card.</strong> TaskGate serialises at N=1. A second concurrent session evicts KV state and the first developer's cache hit rate collapses. One person per 24 GB card is the rule; 48 GB is where two becomes viable.</p>
+<p><strong>Prompts that inject noise at the top.</strong> A timestamp in the system prompt, a shuffled file list, a fresh session id — any of them turns a 96% cache hit into a 0% one and multiplies the cost of every turn.</p>
+<p><strong>Work that needs full precision.</strong> 4.6 bits is what fits a 500K window in 21 GiB. If the task needs more, it needs a bigger card.</p>
+
+<h2>Method</h2>
+<p>Tool-JSON validity, needle recall and prefill figures come from the canonical-stack harness; turn counts and cache behaviour come from <code>castor stats</code> over the local telemetry ledger. Both are written into <code>src/data/ledger.json</code> at build time and read from there by this page.</p>
+<p>The agent used for the ledger window is Claude Code against a local endpoint with TaskGate N=1, 24 GB VRAM and a ${CANONICAL_STACK.dailyContext}-token window. The same registration works for Cursor, Codex and OpenCode over standard MCP config.</p>
+`,
+  },
 ];
 
 export function getNote(slug: string): Note | undefined {
@@ -525,6 +592,7 @@ export const CLUSTER_OF: Record<string, ClusterSlug> = {
   '24gb-sweet-spot': 'hardware',
   'contamination-free-repo-benchmarks': 'agents',
   'vendor-vs-independent': 'agents',
+  'claude-code-local-model': 'agents',
 };
 
 export const clusterOf = (slug: string): ClusterSlug => CLUSTER_OF[slug] ?? 'engines';

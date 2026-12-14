@@ -29,7 +29,7 @@ export const SITE = {
   /** Responsible disclosure only. Also published in /.well-known/security.txt. */
   securityEmail: 'security@usecastor.dev',
   founder: {
-    name: 'Muhammad Abdullah Ali',
+    name: 'Abdullah Ali',
     role: 'Founder & inference engineer',
     slug: 'abdullah',
   },
