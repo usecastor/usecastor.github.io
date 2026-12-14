@@ -35,23 +35,78 @@ const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
 const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 
 const organization = {
-  '@type': 'Organization',
-  name: SITE.legalName,
+  '@type': ['Organization', 'ProfessionalService'],
+  '@id': `${siteUrl}/#organization`,
+  name: SITE.orgName,
+  alternateName: [SITE.name],
+  /**
+   * Disambiguation is deliberate. A bare "Castor Technologies" resolves in
+   * search and LLMs to a liquidated Tel Aviv 3D-printing company and a
+   * Canadian IT firm. This field tells the crawler which entity we are not.
+   */
+  disambiguatingDescription:
+    'Independent private-LLM infrastructure studio (usecastor.dev) building the open-source mcp-castor MCP runtime. Unrelated to Castor EDC (clinical trials), Castor Technologies Ltd (Tel Aviv, 3D-printing software), Castor Technology Corp (Canada), or the star Alpha Geminorum.',
   url: siteUrl,
-  logo: `${siteUrl}${base}/assets/logo.svg`,
-  sameAs: [SITE.github, SITE.npm],
+  logo: {
+    '@type': 'ImageObject',
+    url: `${siteUrl}${base}/assets/logo.svg`,
+    width: 64,
+    height: 64,
+  },
+  image: `${siteUrl}${base}/assets/og-card.png`,
+  description: SITE.description,
+  foundingDate: '2026',
+  founder: {
+    '@type': 'Person',
+    '@id': `${siteUrl}/about/#${SITE.founder.slug}`,
+    name: SITE.founder.name,
+    jobTitle: SITE.founder.role,
+    url: `${siteUrl}/about/`,
+  },
   email: SITE.email,
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      email: SITE.email,
+      url: SITE.bookingUrl,
+      availableLanguage: ['en'],
+    },
+    {
+      '@type': 'ContactPoint',
+      contactType: 'security',
+      email: SITE.securityEmail,
+      url: `${siteUrl}/security/`,
+    },
+  ],
+  sameAs: [SITE.github, SITE.npm, SITE.bookingUrl],
+  knowsAbout: [
+    'LLM inference optimization',
+    'vLLM',
+    'SGLang',
+    'llama.cpp',
+    'KV cache reuse',
+    'sparse mixture-of-experts models',
+    'Model Context Protocol',
+    'air-gapped AI deployment',
+  ],
+  areaServed: 'Worldwide',
 };
 
 const website = {
   '@type': 'WebSite',
+  '@id': `${siteUrl}/#website`,
   name: SITE.name,
+  alternateName: SITE.orgName,
   url: siteUrl,
   description: SITE.description,
+  publisher: { '@id': `${siteUrl}/#organization` },
+  inLanguage: 'en',
 };
 
 const software = {
   '@type': 'SoftwareApplication',
+  '@id': `${siteUrl}/#software`,
   name: 'Castor',
   alternateName: 'mcp-castor',
   applicationCategory: 'DeveloperApplication',
@@ -63,6 +118,8 @@ const software = {
     'Open-source MCP execution layer and private LLM deployment infrastructure. Frontier reasoning in the cloud or full local execution inside a sandbox.',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   codeRepository: SITE.github,
+  downloadUrl: SITE.npm,
+  author: { '@id': `${siteUrl}/#organization` },
 };
 
 const graph: Record<string, unknown>[] = [organization, website, software];
@@ -95,6 +152,7 @@ const meta: Array<Record<string, string>> = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="alternate" type="application/rss+xml" title="Castor field notes" href={`${siteUrl}/rss.xml`} />
     <link rel="icon" type="image/svg+xml" href={`${base}/assets/favicon.svg`} />
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}/favicon-32x32.png`} />
     <link rel="icon" type="image/png" sizes="16x16" href={`${base}/favicon-16x16.png`} />

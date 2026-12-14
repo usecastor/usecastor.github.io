@@ -28,8 +28,8 @@ const services = {
 ---
 
 <Layout
-  title="Castor: Local inference at cloud speed"
-  description={`Castor replaces $10k–$50k/month cloud AI bills with tuned 2026 open models and a zero-trust Rust agent runtime — ${decodeTps} tok/s decode and ${cacheHitPct}% KV cache hits proven on a single 24 GB GPU.`}
+  title="Private AI infrastructure without the cloud tax | usecastor"
+  description={`usecastor deploys private LLM stacks on your own GPUs — ${decodeTps} tok/s decode and ${cacheHitPct}% KV cache hits on one 24 GB card, with the cloud bill replaced.`}
   jsonLd={[services]}
 >
   <section class="hero-stage">
@@ -61,8 +61,9 @@ const services = {
         <p class="lede">
           We replace $10k–$50k/month cloud AI bills and legacy GPU stacks with tuned 2026 open
           models and a zero-trust Rust agent runtime — for coding, internal DB analysts, RAG, and
-          document workflows. Proven on real hardware: {decodeTps} tok/s decode and{' '}
-          {cacheHitPct}% KV cache hits even on a single 24 GB card.
+          document workflows. Proven on one 24 GB card: {decodeTps} tok/s token-weighted decode,{' '}
+          {cacheHitPct}% KV-cache hits, and {LEDGER.cachedTokensDisplay} prompt tokens served straight
+          from cache across {LEDGER.days} days.
         </p>
         <div class="btn-row">
           <a class="btn btn--primary" href="/contact/">Start a deployment</a>
@@ -98,7 +99,8 @@ const services = {
         </div>
       </div>
       <p class="band-take">
-        {LEDGER.totalTokensDisplay} tokens, ${LEDGER.netSavingsUsd.toLocaleString('en-US')} net savings.
+        {LEDGER.totalTokensDisplay} tokens processed · {LEDGER.cachedTokensDisplay} served from
+        cache · ${LEDGER.netSavingsUsd.toLocaleString('en-US')} net savings.
         <a class="offer-link" href="/proof/">See the full ledger →</a>
       </p>
     </div>

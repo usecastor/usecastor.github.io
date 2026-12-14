@@ -1,7 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageArt from '../../components/PageArt.astro';
-import { NOTES, getNote } from '../../data/notes';
+import { NOTES, getNote, clusterOf, clusterMeta, readingTime } from '../../data/notes';
+import { SITE } from '../../data/site';
 
 export function getStaticPaths() {
   return NOTES.map((note) => ({ params: { slug: note.slug } }));
@@ -13,16 +14,53 @@ if (!note) {
   throw new Error(`Unknown note: ${slug}`);
 }
 
-const related = NOTES.filter((n) => n.slug !== note.slug).slice(0, 2);
+const siteUrl = 'https://usecastor.dev';
 
-const jsonLd = {
+const cluster = clusterOf(note.slug);
+const hub = clusterMeta(cluster);
+const minutes = readingTime(note.body);
+
+/** Same-category first, then newest of the rest — never a fixed slice. */
+const related = (() => {
+  const same = NOTES.filter((n) => n.slug !== note.slug && n.category === note.category);
+  const rest = NOTES.filter((n) => n.slug !== note.slug && n.category !== note.category);
+  return [...same, ...rest]
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .slice(0, 3);
+})();
+
+const article = {
   '@type': 'Article',
   headline: note.title,
+  description: note.summary,
+  image: `${siteUrl}/assets/og-card.png`,
   datePublished: note.date,
   dateModified: note.date,
-  author: { '@type': 'Organization', name: 'Castor Technologies' },
-  publisher: { '@type': 'Organization', name: 'Castor Technologies' },
-  mainEntityOfPage: `https://usecastor.dev/notes/${note.slug}/`,
+  author: {
+    '@type': 'Person',
+    '@id': `${siteUrl}/about/#${SITE.founder.slug}`,
+    name: SITE.founder.name,
+    jobTitle: SITE.founder.role,
+    url: `${siteUrl}/about/`,
+  },
+  publisher: { '@id': `${siteUrl}/#organization` },
+  isPartOf: { '@id': `${siteUrl}/#website` },
+  mainEntityOfPage: `${siteUrl}/notes/${note.slug}/`,
+};
+
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Field notes', item: `${siteUrl}/notes/` },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: clusterMeta(cluster).title,
+      item: `${siteUrl}/notes/${cluster}/`,
+    },
+    { '@type': 'ListItem', position: 4, name: note.title, item: `${siteUrl}/notes/${note.slug}/` },
+  ],
 };
 ---
 
@@ -30,17 +68,22 @@ const jsonLd = {
   title={`${note.title} | Castor`}
   description={note.summary}
   canonicalPath={`/notes/${note.slug}/`}
-  jsonLd={jsonLd}
+  jsonLd={[article, breadcrumbs]}
 >
   <section class="section section--tight page-hero">
     <div class="wrap narrow">
       <a class="mono small muted" href="/notes/" style="text-decoration:none;">← All field notes</a>
       <div class="row mt-3" style="justify-content:space-between;">
-        <span class="kicker">{note.category} · {note.dateLabel}</span>
-        <span class="mono small muted">{note.reading}</span>
+        <span class="kicker">
+          <a href={`/notes/${cluster}/`} style="text-decoration:none;">{hub.title}</a> · <time datetime={note.date}>{note.dateLabel}</time>
+        </span>
+        <span class="mono small muted">{minutes}</span>
       </div>
       <h1 class="mt-2" style="font-size:clamp(2.1rem,4.2vw,3.4rem);">{note.title}</h1>
       <p class="lede mt-2">{note.summary}</p>
+      <p class="mono small muted mt-2">
+        By <a href="/about/">{SITE.founder.name}</a> · {SITE.founder.role}
+      </p>
     </div>
     <PageArt variant="notes" />
   </section>

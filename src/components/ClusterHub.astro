@@ -1,0 +1,111 @@
+---
+/**
+ * ClusterHub — the indexable landing page for one buyer-intent cluster.
+ * Hub ranks for the category query; posts rank for the long tail; both
+ * route to exactly one service page.
+ */
+import Layout from '../layouts/Layout.astro';
+import PageArt from './PageArt.astro';
+import { clusterMeta, notesIn, readingTime, type ClusterSlug } from '../data/notes';
+
+interface Props {
+  cluster: ClusterSlug;
+}
+
+const { cluster } = Astro.props;
+const meta = clusterMeta(cluster);
+const posts = notesIn(cluster);
+const others = ['cost', 'hardware', 'agents', 'sovereign', 'engines'].filter((c) => c !== cluster) as ClusterSlug[];
+
+const siteUrl = 'https://usecastor.dev';
+const url = `${siteUrl}/notes/${cluster}/`;
+
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Field notes', item: `${siteUrl}/notes/` },
+    { '@type': 'ListItem', position: 3, name: meta.title, item: url },
+  ],
+};
+
+const collection = {
+  '@type': 'CollectionPage',
+  name: meta.h1,
+  url,
+  description: meta.lede,
+  isPartOf: { '@id': `${siteUrl}/#website` },
+  publisher: { '@id': `${siteUrl}/#organization` },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: posts.map((post, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${siteUrl}/notes/${post.slug}/`,
+      name: post.title,
+    })),
+  },
+};
+---
+
+<Layout
+  title={`${meta.title}: measured notes | usecastor`}
+  description={meta.lede.slice(0, 155)}
+  canonicalPath={`/notes/${cluster}/`}
+  jsonLd={[collection, breadcrumbs]}
+>
+  <section class="section section--tight page-hero">
+    <div class="wrap">
+      <p class="mono small muted" style="margin:0 0 .75rem;">
+        <a href="/notes/" style="text-decoration:none;">Field notes</a> / {meta.title}
+      </p>
+      <span class="kicker">{posts.length} article{posts.length === 1 ? '' : 's'} · measured on real hardware</span>
+      <h1 class="mt-2">{meta.h1}</h1>
+      <p class="lede mt-2">{meta.lede}</p>
+      <div class="hero-note mt-3">
+        {meta.queries.map((q) => <span>{q}</span>)}
+      </div>
+    </div>
+    <PageArt variant="notes" />
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="blog-grid">
+        {posts.map((post) => (
+          <a class="blog-card" href={`/notes/${post.slug}/`}>
+            <div class="blog-meta">
+              <span class="blog-cat">{post.category}</span>
+              <span class="mono">{post.dateLabel} · {readingTime(post.body)}</span>
+            </div>
+            <h2 class="card-title">{post.title}</h2>
+            <p class="small muted">{post.summary}</p>
+            <span class="blog-card-read">Read article →</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="band-take" style="margin-top:2.5rem;">
+        <a class="offer-link" href={meta.service.href}>{meta.service.label} →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="section-index">Other clusters</span>
+      <div class="grid-2 mt-2">
+        {others.map((slug) => {
+          const o = clusterMeta(slug);
+          return (
+            <a class="card band-card" href={`/notes/${slug}/`}>
+              <span class="card-kicker">{notesIn(slug).length} articles</span>
+              <h3 class="card-title">{o.h1}</h3>
+              <p class="small">{o.lede}</p>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</Layout>

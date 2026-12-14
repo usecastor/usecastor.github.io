@@ -347,3 +347,89 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
 export function getNote(slug: string): Note | undefined {
   return NOTES.find((note) => note.slug === slug);
 }
+
+/* ------------------------------------------------------------------ *
+ * Clusters
+ *
+ * Buyer-intent grouping, not internal taxonomy. Hubs live at
+ * /notes/{cluster}/ and are indexable pages in their own right; posts stay
+ * at /notes/{slug}/ so no URL churn and no redirect debt on a static host.
+ * ------------------------------------------------------------------ */
+
+export const CLUSTERS = [
+  {
+    slug: 'cost',
+    title: 'Inference cost',
+    h1: 'What private inference actually costs',
+    lede: 'Metered economics: what a self-hosted token costs against the API list price, where the break-even sits, and why KV cache — not model size — decides the bill.',
+    queries: ['self hosted llm cost', 'llm cost per million tokens', 'self host llm break even'],
+    service: { href: '/services/inference/', label: 'Scope a Private AI X-ray' },
+  },
+  {
+    slug: 'hardware',
+    title: 'Hardware fit',
+    h1: 'Which GPU runs which model, measured',
+    lede: 'VRAM math, quantisation, context length and measured throughput per card — as run, with the config published, not estimated from a spec sheet.',
+    queries: ['run 35b on 24gb', 'qwen3 30b rtx 3090 tokens per second', 'kv cache sizing'],
+    service: { href: '/deployments/', label: 'See the deployment atlas' },
+  },
+  {
+    slug: 'agents',
+    title: 'Local coding agents',
+    h1: 'Coding agents on local models',
+    lede: 'What actually happens when Claude Code, Codex or OpenCode point at a local endpoint: which model survives a real repo, at what context, and where it breaks.',
+    queries: ['claude code local llm', 'self-hosted coding agent', 'local model for coding agent'],
+    service: { href: '/services/hybrid/', label: 'Plan a hybrid rollout' },
+  },
+  {
+    slug: 'sovereign',
+    title: 'Sovereign deployment',
+    h1: 'Air-gapped and regulated deployment',
+    lede: 'Reference architectures, egress attestation and audit ledgers for teams that cannot send code or documents out of their own network boundary.',
+    queries: ['air-gapped llm coding agent', 'air gapped ai coding assistant', 'sovereign ai deployment'],
+    service: { href: '/services/sovereign/', label: 'Scope a sovereign pilot' },
+  },
+  {
+    slug: 'engines',
+    title: 'Engines & method',
+    h1: 'Engines, sandboxes and how we measure',
+    lede: 'Serving-engine choices, the sandbox that confines an agent, and the measurement method behind every number we publish.',
+    queries: ['llama.cpp vs vllm', 'mcp server sandbox', 'vllm vs sglang'],
+    service: { href: '/security/', label: 'Read the security model' },
+  },
+] as const;
+
+export type ClusterSlug = (typeof CLUSTERS)[number]['slug'];
+
+/** Which hub each existing post belongs to. */
+export const CLUSTER_OF: Record<string, ClusterSlug> = {
+  'castor-v2-architecture': 'engines',
+  'inside-castor-sandbox': 'engines',
+  'inference-engines-2026': 'engines',
+  'cutting-enterprise-gpu-waste': 'cost',
+  'peak-vs-average': 'cost',
+  'prefix-caching-multiplier': 'hardware',
+  'sparse-moe-memory-math': 'hardware',
+  '24gb-sweet-spot': 'hardware',
+  'contamination-free-repo-benchmarks': 'agents',
+  'vendor-vs-independent': 'agents',
+};
+
+export const clusterOf = (slug: string): ClusterSlug => CLUSTER_OF[slug] ?? 'engines';
+
+export const clusterMeta = (slug: ClusterSlug) =>
+  CLUSTERS.find((c) => c.slug === slug) ?? CLUSTERS[CLUSTERS.length - 1];
+
+export const notesIn = (cluster: ClusterSlug) =>
+  NOTES.filter((n) => clusterOf(n.slug) === cluster).sort((a, b) => (a.date < b.date ? 1 : -1));
+
+/** Words per minute at 220 wpm, floored at 2. Replaces hand-written estimates. */
+export const readingTime = (body: string) => {
+  const words = body
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean).length;
+  return `${Math.max(2, Math.round(words / 220))} min`;
+};

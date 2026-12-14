@@ -1,0 +1,6 @@
+Contact: mailto:security@usecastor.dev
+Contact: https://usecastor.dev/security/
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://usecastor.dev/.well-known/security.txt
+Policy: https://usecastor.dev/security/

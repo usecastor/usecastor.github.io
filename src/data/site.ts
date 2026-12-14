@@ -10,12 +10,29 @@
 import ledgerData from './ledger.json';
 
 export const SITE = {
+  /** Product name — the runtime people install. Never used alone as the company entity. */
   name: 'Castor',
-  legalName: 'Castor Technologies',
+  /**
+   * Company / entity name. Use this wherever the *organisation* is named
+   * (schema, footer, copyright, titles). "Castor Technologies" is deliberately
+   * NOT used: it collides with Castor Technologies Ltd (Tel Aviv, in
+   * liquidation since Jul 2025) and Castor Technologies Inc (Canada).
+   */
+  orgName: 'usecastor',
   tagline: 'Private LLM infrastructure without the cloud tax.',
   description:
     'We rescue $10k–$50k/month cloud AI bills, upgrade legacy GPU stacks (A100, H100, L40S, workstations), and deploy private AI agents for coding, internal DB/RAG, and document workflows — measured on your real hardware.',
-  email: 'abdullah@usecastor.dev',
+  /** Canonical entity + sales mailbox. Role address, not a person. */
+  email: 'contact@usecastor.dev',
+  /** Founder mailbox — bylines, about page, direct correspondence. */
+  founderEmail: 'abdullah@usecastor.dev',
+  /** Responsible disclosure only. Also published in /.well-known/security.txt. */
+  securityEmail: 'security@usecastor.dev',
+  founder: {
+    name: 'Muhammad Abdullah Ali',
+    role: 'Founder & inference engineer',
+    slug: 'abdullah',
+  },
   github: 'https://github.com/usecastor/castor',
   npm: 'https://www.npmjs.com/package/mcp-castor',
   bookingUrl: 'https://cal.com/muhammad-abdullah-ali-castor/review',
@@ -75,6 +92,42 @@ export interface CounterfactualTier {
 }
 
 export const TOOL_DISTRIBUTION = ledgerData.toolDistribution;
+
+/**
+ * Token composition of the cumulative ledger. The headline "8.90B tokens" is
+ * ~99% prompt tokens, not generated tokens — publishing the split is what
+ * makes the number defensible. 8.49B of 8.80B prompt tokens were cache reads.
+ */
+export const TOKEN_MIX = {
+  total: LEDGER.totalTokens,
+  prompt: LEDGER.promptTokens,
+  cached: LEDGER.cachedTokens,
+  completion: LEDGER.completionTokens,
+  cacheHitPct: LEDGER.cacheHitPct,
+  promptSharePct: Number(((LEDGER.promptTokens / LEDGER.totalTokens) * 100).toFixed(1)),
+  generatedSharePct: Number(((LEDGER.completionTokens / LEDGER.totalTokens) * 100).toFixed(1)),
+} as const;
+
+/**
+ * The two KV-hit figures answer different questions and must never be shown
+ * side by side without these labels:
+ *  - cumulative: every engine, every session, the whole window (LEDGER).
+ *  - v2: only llama.cpp-timed sessions after the v2 cutoff (V2_ENGINE_COHORT).
+ */
+export const CACHE_COHORT = {
+  cumulative: {
+    label: `${LEDGER.days}-day cumulative, all engines`,
+    pct: LEDGER.cacheHitPct,
+    detail: `${LEDGER.cachedTokensDisplay} cached of ${(LEDGER.cacheEligibleTokens / 1e9).toFixed(2)}B eligible`,
+  },
+  v2: V2_ENGINE_COHORT
+    ? {
+        label: `v2 engine cohort, ${V2_ENGINE_COHORT.sessions} sessions since ${V2_ENGINE_COHORT.cutoff.slice(0, 10)}`,
+        pct: V2_ENGINE_COHORT.cacheHitPct,
+        detail: `${V2_ENGINE_COHORT.turns.toLocaleString('en-US')} engine-timed turns`,
+      }
+    : null,
+} as const;
 
 export interface BenchRow {
   model: string;
@@ -406,9 +459,9 @@ export const CLAIMS = [
   },
   {
     id: 'cache',
-    claim: `${LEDGER.cacheHitPct}% of cache-eligible prompt tokens served from KV cache`,
+    claim: `${CACHE_COHORT.v2 ? CACHE_COHORT.v2.pct : CACHE_COHORT.cumulative.pct}% KV cache hits on the v2 engine cohort; ${CACHE_COHORT.cumulative.pct}% across the full ${LEDGER.days}-day cumulative ledger`,
     source: 'castor stats',
-    method: 'Engine-reported cache-read tokens over cache-eligible prompt tokens',
+    method: `Two cohorts, two questions. v2 = llama.cpp-timed sessions after 5 Dec 2026 (${CACHE_COHORT.v2?.detail ?? 'n/a'}). Cumulative = every engine across ${LEDGER.days} days (${CACHE_COHORT.cumulative.detail}). Engine-reported cache-read tokens over cache-eligible prompt tokens.`,
     measuredAt: SITE.updated,
     confidence: 'Measured locally',
   },
