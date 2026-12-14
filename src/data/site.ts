@@ -227,6 +227,10 @@ export const CANONICAL_STACK = {
   model: 'Qwen4-35B-A3B',
   quant: 'ATX-24GB-4.6bpw',
   engine: 'llamAmpere',
+  engineBuild: 'llamAmpere v0.8.1.2-win-patched',
+  /** Controlled bench run. Separate from the ledger, which is production traffic. */
+  measuredAt: '2026-12-07',
+  measuredAtLabel: '7 December 2026',
   profiles: 'MTP speculative decode + engram-q8_0 PLE sidecar',
   gpu: '1× RTX 3090 24 GB, native Windows',
   dailyContext: '500,224',
@@ -438,7 +442,7 @@ export const CLAIMS = [
     claim: `${CANONICAL_STACK.throughput[0].tps} tok/s decode at 14K context`,
     source: 'castor bench',
     method: `Qwen4-35B-A3B ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar on llamAmpere (MTP speculative decode, sjkvarn4 KV, QSA CLOCK host KV paging), 1× RTX 3090, native Windows, ${CANONICAL_STACK.vram} VRAM`,
-    measuredAt: SITE.updated,
+    measuredAt: CANONICAL_STACK.measuredAt,
     confidence: 'Measured locally',
   },
   {
@@ -446,7 +450,7 @@ export const CLAIMS = [
     claim: `${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at} · ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT · ${CANONICAL_STACK.multiNeedle.score} needle recall · ${CANONICAL_STACK.toolJson}`,
     source: 'castor bench',
     method: 'Test-K harness on the canonical llamAmpere stack: prefill throughput, warm-cache turn-1 TTFT, needle recall, and tool-JSON validity at 92K context',
-    measuredAt: SITE.updated,
+    measuredAt: CANONICAL_STACK.measuredAt,
     confidence: 'Measured locally',
   },
   {

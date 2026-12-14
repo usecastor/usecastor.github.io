@@ -135,6 +135,10 @@ const services = {
         Benchmarked from a single 24 GB card up to multi-GPU VPC clusters. The 3090 floor proves the
         craft; the same runtime, prompts, and caches scale to A100, H100, and L40S fleets.
       </p>
+      <p class="mono small muted">
+        Controlled bench: {CANONICAL_STACK.measuredAtLabel} · {CANONICAL_STACK.engineBuild} ·
+        {' '}{CANONICAL_STACK.model} {CANONICAL_STACK.quant} · 1× RTX 3090
+      </p>
       <div class="band-cards">
         <a class="card band-card" href="/deployments/">
           <span class="card-kicker">Deployment atlas</span>

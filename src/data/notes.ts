@@ -360,6 +360,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 llamAmpere engine cohort alone — 
 
 <h2>Method</h2>
 <p>All figures are measured on one RTX 3090 running ${CANONICAL_STACK.engine} on native Windows with ${CANONICAL_STACK.profiles}. Throughput is decode tokens per second at the stated context after warm-up, prefilling from a cached prefix. VRAM figures are engine-reported at runtime, not estimated from parameter counts.</p>
+<p>The controlled bench behind these numbers was run on ${CANONICAL_STACK.measuredAtLabel} against ${CANONICAL_STACK.engineBuild}. Production traffic from the ledger is a separate dataset and is dated separately — when the engine moves, both get re-run and the dates move with them.</p>
 <p>The canonical stack, its context, VRAM and throughput are written into the page from <code>src/data/site.ts</code> so that a re-measurement updates every mention at once.</p>
     `,
   },
