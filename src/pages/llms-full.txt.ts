@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, SWE_REBENCH, COUNTERFACTUAL_TIERS, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -11,9 +11,9 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('## 1. Product');
   lines.push('');
-  lines.push('Castor is an in-process agent microkernel written in Rust. It exposes three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease), and `castor_server` (engine lifecycle). Filesystem, shell, AST, and web tools are internal to the worker loop.');
+  lines.push('Castor is an agent runtime written in Rust. It exposes three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease, including `castor_task(action="wait")`), and `castor_server` (engine lifecycle). The coworker loop exposes ten tools: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute, finish. Filesystem, shell, AST, and web tools are internal to the worker loop. Every completion is a receipt: a deterministic workspace diff plus command-completion records. Headless operation runs through `castor run`; `castor gc` reclaims state. Session hygiene: `reasoning_effort="high"` with KV-warm sessions keeps prefix-cache hit rates high.');
   lines.push('');
-  lines.push('Architecture at v2.0.0: a backend-agnostic OpenAI wire contract (llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API), a flat `config.json` parsed with `deny_unknown_fields` plus per-request `extra_body`, native Windows and POSIX support (zero WSL), a FIFO `TaskGate` (`N=1` default), Job Object / POSIX process-tree kill with a 2s drain, refusal of `nohup` / `setsid` / `disown` escapes, streaming bounded salvage (KV-invariant), and an 85% observation mask. State lives under `~/.castor`.');
+  lines.push('Architecture at v2.0.0: an OpenAI-compatible wire contract (Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata) for local serving on a single 24 GB GPU, a flat `config.json` parsed with `deny_unknown_fields` plus per-request `extra_body`, native Windows and POSIX support (zero WSL), a FIFO `TaskGate` (`N=1` default), Job Object / POSIX process-tree kill with a 2s drain, refusal of `nohup` / `setsid` / `disown` escapes, and streaming bounded salvage (KV-invariant). State lives under `~/.castor`.');
   lines.push('');
   lines.push(`## 2. Ledger (${LEDGER.days} days)`);
   lines.push('');
@@ -63,9 +63,13 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('Repo-level coding suites (contamination-free, original tasks):');
   for (const row of REPO_BENCHMARKS) {
-    lines.push(`- ${row.suite} (${row.harness}): ${row.qwen4.toFixed(1)}% — ${row.detail}${row.peerBand !== '—' ? `; peer band ${row.peerBand}% (${row.peers})` : ''}`);
+    lines.push(`- ${row.suite} (${row.harness}): ${row.qwen4.toFixed(1)}%. ${row.detail}${row.peerBand !== '—' ? `; peer band ${row.peerBand}% (${row.peers})` : ''}`);
     for (const c of row.comparators) lines.push(`  - ${c.model}: ${c.score.toFixed(1)}%`);
   }
+  lines.push('');
+  lines.push(`Delegation benchmarks (${SWE_REBENCH.suite}, ${SWE_REBENCH.harness}, ${SWE_REBENCH.subset}, seed ${SWE_REBENCH.seed}):`);
+  lines.push(`- castor-delegation: ${SWE_REBENCH.delegation.castorScore}/10, matching ${SWE_REBENCH.delegation.baseline} (${SWE_REBENCH.delegation.baselineScore}/10), with ${SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens (${SWE_REBENCH.delegation.cloudPromptTokens.castor} vs ${SWE_REBENCH.delegation.cloudPromptTokens.baseline}), ${SWE_REBENCH.delegation.cloudOutputTokens.reductionPct}% fewer cloud output tokens (${SWE_REBENCH.delegation.cloudOutputTokens.castor} vs ${SWE_REBENCH.delegation.cloudOutputTokens.baseline}), and ${SWE_REBENCH.delegation.localSharePct}% of total prompt volume executed locally (${SWE_REBENCH.delegation.localPromptVolume} local prompt tokens at a ${SWE_REBENCH.delegation.localPrefixCacheHitPct}% prefix-cache hit rate).`);
+  lines.push(`- castor-local: ${SWE_REBENCH.local.castorScore}/10 vs ${SWE_REBENCH.local.baseline} ${SWE_REBENCH.local.baselineScore}/10 on the identical local model, with ${SWE_REBENCH.local.localPromptTokens.reductionPct}% fewer local prompt tokens (${SWE_REBENCH.local.localPromptTokens.castor} vs ${SWE_REBENCH.local.localPromptTokens.baseline}).`);
   lines.push('');
   lines.push('## 4. Deployment atlas');
   lines.push('');
@@ -89,7 +93,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('## 6. Security model');
   lines.push('');
-  lines.push('Five path layers: canonical root, symlink realpath, out-of-tree refusal, traversal normalisation, binary sniff. Lexical shell scanner with a dead-man fuse on all platforms. Linux 5.13+ Landlock confinement for shell children. 27-grammar tree-sitter AST gate before writes. 137 sandbox vectors: 123 blocked, 14 allowed.');
+  lines.push('Four-stage OS confinement: Linux Landlock v7 + seccomp, Windows restricted tokens + Job Objects, macOS Seatbelt, and environment scrubbing, plus a lexical shell scanner and a `sandbox_level` policy knob. Five path layers: canonical root, symlink realpath, out-of-tree refusal, traversal normalisation, binary sniff. 27-grammar tree-sitter AST gate before writes. 137 sandbox vectors: 123 blocked, 14 allowed.');
   lines.push('');
   lines.push('Default build: no phone-home analytics, no auto-updater, loopback-only ports. `web_search` and `web_fetch` are part of the lean tool core. The sovereign pilot delivers a build with outbound web tools excluded, a hash-chained audit ledger, a local orchestrator, SSO/SAML, and an egress attestation.');
   lines.push('');

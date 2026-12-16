@@ -10,11 +10,11 @@ const faq = [
   },
   {
     q: 'Which engines do you tune?',
-    a: 'llamAmpere, llama.cpp, Strata, vLLM, SGLang, and TensorRT-LLM — all behind one backend-agnostic OpenAI wire contract — with custom quantization, prefix caching, continuous batching, and speculative decoding matched to your GPU fleet and workload.',
+    a: 'Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, and Strata, all behind one OpenAI-compatible wire contract, with custom quantization, prefix caching, continuous batching, and speculative decoding matched to your GPU fleet and workload.',
   },
   {
     q: 'How do you measure quality at the new settings?',
-    a: 'A 30-task slice of your repository, or a public suite such as SWE-bench Verified or Terminal-Bench. We run the same tasks before and after, with the same harness, and publish the raw results. A speed-up that breaks the tests is not a result.',
+    a: 'A 30-task slice of your repository, or a public suite such as SWE-bench Verified. We run the same tasks before and after, with the same harness, and publish the raw results.',
   },
   {
     q: 'What counts as “beating the baseline”?',
@@ -39,7 +39,7 @@ const service = {
   '@type': 'Service',
   name: 'Castor inference deployment tuning',
   serviceType: 'LLM inference optimisation',
-  provider: { '@type': 'Organization', name: 'Castor Technologies' },
+  provider: { '@type': 'Organization', name: 'usecastor' },
   areaServed: 'Worldwide',
   offers: [
     { '@type': 'Offer', name: 'Private AI X-ray', price: '3500', priceCurrency: 'USD' },
@@ -107,8 +107,8 @@ const service = {
           <span class="card-kicker">03</span>
           <h3 class="card-title">The concurrency</h3>
           <p class="small">
-            Speculative decoding wins below ~8 concurrent users; plain batching wins above it. The
-            crossover is workload-specific, not a product feature.
+            Speculative decoding wins below ~8 concurrent users; plain batching wins above it.
+            The crossover point depends on your workload.
           </p>
         </div>
       </div>
@@ -123,8 +123,8 @@ const service = {
           <h2>X-ray, sprint, retainer.</h2>
         </div>
         <p class="section-lede">
-          Start small. The X-ray is a measurement, not a migration. The sprint is the migration.
-          The retainer keeps it current when models and drivers move.
+          Start small. The X-ray measures your baseline. The sprint implements the migration.
+          The retainer keeps the stack current as models and drivers move.
         </p>
       </div>
       <ServiceCards ids={['xray', 'sprint', 'retainer']} />
@@ -135,7 +135,7 @@ const service = {
     <div class="wrap split">
       <div class="split-copy">
         <span class="section-index">What you get</span>
-        <h2>A dossier, not a slide.</h2>
+        <h2>The deliverable is a working dossier.</h2>
         <p class="section-lede">
           The X-ray report is written to be handed to the engineer who has to run it on Monday.
         </p>
@@ -161,7 +161,7 @@ const service = {
           </div>
           <div class="step">
             <h3>Candidates</h3>
-            <p>Three stacks chosen for your card, context, and concurrency — not a generic list.</p>
+            <p>Three stacks chosen for your card, context, and concurrency.</p>
           </div>
           <div class="step">
             <h3>Quality</h3>

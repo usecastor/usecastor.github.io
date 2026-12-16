@@ -120,7 +120,8 @@ function formatFullDateLabel(ms) {
 }
 
 // Live v2 engine cohort: finalized sessions in ~/.castor/sessions whose
-// dispatch events are timed by llamAmpere (llama.cpp engine-timed) on/after the cutoff.
+// dispatch events are engine-timed (llamAmpere or Seppia, timing_source
+// "llama.cpp" or "seppia") on/after the cutoff.
 // Pure engine-reported throughput — no backfill calibration, no wall clock.
 const V2_ENGINE_CUTOFF = '2026-12-05T00:00:00Z';
 const V2_DECODE_P95_MIN_TOKENS = 64;
@@ -186,7 +187,7 @@ function buildV2EngineCohort() {
       (e) =>
         e.type === 'dispatch' &&
         (e.timestamp || '') >= V2_ENGINE_CUTOFF &&
-        e.metrics?.timing_source === 'llama.cpp',
+        ['llama.cpp', 'seppia'].includes(e.metrics?.timing_source ?? ''),
     );
     if (v2Turns.length === 0) continue;
 
@@ -220,7 +221,7 @@ function buildV2EngineCohort() {
 
   return {
     cutoff: V2_ENGINE_CUTOFF,
-    engine: 'llamAmpere (llama.cpp engine-timed)',
+    engine: 'llamAmpere / Seppia (engine-timed)',
     sessions: agg.sessions,
     turns: agg.turns,
     totalTokens: agg.promptTokens + agg.completionTokens,

@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
 import LedgerTabs from '../components/LedgerTabs.astro';
-import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, QWEN_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, CLAIMS } from '../data/site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, QWEN_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, SWE_REBENCH, CLAIMS } from '../data/site';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 const v2 = V2_ENGINE_COHORT;
@@ -20,7 +20,7 @@ const stats = [
 ---
 
 <Layout
-  title={`Proof — the ${LEDGER.days}-day ledger, benchmarks, and method | Castor`}
+  title={`Proof: the ${LEDGER.days}-day ledger, benchmarks, and method | Castor`}
   description={`The ${LEDGER.days}-day ledger: ${LEDGER.totalTokensDisplay} tokens processed, $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud counterfactual vs $${LEDGER.electricityUsd.toFixed(2)} local, and the method behind every number.`}
   canonicalPath="/proof/"
 >
@@ -61,7 +61,7 @@ const stats = [
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
-          <span class="section-index">01 — Ledger</span>
+          <span class="section-index">01 · Ledger</span>
           <h2>What {LEDGER.totalTokensDisplay} tokens look like.</h2>
         </div>
         <p class="section-lede">
@@ -79,7 +79,7 @@ const stats = [
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
-          <span class="section-index">02 — Cost</span>
+          <span class="section-index">02 · Cost</span>
           <h2>Cloud cost comparison.</h2>
         </div>
         <p class="section-lede">
@@ -124,7 +124,7 @@ const stats = [
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
-          <span class="section-index">03 — Benchmarks</span>
+          <span class="section-index">03 · Benchmarks</span>
           <h2>Independent first. Vendor second.</h2>
         </div>
         <p class="section-lede">
@@ -204,13 +204,13 @@ const stats = [
               <tr><td>Multi-needle recall</td><td class="num">{CANONICAL_STACK.multiNeedle.score} @ {CANONICAL_STACK.multiNeedle.at}</td></tr>
             </tbody>
           </table>
-          <p class="small muted mt-1">Engine-reported, {SITE.updatedLabel}. Streaming bounded salvage (KV-invariant) under the 85% observation mask.</p>
+          <p class="small muted mt-1">Engine-reported, {SITE.updatedLabel}. Streaming bounded salvage (KV-invariant).</p>
         </div>
         <div>
           <h3>One wire contract, every backend</h3>
           <p class="small muted mt-1">
-            One backend-agnostic OpenAI wire contract across llamAmpere, llama.cpp, Strata, vLLM,
-            SGLang, or any OpenAI API. Engine swaps are a <code>config.json</code> change.
+            One OpenAI-compatible wire contract across Seppia, llama.cpp, llamAmpere, vLLM, SGLang,
+            LM Studio, Ollama, and Strata. Engine swaps are a <code>config.json</code> change.
           </p>
           <p class="small muted mt-1">
             Cached prefill grew {CANONICAL_STACK.cachedPrefill.growth}: the prefix stays resident
@@ -226,7 +226,7 @@ const stats = [
           <h2>Fresh repository suites built from real tasks.</h2>
         </div>
         <p class="section-lede">
-          Original, uncontaminated tasks measuring real code generation — none of them appeared in
+          Original, uncontaminated tasks measuring real code generation. None of them appeared in
           public corpora.
         </p>
       </div>
@@ -260,6 +260,36 @@ const stats = [
         ))}
       </div>
 
+      <div class="section-head mt-3">
+        <div class="stack stack--sm">
+          <span class="section-index">Delegation benchmarks</span>
+          <h2>{SWE_REBENCH.suite}: delegation, measured end to end.</h2>
+        </div>
+        <p class="section-lede">
+          {SWE_REBENCH.harness} harness, {SWE_REBENCH.subset}, seed {SWE_REBENCH.seed}. Two runs:
+          Castor delegating to a cloud architect, and Castor alone on the local model.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Run</th><th class="num">Castor</th><th class="num">Baseline</th><th>What it cost</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>castor-delegation<div class="small muted">cloud architect + local coworker</div></td>
+              <td class="num">{SWE_REBENCH.delegation.castorScore}/10</td>
+              <td class="num">{SWE_REBENCH.delegation.baseline} {SWE_REBENCH.delegation.baselineScore}/10</td>
+              <td>Same score, {SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens ({SWE_REBENCH.delegation.cloudPromptTokens.castor} vs {SWE_REBENCH.delegation.cloudPromptTokens.baseline}) and {SWE_REBENCH.delegation.cloudOutputTokens.reductionPct}% fewer cloud output tokens ({SWE_REBENCH.delegation.cloudOutputTokens.castor} vs {SWE_REBENCH.delegation.cloudOutputTokens.baseline}). {SWE_REBENCH.delegation.localSharePct}% of total prompt volume executed locally: {SWE_REBENCH.delegation.localPromptVolume} local prompt tokens at a {SWE_REBENCH.delegation.localPrefixCacheHitPct}% prefix-cache hit rate.</td>
+            </tr>
+            <tr>
+              <td>castor-local<div class="small muted">local model only</div></td>
+              <td class="num">{SWE_REBENCH.local.castorScore}/10</td>
+              <td class="num">{SWE_REBENCH.local.baseline} {SWE_REBENCH.local.baselineScore}/10</td>
+              <td>One more task on the identical local model, with {SWE_REBENCH.local.localPromptTokens.reductionPct}% fewer local prompt tokens ({SWE_REBENCH.local.localPromptTokens.castor} vs {SWE_REBENCH.local.localPromptTokens.baseline}).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="callout mt-3">
         The X-ray measures your workload on your engine, no leaderboard quoting.
       </div>
@@ -270,7 +300,7 @@ const stats = [
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
-          <span class="section-index">04 — Method</span>
+          <span class="section-index">04 · Method</span>
           <h2>How each number is produced.</h2>
         </div>
         <p class="section-lede">
@@ -295,7 +325,7 @@ const stats = [
           <h3>Cost</h3>
           <p class="small muted">
             Cloud: Claude Sonnet 5 list ($2.00/M in, $0.20/M cache read, $2.50/M cache write,
-            $10.00/M out) over engine-reported tokens — the same formula <code>castor stats</code>
+            $10.00/M out) over engine-reported tokens, the same formula <code>castor stats</code>
             bills. Local: {LEDGER.electricityKwh} kWh at ${LEDGER.electricityRateUsdPerKwh}/kWh,
             {LEDGER.powerWatts} W session wall clock.
           </p>
@@ -320,7 +350,7 @@ const stats = [
     <div class="wrap">
       <div class="section-head">
         <div class="stack stack--sm">
-          <span class="section-index">05 — Claims</span>
+          <span class="section-index">05 · Claims</span>
           <h2>Every headline, with its source.</h2>
         </div>
         <p class="section-lede">

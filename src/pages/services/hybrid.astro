@@ -6,7 +6,7 @@ import { SITE, LEDGER } from '../../data/site';
 const faq = [
   {
     q: 'Does my code leave the building?',
-    a: 'The bulk tool output — file reads, grep results, test logs — stays on your machine. The frontier model receives the plan and the short result Castor returns, which can include a diff. If a diff cannot leave, choose the sovereign pilot, where the orchestrator is local too.',
+    a: 'The bulk tool output (file reads, grep results, test logs) stays on your machine. The frontier model receives the plan and the short result Castor returns, which can include a diff. If a diff cannot leave, choose the sovereign pilot, where the orchestrator is local too.',
   },
   {
     q: 'Which clients register with one command?',
@@ -18,7 +18,7 @@ const faq = [
   },
   {
     q: 'How much does it actually save?',
-    a: `It depends on your cache hit rate and your cloud tier. The calculator on the home page uses your numbers. The ${LEDGER.days}-day ledger measured $${LEDGER.localPerMillionUsd.toFixed(4)} per million local tokens against $${LEDGER.cloudPerMillionUsd.toFixed(3)} per million at Claude Sonnet 5 list — ${LEDGER.localMultiple}× lower marginal cost, before hardware amortisation.`,
+    a: `It depends on your cache hit rate and your cloud tier. The calculator on the home page uses your numbers. The ${LEDGER.days}-day ledger measured $${LEDGER.localPerMillionUsd.toFixed(4)} per million local tokens against $${LEDGER.cloudPerMillionUsd.toFixed(3)} per million at Claude Sonnet 5 list: ${LEDGER.localMultiple}× lower marginal cost before hardware amortisation.`,
   },
   {
     q: 'Can we start without a rollout?',
@@ -39,14 +39,14 @@ const service = {
   '@type': 'Service',
   name: 'Castor hybrid deployment rollout',
   serviceType: 'Local AI coding-agent deployment',
-  provider: { '@type': 'Organization', name: 'Castor Technologies' },
+  provider: { '@type': 'Organization', name: 'usecastor' },
   offers: { '@type': 'Offer', price: '12000', priceCurrency: 'USD' },
 };
 ---
 
 <Layout
-  title="Hybrid rollout — frontier brain, local hands | Castor"
-  description="Keep Claude Code, Antigravity, Cursor, or Codex as the architect. Run the file, shell, search, and test loop on your own GPU. Fixed-scope rollout from $12,000."
+  title="Hybrid rollout: frontier brain, local hands | Castor"
+  description="Keep Claude Code, Antigravity, Cursor, or Codex as the architect. Run the file, shell, search, and test loop on your own GPU. Rollout from $12,000."
   canonicalPath="/services/hybrid/"
   jsonLd={[service, faqPage]}
 >
@@ -90,7 +90,7 @@ const service = {
         </div>
         <div class="flow-row">
           <span class="flow-key">Loopback</span>
-          <div class="flow-val"><strong>Engine</strong>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API — one wire contract over <code>127.0.0.1</code>.</div>
+          <div class="flow-val"><strong>Engine</strong>Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, or Strata: one OpenAI-compatible wire contract over <code>127.0.0.1</code>.</div>
         </div>
         <div class="flow-row">
           <span class="flow-key">Local</span>
@@ -196,7 +196,7 @@ const service = {
         <ul class="checklist">
           <li>24 GB VRAM for Qwen4-35B-A3B at 4.6bpw + engram Q8_0 (21.21 GiB on an RTX 3090)</li>
           <li>Node 22+ for the npm shim; native Rust binary underneath</li>
-          <li>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI-compatible <code>/v1</code></li>
+          <li>Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, or any OpenAI-compatible <code>/v1</code></li>
         </ul>
         <div class="btn-row">
           <a class="btn btn--dark" href={SITE.github}>GitHub</a>

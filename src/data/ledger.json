@@ -1,44 +1,44 @@
 {
-  "updated": "2026-12-14",
-  "updatedLabel": "14 December 2026",
+  "updated": "2026-12-16",
+  "updatedLabel": "16 December 2026",
   "source": "~/.castor/telemetry (disk ledger + archived baseline)",
   "ledger": {
     "windowStart": "4 Sep 2026",
-    "windowEnd": "14 Dec 2026",
-    "days": 101,
-    "turns": 105957,
-    "sessions": 1934,
+    "windowEnd": "16 Dec 2026",
+    "days": 103,
+    "turns": 112552,
+    "sessions": 2008,
     "historicalSessions": 432,
-    "tasks": 1097,
-    "toolCalls": 139404,
-    "toolErrors": 3523,
+    "tasks": 1176,
+    "toolCalls": 147049,
+    "toolErrors": 3719,
     "toolSuccessPct": 97.5,
-    "totalTokens": 8895760481,
-    "totalTokensDisplay": "8.90B",
-    "promptTokens": 8804863921,
-    "promptTokensDisplay": "8.80B",
-    "cachedTokens": 8494636723,
-    "cachedTokensDisplay": "8.49B",
-    "cacheEligibleTokens": 8771552477,
-    "cacheHitPct": 96.8,
-    "completionTokens": 90896560,
-    "completionTokensDisplay": "90.90M",
-    "reasoningTokens": 64854196,
-    "reasoningTokensDisplay": "64.85M",
-    "reasoningSharePct": 71.3,
-    "decodeTps": 307.8,
+    "totalTokens": 9408947347,
+    "totalTokensDisplay": "9.41B",
+    "promptTokens": 9316024289,
+    "promptTokensDisplay": "9.32B",
+    "cachedTokens": 9000669816,
+    "cachedTokensDisplay": "9.00B",
+    "cacheEligibleTokens": 9282712845,
+    "cacheHitPct": 97,
+    "completionTokens": 92923058,
+    "completionTokensDisplay": "92.92M",
+    "reasoningTokens": 65303352,
+    "reasoningTokensDisplay": "65.30M",
+    "reasoningSharePct": 70.3,
+    "decodeTps": 313.2,
     "prefillTps": 914,
-    "ingestionTps": 49238,
-    "cloudCounterfactualUsd": 3297.85,
-    "electricityUsd": 13.55,
-    "electricityKwh": 75.28,
+    "ingestionTps": 51609,
+    "cloudCounterfactualUsd": 3431.24,
+    "electricityUsd": 13.96,
+    "electricityKwh": 77.55,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 3284.3,
+    "netSavingsUsd": 3417.28,
     "netSavingsPct": 99.59,
-    "cloudPerMillionUsd": 0.371,
+    "cloudPerMillionUsd": 0.365,
     "localPerMillionUsd": 0.0015,
-    "localMultiple": 247,
+    "localMultiple": 243,
     "gpu": "RTX 3090 24 GB (native Windows)",
     "engine": "llamAmpere",
     "model": "Qwen4-35B-A3B · 4.6bpw + engram Q8_0",
@@ -46,22 +46,22 @@
   },
   "v2EngineCohort": {
     "cutoff": "2026-12-05T00:00:00Z",
-    "engine": "llamAmpere (llama.cpp engine-timed)",
-    "sessions": 94,
-    "turns": 9982,
-    "totalTokens": 1249562418,
-    "promptTokens": 1246678117,
-    "cachedTokens": 1237236392,
-    "cacheHitPct": 99.2,
-    "completionTokens": 2884301,
-    "reasoningSharePct": 19.4,
-    "decodeTps": 302.6,
-    "prefillTps": 3191,
-    "ingestionTps": 421400,
-    "p95DecodeTps": 537.1,
-    "peakDecodeTps": 698.1,
-    "decodeSampleTurns": 8710,
-    "medianTtftMs": 225.2
+    "engine": "llamAmpere / Seppia (engine-timed)",
+    "sessions": 165,
+    "turns": 15935,
+    "totalTokens": 1715820605,
+    "promptTokens": 1710898938,
+    "cachedTokens": 1696354269,
+    "cacheHitPct": 99.1,
+    "completionTokens": 4921667,
+    "reasoningSharePct": 21,
+    "decodeTps": 305.1,
+    "prefillTps": 3287,
+    "ingestionTps": 386611,
+    "p95DecodeTps": 535.6,
+    "peakDecodeTps": 705.3,
+    "decodeSampleTurns": 14286,
+    "medianTtftMs": 212
   },
   "counterfactualTiers": [
     {
@@ -73,7 +73,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 2.5,
       "outPerMillion": 10,
-      "totalUsd": 3297.85
+      "totalUsd": 3431.24
     },
     {
       "id": "flagship-architect",
@@ -84,7 +84,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 5,
       "outPerMillion": 20,
-      "totalUsd": 4902.82
+      "totalUsd": 5068.54
     },
     {
       "id": "heavy-flagship",
@@ -95,64 +95,64 @@
       "readPerMillion": 0.4,
       "writePerMillion": 10,
       "outPerMillion": 40,
-      "totalUsd": 9805.65
+      "totalUsd": 10137.07
     }
   ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 71330,
-      "share": 51.2,
-      "errors": 228
+      "calls": 75982,
+      "share": 51.7,
+      "errors": 311
     },
     {
       "name": "read_file",
-      "calls": 29603,
-      "share": 21.2,
-      "errors": 955
+      "calls": 30354,
+      "share": 20.6,
+      "errors": 964
     },
     {
       "name": "edit_file",
-      "calls": 15678,
-      "share": 11.2,
-      "errors": 1368
+      "calls": 16365,
+      "share": 11.1,
+      "errors": 1453
     },
     {
       "name": "search_code",
-      "calls": 7357,
-      "share": 5.3,
+      "calls": 7489,
+      "share": 5.1,
       "errors": 80
     },
     {
       "name": "write_file",
-      "calls": 3451,
-      "share": 2.5,
-      "errors": 108
+      "calls": 3556,
+      "share": 2.4,
+      "errors": 110
     },
     {
       "name": "list_dir",
-      "calls": 3110,
+      "calls": 3257,
       "share": 2.2,
-      "errors": 66
+      "errors": 69
     },
     {
       "name": "web_search",
-      "calls": 3046,
-      "share": 2.2,
+      "calls": 3080,
+      "share": 2.1,
       "errors": 164
     },
     {
       "name": "web_fetch",
-      "calls": 2729,
-      "share": 2,
-      "errors": 486
+      "calls": 2748,
+      "share": 1.9,
+      "errors": 488
     },
     {
       "name": "other",
-      "calls": 3100,
-      "share": 2.2,
-      "errors": 68
+      "calls": 4218,
+      "share": 2.9,
+      "errors": 80
     }
   ],
-  "sha256": "50f9ca133d377139"
+  "sha256": "b9fe35a28cf7bc0a"
 }

@@ -1,14 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import InferenceStream from '../components/InferenceStream.astro';
-import { SITE, LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, PRICING } from '../data/site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, PRICING, SWE_REBENCH } from '../data/site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const v2 = V2_ENGINE_COHORT;
+const swr = SWE_REBENCH;
 const decodeTps = v2 ? v2.decodeTps : LEDGER.decodeTps;
 const cacheHitPct = v2 ? v2.cacheHitPct : LEDGER.cacheHitPct;
-const effPrefillTps = v2 ? v2.ingestionTps : LEDGER.ingestionTps;
-const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
 
 const engagements = ['review', 'xray', 'sovereign']
   .map((id) => PRICING.find((p) => p.id === id))
@@ -29,7 +28,7 @@ const services = {
 
 <Layout
   title="Private AI infrastructure without the cloud tax | usecastor"
-  description={`usecastor deploys private LLM stacks on your own GPUs — ${decodeTps} tok/s decode and ${cacheHitPct}% KV cache hits on one 24 GB card, with the cloud bill replaced.`}
+  description={`usecastor deploys private LLM stacks on your own GPUs: ${decodeTps} tok/s decode and ${cacheHitPct}% KV cache hits on one 24 GB card, with the cloud bill replaced.`}
   jsonLd={[services]}
 >
   <section class="hero-stage">
@@ -60,7 +59,7 @@ const services = {
         <h1>Private AI without the cloud tax.</h1>
         <p class="lede">
           We replace $10k–$50k/month cloud AI bills and legacy GPU stacks with tuned 2026 open
-          models and a zero-trust Rust agent runtime — for coding, internal DB analysts, RAG, and
+          models and a zero-trust Rust agent runtime for coding, internal DB analysts, RAG, and
           document workflows. Proven on one 24 GB card: {decodeTps} tok/s token-weighted decode,{' '}
           {cacheHitPct}% KV-cache hits, and {LEDGER.cachedTokensDisplay} prompt tokens served straight
           from cache across {LEDGER.days} days.
@@ -108,7 +107,7 @@ const services = {
 
   <section class="section band">
     <div class="wrap">
-      <h2>{CANONICAL_STACK.model} on {CANONICAL_STACK.engine} — our single-GPU floor.</h2>
+      <h2>{CANONICAL_STACK.model} on {CANONICAL_STACK.engine}: our single-GPU floor.</h2>
       <div class="ladder" role="list" aria-label="Throughput by context length">
         {
           CANONICAL_STACK.throughput.map((t) => (
@@ -164,7 +163,14 @@ const services = {
       <h2>Agents run inside a measured perimeter.</h2>
       <p class="section-lede">
         The same runtime powers coding agents, internal DB and RAG analysts, SRE and log triage, and
-        confidential PDF and document workflows — every tool call sandboxed, scoped, and logged.
+        confidential PDF and document workflows. Every tool call is sandboxed, scoped, and logged.
+      </p>
+      <p class="section-lede mt-2">
+        Delegation quality is published too. On {swr.suite} ({swr.harness}, {swr.subset}, seed
+        {swr.seed}), castor-delegation scores {swr.delegation.castorScore}/10 against cloud-only
+        {swr.delegation.baseline}, with {swr.delegation.cloudPromptTokens.reductionPct}% fewer cloud
+        prompt tokens. castor-local scores {swr.local.castorScore}/10 against
+        {swr.local.baseline} on the identical local model.
       </p>
       <div class="control-strip">
         <div class="control-item">

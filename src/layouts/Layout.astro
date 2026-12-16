@@ -114,7 +114,14 @@ const software = {
   license: 'https://www.gnu.org/licenses/agpl-3.0.en.html',
   url: siteUrl,
   description:
-    'Open-source MCP execution layer and private LLM deployment infrastructure. Frontier reasoning in the cloud or full local execution inside a sandbox.',
+    'Open-source MCP execution layer for private LLM deployments: three MCP tools (castor_coworker, castor_task, castor_server) in front of a ten-tool sandboxed coworker. Runs against OpenAI-compatible local engines on a single 24 GB GPU or cloud APIs.',
+  featureList: [
+    'Three MCP tools over stdio: castor_coworker, castor_task, castor_server',
+    'Ten-tool coworker loop: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute, finish',
+    'Deterministic workspace-diff and command-completion receipts',
+    'OS-level confinement: Landlock v7 + seccomp on Linux, restricted tokens + Job Objects on Windows, Seatbelt on macOS',
+    'OpenAI-compatible engines: Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata',
+  ],
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   codeRepository: SITE.github,
   downloadUrl: SITE.npm,

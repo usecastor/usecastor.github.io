@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, COUNTERFACTUAL_TIERS, PRICING } from '../data/site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, SWE_REBENCH, COUNTERFACTUAL_TIERS, PRICING } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -18,13 +18,21 @@ export const GET: APIRoute = () => {
   lines.push('## What Castor is');
   lines.push('');
   lines.push(
-    'Castor builds private LLM infrastructure without the cloud tax. The worker speaks a backend-agnostic OpenAI wire contract: llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API, with a flat `config.json` (deny_unknown_fields, extra_body), native Windows and POSIX support (zero WSL), a FIFO TaskGate (N=1 default), Job Object / POSIX tree kill with 2s drain, streaming bounded salvage (KV-invariant), and an 85% observation mask. Four core offers: (1) Cloud-to-private migration and GPU sizing, (2) Inference tuning and GPU saturation (prefix caching, quantization, continuous batching), (3) Castor Hybrid (frontier reasoning in the cloud; file, shell, search, and test work on local or VPC GPUs inside a 5-layer sandbox), and (4) Castor Sovereign (air-gapped coding and analyst systems pairing minimal auditable local harnesses such as pi or OpenCode with Castor and on-prem serving).',
+    'Castor builds private LLM infrastructure without the cloud tax. The v2.0 runtime speaks an OpenAI-compatible wire contract (Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata) for local serving on a single 24 GB GPU, with a flat `config.json` (deny_unknown_fields, extra_body), native Windows and POSIX support (zero WSL), a FIFO TaskGate (N=1 default), Job Object / POSIX tree kill with 2s drain, and streaming bounded salvage (KV-invariant).',
+  );
+  lines.push('');
+  lines.push(
+    'Castor v2.0 ships three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease, including `castor_task(action="wait")`), and `castor_server` (engine lifecycle). The coworker loop exposes ten tools: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute, finish. Every completion is a receipt: a deterministic workspace diff plus command-completion records. Headless operation runs through `castor run`; `castor gc` reclaims state. Session hygiene: `reasoning_effort="high"` with KV-warm sessions keeps prefix-cache hit rates high.',
+  );
+  lines.push('');
+  lines.push(
+    'Sandbox: four-stage OS confinement (Linux Landlock v7 + seccomp, Windows restricted tokens + Job Objects, macOS Seatbelt, environment scrubbing), a lexical command scanner, and a `sandbox_level` policy knob. Four core offers: (1) Cloud-to-private migration and GPU sizing, (2) Inference tuning and GPU saturation (prefix caching, quantization, continuous batching), (3) Castor Hybrid (frontier reasoning in the cloud; file, shell, search, and test work on local or VPC GPUs inside the OS-confinement sandbox), and (4) Castor Sovereign (air-gapped coding and analyst systems pairing auditable local harnesses such as OpenCode with Castor and on-prem serving).',
   );
   lines.push('');
   lines.push('## Current ledger');
   lines.push('');
   lines.push(
-    `${LEDGER.windowStart} to ${LEDGER.windowEnd}: ${LEDGER.totalTokensDisplay} tokens processed (${LEDGER.promptTokensDisplay} prompt, ${LEDGER.completionTokensDisplay} generated; ${LEDGER.cachedTokensDisplay} of the prompt tokens were KV-cache reads), ${LEDGER.turns.toLocaleString('en-US')} turns across ${LEDGER.sessions.toLocaleString('en-US')} sessions, ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls (${LEDGER.toolSuccessPct}% success). Cumulative cache hit across all engines: ${LEDGER.cacheHitPct}%. Token-weighted multi-engine decode: ${LEDGER.decodeTps} tok/s; fresh prefill ${LEDGER.prefillTps} tok/s. Do not read ${LEDGER.decodeTps} tok/s as single-stream steady-state — that figure is ${CANONICAL_STACK.throughput[0].tps} tok/s at ${CANONICAL_STACK.throughput[0].ctx} context.`,
+    `${LEDGER.windowStart} to ${LEDGER.windowEnd}: ${LEDGER.totalTokensDisplay} tokens processed (${LEDGER.promptTokensDisplay} prompt, ${LEDGER.completionTokensDisplay} generated; ${LEDGER.cachedTokensDisplay} of the prompt tokens were KV-cache reads), ${LEDGER.turns.toLocaleString('en-US')} turns across ${LEDGER.sessions.toLocaleString('en-US')} sessions, ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls (${LEDGER.toolSuccessPct}% success). Cumulative prefix-cache hit rate across all engines: ${LEDGER.cacheHitPct}%. Cumulative token-weighted decode: ${LEDGER.decodeTps} tok/s; fresh prefill ${LEDGER.prefillTps} tok/s. Single-stream steady state on the canonical stack: ${CANONICAL_STACK.throughput[0].tps} tok/s at ${CANONICAL_STACK.throughput[0].ctx} context.`,
   );
   lines.push('');
   lines.push(
@@ -35,7 +43,7 @@ export const GET: APIRoute = () => {
   );
   if (V2_ENGINE_COHORT) {
     lines.push(
-      `v2 engine cohort (${V2_ENGINE_COHORT.sessions} finalized llama.cpp-timed sessions, ${V2_ENGINE_COHORT.turns.toLocaleString('en-US')} turns): ${V2_ENGINE_COHORT.decodeTps} tok/s weighted decode (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps}), ${V2_ENGINE_COHORT.prefillTps.toLocaleString('en-US')} tok/s uncached prefill, ${V2_ENGINE_COHORT.ingestionTps.toLocaleString('en-US')} tok/s ingestion, ${V2_ENGINE_COHORT.cacheHitPct}% KV cache hit, ${V2_ENGINE_COHORT.medianTtftMs} ms median TTFT.`,
+      `v2 engine cohort (${V2_ENGINE_COHORT.sessions} finalized engine-timed sessions on llama.cpp or Seppia timing, ${V2_ENGINE_COHORT.turns.toLocaleString('en-US')} turns): ${V2_ENGINE_COHORT.decodeTps} tok/s weighted decode (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps}), ${V2_ENGINE_COHORT.prefillTps.toLocaleString('en-US')} tok/s uncached prefill, ${V2_ENGINE_COHORT.ingestionTps.toLocaleString('en-US')} tok/s ingestion, ${V2_ENGINE_COHORT.cacheHitPct}% prefix-cache hit rate, ${V2_ENGINE_COHORT.medianTtftMs} ms median TTFT.`,
     );
   }
   lines.push('');
@@ -51,8 +59,18 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('Repo-level coding suites (contamination-free, original tasks):');
   for (const row of REPO_BENCHMARKS) {
-    lines.push(`- ${row.suite}: ${row.qwen4.toFixed(1)}% (${row.detail})`);
+    lines.push(`- ${row.suite} (${row.harness}): ${row.qwen4.toFixed(1)}% (${row.detail})`);
   }
+  lines.push('');
+  lines.push(
+    `Delegation benchmarks (${SWE_REBENCH.suite}, ${SWE_REBENCH.harness}, ${SWE_REBENCH.subset}, seed ${SWE_REBENCH.seed}):`,
+  );
+  lines.push(
+    `- castor-delegation: ${SWE_REBENCH.delegation.castorScore}/10, matching ${SWE_REBENCH.delegation.baseline} (${SWE_REBENCH.delegation.baselineScore}/10), with ${SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens (${SWE_REBENCH.delegation.cloudPromptTokens.castor} vs ${SWE_REBENCH.delegation.cloudPromptTokens.baseline}), ${SWE_REBENCH.delegation.cloudOutputTokens.reductionPct}% fewer cloud output tokens (${SWE_REBENCH.delegation.cloudOutputTokens.castor} vs ${SWE_REBENCH.delegation.cloudOutputTokens.baseline}), and ${SWE_REBENCH.delegation.localSharePct}% of total prompt volume executed locally (${SWE_REBENCH.delegation.localPromptVolume} local prompt tokens at a ${SWE_REBENCH.delegation.localPrefixCacheHitPct}% prefix-cache hit rate).`,
+  );
+  lines.push(
+    `- castor-local: ${SWE_REBENCH.local.castorScore}/10 vs ${SWE_REBENCH.local.baseline} ${SWE_REBENCH.local.baselineScore}/10 on the identical local model, with ${SWE_REBENCH.local.localPromptTokens.reductionPct}% fewer local prompt tokens (${SWE_REBENCH.local.localPromptTokens.castor} vs ${SWE_REBENCH.local.localPromptTokens.baseline}).`,
+  );
   lines.push('');
   lines.push('Offload savings ladder (same workload, three Dec 2026 API tiers):');
   for (const t of COUNTERFACTUAL_TIERS) {

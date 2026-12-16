@@ -48,7 +48,7 @@ export const RECIPES: Recipe[] = [
     sourceUrl: '/proof/',
     bestFor: 'Canonical single-developer coding stack: Qwen4-35B-A3B on llamAmpere with a 500,224 (500K daily) context and TaskGate N=1.',
     capacityNote:
-      '4/4 needle recall and 100% valid tool JSON; 2.25s warm-cache turn-1 TTFT with 2.79 GiB headroom under the 85% observation mask.',
+      '4/4 needle recall and 100% valid tool JSON; 2.25s warm-cache turn-1 TTFT with 2.79 GiB headroom.',
     score: 100,
     costTier: 1,
   },
@@ -205,8 +205,8 @@ export const RECIPES: Recipe[] = [
     workloads: ['coding', 'rag', 'long-context'],
     evidence: 'independent',
     evidenceLabel: '96.4% / 93.4% SWE-bench Verified',
-    source: 'Vals AI & Terminal-Bench',
-    sourceUrl: 'https://www.tbench.ai/',
+    source: 'Vals AI',
+    sourceUrl: 'https://www.vals.ai/benchmarks/swebench',
     bestFor: 'Full-organization software engineering, sovereign internal copilots, and full-corpus synthesis.',
     capacityNote:
       'Consolidates $15k–$40k+/mo frontier API or managed cluster spend onto dedicated private infrastructure.',

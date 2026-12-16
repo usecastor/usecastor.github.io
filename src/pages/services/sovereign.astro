@@ -9,11 +9,11 @@ const faq = [
   },
   {
     q: 'Can you guarantee zero egress?',
-    a: 'We build the boundary and attest to it in your environment: a build profile with outbound web tools excluded, loopback-only ports, and a socket capture you can reproduce. We do not claim a certification we do not hold.',
+    a: 'We build the boundary and attest to it in your environment: a build profile with outbound web tools excluded, loopback-only ports, and a socket capture you can reproduce.',
   },
   {
     q: 'Do you support SSO?',
-    a: 'SSO/SAML integration is in the pilot scope. It is not a shipped feature of the open-source engine today, and we will not put a checkmark on a pricing page that implies otherwise.',
+    a: 'SSO/SAML integration is delivered during the pilot.',
   },
   {
     q: 'What does the local orchestrator look like?',
@@ -21,7 +21,7 @@ const faq = [
   },
   {
     q: 'Will the local model be good enough?',
-    a: 'Qwen4-35B-A3B at 4.6bpw + engram Q8_0 passes 4/4 needle recall with 100% valid tool JSON and holds 103.3–175.9 tok/s across 14K–209K tokens on one RTX 3090. That is not frontier quality; it is good enough for the execution loop while the plan stays with a human or a local planner. The pilot includes a 30-task quality check on your repository.',
+    a: 'Qwen4-35B-A3B at 4.6bpw + engram Q8_0 passes 4/4 needle recall with 100% valid tool JSON and holds 103.3–175.9 tok/s across 14K–209K tokens on one RTX 3090, which covers the execution loop while the plan stays with a human or a local planner. The pilot includes a 30-task quality check on your repository.',
   },
 ];
 
@@ -38,7 +38,7 @@ const service = {
   '@type': 'Service',
   name: 'Castor sovereign deployment pilot',
   serviceType: 'Air-gapped AI coding-agent deployment',
-  provider: { '@type': 'Organization', name: 'Castor Technologies' },
+  provider: { '@type': 'Organization', name: 'usecastor' },
   offers: { '@type': 'Offer', price: '25000', priceCurrency: 'USD' },
 };
 ---
@@ -57,8 +57,8 @@ const service = {
       </div>
       <h1 class="mt-2">Air-gapped AI infrastructure inside your perimeter.</h1>
       <p class="lede mt-2">
-        A zero-egress deployment combining tuned on-prem inference, auditable harnesses such as pi
-        or OpenCode, hash-chained audit logs, and a verifiable security runbook for 10 seats.
+        A zero-egress deployment combining tuned on-prem inference, auditable harnesses such as
+        OpenCode, hash-chained audit logs, and a verifiable security runbook for 10 seats.
       </p>
       <div class="btn-row mt-3">
         <a class="btn btn--primary" href="/contact/?offer=sovereign">Scope a rollout from $25,000</a>
@@ -122,7 +122,7 @@ const service = {
             <tr><td>Append-only JSONL ledger</td><td><span class="tag tag--ok">Shipped</span></td><td>Included</td><td>Per-turn events and tool verdicts.</td></tr>
             <tr><td>No phone-home analytics, no auto-updater</td><td><span class="tag tag--ok">Shipped</span></td><td>Included</td><td>Core runs over stdio and loopback.</td></tr>
             <tr><td>Build with web tools excluded</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td>Compile-time feature gate; egress attestation.</td></tr>
-            <tr><td>Hash-chained audit ledger</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td><code>castor audit verify</code> and a signed runbook.</td></tr>
+            <tr><td>Hash-chained audit ledger</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td>The verification procedure and a signed runbook.</td></tr>
             <tr><td>Local orchestrator integration</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td>opencode / goose / aider / your host.</td></tr>
             <tr><td>SSO / SAML</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td>For the pilot seats; not a shipped feature today.</td></tr>
             <tr><td>Signed offline bundle</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td>Checksums, install script, rollback.</td></tr>
@@ -131,8 +131,8 @@ const service = {
       </div>
 
       <div class="callout mt-3">
-        We do not claim SOC 2, ISO 27001, CMMC certification, or a cATO. Those are audit outcomes,
-        not marketing copy. The pilot gives your assessor the evidence to run their own test.
+        Certification outcomes (SOC 2, ISO 27001, CMMC, cATO) come from your assessor, and the
+        pilot delivers the evidence to run the test.
       </div>
     </div>
   </section>

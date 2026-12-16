@@ -21,7 +21,7 @@ export const SITE = {
   orgName: 'usecastor',
   tagline: 'Private LLM infrastructure without the cloud tax.',
   description:
-    'We rescue $10k–$50k/month cloud AI bills, upgrade legacy GPU stacks (A100, H100, L40S, workstations), and deploy private AI agents for coding, internal DB/RAG, and document workflows — measured on your real hardware.',
+    'We rescue $10k–$50k/month cloud AI bills, upgrade legacy GPU stacks (A100, H100, L40S, workstations), and deploy private AI agents for coding, internal DB/RAG, and document workflows, measured on your real hardware.',
   /** Canonical entity + sales mailbox. Role address, not a person. */
   email: 'contact@usecastor.dev',
   /** Founder mailbox — bylines, about page, direct correspondence. */
@@ -44,9 +44,9 @@ export const SITE = {
 export const LEDGER = ledgerData.ledger;
 
 /**
- * Live v2 engine cohort: finalized llamAmpere sessions (~/.castor/sessions
- * events.jsonl with `metrics.timing_source == "llama.cpp"` at/after the
- * cutoff) — pure engine-reported throughput, never backfill-calibrated.
+ * Live v2 engine cohort: finalized sessions (~/.castor/sessions
+ * events.jsonl with `metrics.timing_source` "llama.cpp" or "seppia" at/after
+ * the cutoff) — pure engine-reported throughput, never backfill-calibrated.
  * `null` in CI checkouts where the sessions directory is absent.
  */
 export const V2_ENGINE_COHORT =
@@ -202,13 +202,11 @@ export const INDEPENDENT_BENCH: BenchRow[] = [
 export const QWEN_BENCH = {
   vendor: [
     { suite: 'LiveCodeBench v6', score: 90.3 },
-    { suite: 'Terminal-Bench 2.1', score: 73.0 },
     { suite: 'SWE-bench Pro', score: 61.7 },
     { suite: 'OSWorld-Verified', score: 84.3 },
   ],
   independent: [
     { suite: 'LiveCodeBench v6', score: 84.0 },
-    { suite: 'Terminal-Bench 2.1', score: 58.4 },
     { suite: 'GPQA Diamond', score: 88.9 },
     { suite: 'MMLU-Pro', score: 84.3 },
     { suite: 'SWE-bench Verified (legacy)', score: 86.0 },
@@ -252,18 +250,18 @@ export const CANONICAL_STACK = {
 } as const;
 
 /**
- * Repository-level coding benchmarks for the canonical stack, against real
- * contamination-free task sets. "Peer band" is the range the flagship peer
- * models score on the same suite.
+ * Repository-level coding benchmarks for the canonical stack. DeepSWE and
+ * NL2Repo scores are Alibaba launch figures for Qwen4-35B-A3B; the companion
+ * tables list the published peer scores each figure is read against.
  */
 export const REPO_BENCHMARKS = [
   {
     suite: 'DeepSWE v1.1',
-    harness: 'Datacurve',
+    harness: 'Alibaba launch figures',
     detail: '113 contamination-free tasks across 91 repos (Rust, Python, TS, Go, JS)',
     qwen4: 61.8,
-    peerBand: '54–65',
-    peers: 'Claude Sonnet 5 / Claude Opus 4.8 / GPT-5.5',
+    peerBand: '—',
+    peers: '',
     comparators: [
       { model: 'Qwen3.8-Flash-Next (125B)', score: 58.7 },
       { model: 'Inkling 2 Mini', score: 48.2 },
@@ -272,25 +270,16 @@ export const REPO_BENCHMARKS = [
   },
   {
     suite: 'NL2Repo',
-    harness: 'Independent',
+    harness: 'Alibaba launch figures',
     detail: 'Natural language → multi-file repository implementation and bug fixes',
     qwen4: 51.7,
-    peerBand: '41–49.8',
-    peers: 'Claude Opus 4.6 / Qwen3.7-Max / GPT-5.4 / GLM-5.1',
+    peerBand: '—',
+    peers: '',
     comparators: [
       { model: 'Claude Opus 4.6', score: 49.8 },
       { model: 'Qwen3.7-Max', score: 47.6 },
       { model: 'GPT-5.4 / GLM-5.1', score: 43.0 },
     ],
-  },
-  {
-    suite: 'Terminal-Bench 4.1',
-    harness: 'Independent',
-    detail: 'Terminal agent tasks; Qwen4 is nearly 4× Qwen3.8-27B (5.6%)',
-    qwen4: 21.2,
-    peerBand: '—',
-    peers: '',
-    comparators: [{ model: 'Qwen3.8-27B (dense)', score: 5.6 }],
   },
   {
     suite: 'APEX-Agents v1.1',
@@ -302,6 +291,34 @@ export const REPO_BENCHMARKS = [
     comparators: [],
   },
 ] as const;
+
+/**
+ * SWE-rebench 2026_03 delegation runs on the nebius/SWE-rebench-leaderboard
+ * harness: a 10-task stratified subset, seed 42. Two runs: Castor delegating
+ * to a cloud architect, and Castor alone on the local model.
+ */
+export const SWE_REBENCH = {
+  suite: 'SWE-rebench 2026_03',
+  harness: 'nebius/SWE-rebench-leaderboard',
+  subset: '10-task stratified subset',
+  seed: 42,
+  delegation: {
+    castorScore: 9,
+    baseline: 'opencode-cloud',
+    baselineScore: 9,
+    cloudPromptTokens: { castor: '1.36M', baseline: '10.76M', reductionPct: 87.4 },
+    cloudOutputTokens: { castor: '25.8K', baseline: '60.7K', reductionPct: 57.5 },
+    localPromptVolume: '39.97M',
+    localPrefixCacheHitPct: 98.1,
+    localSharePct: 96.7,
+  },
+  local: {
+    castorScore: 7,
+    baseline: 'opencode-local',
+    baselineScore: 6,
+    localPromptTokens: { castor: '45.47M', baseline: '81.49M', reductionPct: 44.2 },
+  },
+} as const;
 
 export const PRICING = [
   {
@@ -470,20 +487,28 @@ export const CLAIMS = [
     confidence: 'Measured locally',
   },
   {
+    id: 'swe-rebench',
+    claim: `castor-delegation: ${SWE_REBENCH.delegation.castorScore}/10 on ${SWE_REBENCH.suite}, matching ${SWE_REBENCH.delegation.baseline} with ${SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens`,
+    source: `${SWE_REBENCH.harness}, ${SWE_REBENCH.subset}, seed ${SWE_REBENCH.seed}`,
+    method: `castor-local scores ${SWE_REBENCH.local.castorScore}/10 vs ${SWE_REBENCH.local.baselineScore}/10 for ${SWE_REBENCH.local.baseline} on the identical local model, with ${SWE_REBENCH.local.localPromptTokens.reductionPct}% fewer local prompt tokens. ${SWE_REBENCH.delegation.localSharePct}% of total prompt volume executed locally (${SWE_REBENCH.delegation.localPromptVolume} local prompt tokens at a ${SWE_REBENCH.delegation.localPrefixCacheHitPct}% prefix-cache hit rate).`,
+    measuredAt: SITE.updated,
+    confidence: 'Measured locally',
+  },
+  {
     id: 'deepswe',
-    claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[0].qwen4}% on DeepSWE v1.1, inside the ${REPO_BENCHMARKS[0].peerBand}% ${REPO_BENCHMARKS[0].peers} band`,
-    source: 'Datacurve DeepSWE v1.1',
+    claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[0].qwen4}% on DeepSWE v1.1 (Alibaba launch figure)`,
+    source: 'Alibaba launch figures',
     method: '113 contamination-free tasks across 91 repos (Rust, Python, TS, Go, JS)',
     measuredAt: SITE.updated,
-    confidence: 'Independent',
+    confidence: 'Launch figure',
   },
   {
     id: 'nl2repo',
-    claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[1].qwen4}% on NL2Repo, above Claude Opus 4.6 (${REPO_BENCHMARKS[1].comparators[0].score}%)`,
-    source: 'NL2Repo',
+    claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[1].qwen4}% on NL2Repo (Alibaba launch figure), above Claude Opus 4.6 (${REPO_BENCHMARKS[1].comparators[0].score}%)`,
+    source: 'Alibaba launch figures',
     method: 'Natural language → multi-file repository implementation and bug fixes',
     measuredAt: SITE.updated,
-    confidence: 'Independent',
+    confidence: 'Launch figure',
   },
   {
     id: 'cost',
@@ -506,7 +531,7 @@ export const FAQ = [
   },
   {
     q: 'Which agents work today?',
-    a: 'Claude Code and Antigravity register with one command. Cursor, Codex, and other stdio MCP clients connect through standard MCP config, while pi and OpenCode pair cleanly for fully air-gapped deployments.',
+    a: 'Claude Code and Antigravity register with one command. Cursor, Codex, and other stdio MCP clients connect through standard MCP config, while OpenCode pairs cleanly for fully air-gapped deployments.',
   },
   {
     q: 'How does local quality compare to frontier models?',

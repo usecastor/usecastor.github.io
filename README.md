@@ -16,7 +16,7 @@ dark alpine-night instrument panels reserved for real telemetry. No synthetic
 | Styling | Hand-written CSS in `src/styles/global.css`; design tokens are CSS variables |
 | Fonts | `@fontsource-variable/archivo`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` — self-hosted, Latin subsets |
 | Interactivity | Small vanilla TypeScript islands in Astro `<script>` blocks: finder, calculator, ledger tabs, contact form, mobile menu |
-| Deploy | Vercel (`vercel.json`) or GitHub Pages (`.github/workflows/deploy.yml`) |
+| Deploy | GitHub Pages (`.github/workflows/deploy.yml`) |
 
 No React, no Tailwind, no motion library. The site ships static HTML and a few
 kilobytes of interaction.
@@ -40,9 +40,10 @@ kilobytes of interaction.
 | `/notes/[slug]/` | `src/pages/notes/[slug].astro` | Note detail |
 | `/privacy/`, `/terms/` | `src/pages/privacy.astro`, `src/pages/terms.astro` | Plain-language policies |
 | `/llms.txt`, `/llms-full.txt` | `src/pages/llms.txt.ts`, `src/pages/llms-full.txt.ts` | Generated from the same data as the pages |
+| `/sitemap.xml` | `src/pages/sitemap.xml.ts` + `@astrojs/sitemap` | Sitemap index aliasing the generated `sitemap-0.xml` |
 | `/404` | `src/pages/404.astro` | Not found |
 
-Old routes redirect to the new ones (meta refresh + `vercel.json` redirects):
+Old routes redirect to the new ones (meta refresh pages):
 `/claude-code-local-llm/` → `/services/hybrid/`,
 `/enterprise/air-gapped-coding-agent/` → `/services/sovereign/`,
 `/benchmarks/qwen3-8-27b-rtx-3090/` → `/proof/`.
@@ -99,13 +100,10 @@ argument, dark alpine-night instrument panels only where real data lives.
 
 ## Deploy
 
-**Vercel:** import the repo; framework `astro`; `vercel.json` sets clean URLs,
-security headers, and redirects. Set `ASTRO_SITE` if the canonical origin is not
-`https://usecastor.dev`.
-
 **GitHub Pages:** `.github/workflows/deploy.yml` builds with `ASTRO_BASE=/` and
 `ASTRO_SITE=https://usecastor.dev`, then publishes `dist/`. GitHub Pages
-cannot set custom headers; use Vercel or Cloudflare if you need CSP/HSTS.
+cannot set custom response headers; front the site with Cloudflare if you need
+CSP/HSTS there.
 
 ## Content notes
 
