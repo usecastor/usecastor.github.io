@@ -18,11 +18,11 @@ export const GET: APIRoute = () => {
   lines.push('## What Castor is');
   lines.push('');
   lines.push(
-    'Castor builds private LLM infrastructure without the cloud tax. The v2.0 runtime speaks an OpenAI-compatible wire contract (Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata) for local serving on a single 24 GB GPU, with a flat `config.json` (deny_unknown_fields, extra_body), native Windows and POSIX support (zero WSL), a FIFO TaskGate (N=1 default), Job Object / POSIX tree kill with 2s drain, and streaming bounded salvage (KV-invariant).',
+    'Castor builds private LLM infrastructure without the cloud tax. The v2.1 runtime speaks an OpenAI-compatible wire contract (Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata) for local serving on a single 24 GB GPU, with a flat `config.json` (deny_unknown_fields, extra_body), native Windows and POSIX support (zero WSL), a FIFO TaskGate (N=1 default), Job Object / POSIX tree kill with 2s drain, and streaming bounded salvage (KV-invariant).',
   );
   lines.push('');
   lines.push(
-    'Castor v2.0 ships three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease, including `castor_task(action="wait")`), and `castor_server` (engine lifecycle). The coworker loop exposes ten tools: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute, finish. Every completion is a receipt: a deterministic workspace diff plus command-completion records. Headless operation runs through `castor run`; `castor gc` reclaims state. Session hygiene: `reasoning_effort="high"` with KV-warm sessions keeps prefix-cache hit rates high.',
+    'Castor v2.1 ships three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease, including `castor_task(action="wait")`), and `castor_server` (engine lifecycle). The coworker loop exposes ten tools: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute, finish. Every completion is a receipt: a deterministic workspace diff plus command-completion records. Headless operation runs through `castor run`; `castor gc` reclaims state. Session hygiene: `reasoning_effort="high"` with KV-warm sessions keeps prefix-cache hit rates high.',
   );
   lines.push('');
   lines.push(

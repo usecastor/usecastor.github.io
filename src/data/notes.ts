@@ -29,18 +29,18 @@ export interface Note {
 export const NOTES: Note[] = [
   {
     slug: 'castor-v2-architecture',
-    title: 'Castor v2.0.0: one wire contract, every inference backend',
+    title: 'Castor v2.1.0: one wire contract, every inference backend',
     category: 'Architecture',
     date: '2026-12-05',
     dateLabel: '5 December 2026',
     summary:
-      'Three MCP tools, a ten-tool coworker, deterministic completion receipts, and one OpenAI wire contract for every engine. What shipped in v2.0.0.',
+      'Three MCP tools, a ten-tool coworker, deterministic completion receipts, and one OpenAI wire contract for every engine. What shipped in v2.1.0.',
     reading: '8 min',
     body: `
-<p>Castor v2.0.0 is the release where the engine story and the agent story decoupled. The worker speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
+<p>Castor v2.1.0 is the release where the engine story and the agent story decoupled. The worker speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
 
 <h2>One contract, every backend</h2>
-<p>llamAmpere, llama.cpp, Seppia, Strata, vLLM, SGLang, or any OpenAI API: the agent side cannot tell them apart. Swapping engines is a config change, and every Deployment X-ray benchmarks candidates behind the same contract. The canonical v2.0.0 stack is <strong>Qwen4-35B-A3B at ${CANONICAL_STACK.quant} on ${CANONICAL_STACK.engine}</strong>, holding a <strong>500,224-token (500K daily) context</strong>, TaskGate <code>N=1</code>, and <strong>21.21 GiB</strong> of VRAM (21,723 MiB, 2.79 GiB headroom) on one RTX 3090. Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context when a session needs a million tokens instead of a daily window.</p>
+<p>llamAmpere, llama.cpp, Seppia, Strata, vLLM, SGLang, or any OpenAI API: the agent side cannot tell them apart. Swapping engines is a config change, and every Deployment X-ray benchmarks candidates behind the same contract. The canonical v2.1.0 stack is <strong>Qwen4-35B-A3B at ${CANONICAL_STACK.quant} on ${CANONICAL_STACK.engine}</strong>, holding a <strong>500,224-token (500K daily) context</strong>, TaskGate <code>N=1</code>, and <strong>21.21 GiB</strong> of VRAM (21,723 MiB, 2.79 GiB headroom) on one RTX 3090. Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context when a session needs a million tokens instead of a daily window.</p>
 
 <h2>Three MCP tools, ten coworker tools</h2>
 <p>The runtime exposes three MCP tools over stdio: <code>castor_coworker</code> (dispatch), <code>castor_task</code> (status/cancel/list/stats/lease, including <code>castor_task(action="wait")</code>), and <code>castor_server</code> (engine lifecycle). Inside a dispatched coworker loop, ten tools cover the work: <code>bash</code>, <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>search_code</code>, <code>list_dir</code>, <code>job</code>, <code>web</code>, <code>execute</code>, and <code>finish</code>.</p>
@@ -52,7 +52,7 @@ export const NOTES: Note[] = [
 <p>Configuration is a single flat <code>config.json</code> parsed with <code>deny_unknown_fields</code>: a typo fails loudly at startup instead of silently defaulting. Per-request extras ride on <code>extra_body</code> and go nowhere the contract does not expect. There is no nested profiles tree and no engine_type switch to keep in sync.</p>
 
 <h2>Native Windows and POSIX, zero WSL</h2>
-<p>v2.0.0 runs natively on Windows and POSIX hosts. Process teardown uses a <strong>Job Object</strong> on Windows and a POSIX process-group tree kill on Linux and macOS, followed by a <strong>2s drain</strong> so child engines flush before the slot is released. Commands that try to escape the tree (<code>nohup</code>, <code>setsid</code>, <code>disown</code>) are refused by the shell scanner. The whole ledger on this site was collected on native Windows; WSL2 is not in the loop anywhere.</p>
+<p>v2.1.0 runs natively on Windows and POSIX hosts. Process teardown uses a <strong>Job Object</strong> on Windows and a POSIX process-group tree kill on Linux and macOS, followed by a <strong>2s drain</strong> so child engines flush before the slot is released. Commands that try to escape the tree (<code>nohup</code>, <code>setsid</code>, <code>disown</code>) are refused by the shell scanner. The whole ledger on this site was collected on native Windows; WSL2 is not in the loop anywhere.</p>
 
 <h2>Four-stage OS confinement</h2>
 <p>Confinement adapts per platform: <strong>Landlock v7 plus seccomp</strong> on Linux, <strong>restricted tokens plus Job Objects</strong> on Windows, <strong>Seatbelt</strong> on macOS, and environment scrubbing everywhere. A lexical shell scanner sits in front of every spawned command, and a 27-grammar tree-sitter AST gate checks modified regions before writes reach disk. The full layer list lives in the <a href="/notes/inside-castor-sandbox/">sandbox note</a>.</p>
@@ -157,7 +157,7 @@ export const NOTES: Note[] = [
   <li><strong>${TOOL_READ_SHARE}%</strong> were file reads and targeted code searches.</li>
   <li><strong>${LEDGER.reasoningSharePct}%</strong> of output tokens went to explicit model reasoning before emitting final patches or answers.</li>
 </ul>
-<p>Every tool call appends a short result to a shared multi-turn prompt whose base (system prompt, tool schemas, project map, and opened files) remains byte-identical turn after turn. Out of ${LEDGER.promptTokensDisplay} prompt tokens, <strong>${LEDGER.cachedTokensDisplay} (${LEDGER.cacheHitPct}% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>${fmt(LEDGER.ingestionTps)} tok/s</strong>. On the v2.0.0 stack, cached prefill turns in <strong>${CANONICAL_STACK.cachedPrefill.ttft} TTFT at ${CANONICAL_STACK.cachedPrefill.tps} tok/s</strong> under streaming bounded salvage.</p>
+<p>Every tool call appends a short result to a shared multi-turn prompt whose base (system prompt, tool schemas, project map, and opened files) remains byte-identical turn after turn. Out of ${LEDGER.promptTokensDisplay} prompt tokens, <strong>${LEDGER.cachedTokensDisplay} (${LEDGER.cacheHitPct}% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>${fmt(LEDGER.ingestionTps)} tok/s</strong>. On the v2.1.0 stack, cached prefill turns in <strong>${CANONICAL_STACK.cachedPrefill.ttft} TTFT at ${CANONICAL_STACK.cachedPrefill.tps} tok/s</strong> under streaming bounded salvage.</p>
 
 <h2>Why naive prompts break prefix reuse</h2>
 <p>Even small formatting mistakes destroy prefix caching. Injecting a changing wall-clock timestamp at the top of a system prompt, reordering tool definitions dynamically, or summarizing older messages early invalidates every downstream KV block. Keeping immutable system instructions and workspace structure pinned at the start of the conversation lets vLLM PagedAttention and SGLang RadixAttention skip redundant matrix multiplications across turns.</p>

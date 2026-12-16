@@ -6,35 +6,35 @@
     "windowStart": "4 Sep 2026",
     "windowEnd": "16 Dec 2026",
     "days": 103,
-    "turns": 112552,
-    "sessions": 2008,
+    "turns": 112827,
+    "sessions": 2018,
     "historicalSessions": 432,
-    "tasks": 1176,
-    "toolCalls": 147049,
-    "toolErrors": 3719,
+    "tasks": 1184,
+    "toolCalls": 147437,
+    "toolErrors": 3727,
     "toolSuccessPct": 97.5,
-    "totalTokens": 9408947347,
-    "totalTokensDisplay": "9.41B",
-    "promptTokens": 9316024289,
-    "promptTokensDisplay": "9.32B",
-    "cachedTokens": 9000669816,
-    "cachedTokensDisplay": "9.00B",
-    "cacheEligibleTokens": 9282712845,
+    "totalTokens": 9425074906,
+    "totalTokensDisplay": "9.43B",
+    "promptTokens": 9331882044,
+    "promptTokensDisplay": "9.33B",
+    "cachedTokens": 9015950931,
+    "cachedTokensDisplay": "9.02B",
+    "cacheEligibleTokens": 9298570600,
     "cacheHitPct": 97,
-    "completionTokens": 92923058,
-    "completionTokensDisplay": "92.92M",
-    "reasoningTokens": 65303352,
-    "reasoningTokensDisplay": "65.30M",
+    "completionTokens": 93192862,
+    "completionTokensDisplay": "93.19M",
+    "reasoningTokens": 65474171,
+    "reasoningTokensDisplay": "65.47M",
     "reasoningSharePct": 70.3,
-    "decodeTps": 313.2,
+    "decodeTps": 312.6,
     "prefillTps": 914,
-    "ingestionTps": 51609,
-    "cloudCounterfactualUsd": 3431.24,
-    "electricityUsd": 13.96,
-    "electricityKwh": 77.55,
+    "ingestionTps": 51661,
+    "cloudCounterfactualUsd": 3438.15,
+    "electricityUsd": 13.98,
+    "electricityKwh": 77.66,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 3417.28,
+    "netSavingsUsd": 3424.17,
     "netSavingsPct": 99.59,
     "cloudPerMillionUsd": 0.365,
     "localPerMillionUsd": 0.0015,
@@ -47,21 +47,21 @@
   "v2EngineCohort": {
     "cutoff": "2026-12-05T00:00:00Z",
     "engine": "llamAmpere / Seppia (engine-timed)",
-    "sessions": 165,
-    "turns": 15935,
-    "totalTokens": 1715820605,
-    "promptTokens": 1710898938,
-    "cachedTokens": 1696354269,
+    "sessions": 173,
+    "turns": 16177,
+    "totalTokens": 1729983654,
+    "promptTokens": 1724828626,
+    "cachedTokens": 1709825809,
     "cacheHitPct": 99.1,
-    "completionTokens": 4921667,
-    "reasoningSharePct": 21,
-    "decodeTps": 305.1,
-    "prefillTps": 3287,
-    "ingestionTps": 386611,
-    "p95DecodeTps": 535.6,
+    "completionTokens": 5155028,
+    "reasoningSharePct": 22.8,
+    "decodeTps": 304.9,
+    "prefillTps": 3312,
+    "ingestionTps": 380771,
+    "p95DecodeTps": 534.8,
     "peakDecodeTps": 705.3,
-    "decodeSampleTurns": 14286,
-    "medianTtftMs": 212
+    "decodeSampleTurns": 14514,
+    "medianTtftMs": 213
   },
   "counterfactualTiers": [
     {
@@ -73,7 +73,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 2.5,
       "outPerMillion": 10,
-      "totalUsd": 3431.24
+      "totalUsd": 3438.15
     },
     {
       "id": "flagship-architect",
@@ -84,7 +84,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 5,
       "outPerMillion": 20,
-      "totalUsd": 5068.54
+      "totalUsd": 5079.3
     },
     {
       "id": "heavy-flagship",
@@ -95,49 +95,49 @@
       "readPerMillion": 0.4,
       "writePerMillion": 10,
       "outPerMillion": 40,
-      "totalUsd": 10137.07
+      "totalUsd": 10158.59
     }
   ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 75982,
-      "share": 51.7,
+      "calls": 76129,
+      "share": 51.6,
       "errors": 311
     },
     {
       "name": "read_file",
-      "calls": 30354,
-      "share": 20.6,
-      "errors": 964
+      "calls": 30478,
+      "share": 20.7,
+      "errors": 965
     },
     {
       "name": "edit_file",
-      "calls": 16365,
+      "calls": 16403,
       "share": 11.1,
-      "errors": 1453
+      "errors": 1458
     },
     {
       "name": "search_code",
-      "calls": 7489,
+      "calls": 7507,
       "share": 5.1,
       "errors": 80
     },
     {
       "name": "write_file",
-      "calls": 3556,
+      "calls": 3559,
       "share": 2.4,
-      "errors": 110
+      "errors": 111
     },
     {
       "name": "list_dir",
-      "calls": 3257,
+      "calls": 3273,
       "share": 2.2,
       "errors": 69
     },
     {
       "name": "web_search",
-      "calls": 3080,
+      "calls": 3084,
       "share": 2.1,
       "errors": 164
     },
@@ -149,10 +149,10 @@
     },
     {
       "name": "other",
-      "calls": 4218,
+      "calls": 4256,
       "share": 2.9,
-      "errors": 80
+      "errors": 81
     }
   ],
-  "sha256": "b9fe35a28cf7bc0a"
+  "sha256": "262e24146bf163f7"
 }

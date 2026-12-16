@@ -43,7 +43,7 @@ export const RECIPES: Recipe[] = [
     speed: '174.7 tok/s @ 14K · 175.9 tok/s @ 92K · 103.3 tok/s @ 209K · 3,185 tok/s prefill @ 92K',
     workloads: ['coding', 'long-context'],
     evidence: 'measured',
-    evidenceLabel: 'Canonical v2.0.0 stack, measured',
+    evidenceLabel: 'Canonical v2.1.0 stack, measured',
     source: 'Castor telemetry ledger',
     sourceUrl: '/proof/',
     bestFor: 'Canonical single-developer coding stack: Qwen4-35B-A3B on llamAmpere with a 500,224 (500K daily) context and TaskGate N=1.',

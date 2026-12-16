@@ -216,7 +216,7 @@ export const QWEN_BENCH = {
 } as const;
 
 /**
- * Castor v2.0.0 canonical stack: Qwen4-35B-A3B (ATX-24GB-4.6bpw + engram-q8_0
+ * Castor v2.1.0 canonical stack: Qwen4-35B-A3B (ATX-24GB-4.6bpw + engram-q8_0
  * PLE sidecar) on llamAmpere, one RTX 3090, native Windows. Throughput
  * measured with built-in MTP speculative decode, sjkvarn4 KV, QSA CLOCK host
  * KV paging; 500,224-token daily context, N=1.
