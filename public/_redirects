@@ -6,3 +6,7 @@
 /claude-code-local-llm/ /services/hybrid/ 301
 /enterprise/air-gapped-coding-agent /services/sovereign/ 301
 /enterprise/air-gapped-coding-agent/ /services/sovereign/ 301
+
+# Cloudflare's built-in force-trailing-slash handler answers with 307 (temporary).
+# Pin the canonical page URL with a true permanent 301 instead.
+/pricing /pricing/ 301
