@@ -660,6 +660,93 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>This architecture describes the sovereign pilot scope. The sandbox layers, the audit record shape and the verification command are the ones that ship in the open-source runtime; the air-gapped build excludes the web and egress tool family at compile time rather than disabling it at runtime.</p>
 `,
   },
+  {
+    slug: 'swe-rebench-hybrid-delegation',
+    title: '87.4% fewer cloud tokens at 9/10 SWE-rebench parity',
+    category: 'Benchmarks',
+    date: '2026-12-17',
+    dateLabel: '17 December 2026',
+    summary:
+      '10-task SWE-rebench subset, seed 42: Castor with cloud delegation tied opencode-cloud 9/10, 87.4% fewer cloud prompt tokens. Local-only: 7/10 vs 6/10.',
+    reading: '5 min',
+    body: `
+<p><strong>As of December 2026, on a 10-task stratified subset of ${SWE_REBENCH.suite} (seed ${SWE_REBENCH.seed}), Castor delegating planning to a cloud architect scored ${SWE_REBENCH.delegation.castorScore}/10 against ${SWE_REBENCH.delegation.baseline} at ${SWE_REBENCH.delegation.baselineScore}/10 while sending ${SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens. Running the same agent entirely on the local model scored ${SWE_REBENCH.local.castorScore}/10 against ${SWE_REBENCH.local.baselineScore}/10 for ${SWE_REBENCH.local.baseline}. Delegation held quality and moved the token economics off the cloud bill.</strong></p>
+
+<h2>How does cloud-brain, local-hands delegation split work?</h2>
+<p>The local model runs the loop: reading files, editing code, executing shell commands, running tests. The cloud endpoint sees only the planning questions that need frontier reasoning. In this run ${SWE_REBENCH.delegation.localSharePct}% of total prompt volume (${SWE_REBENCH.delegation.localPromptVolume} local prompt tokens) stayed on the workstation at a ${SWE_REBENCH.delegation.localPrefixCacheHitPct}% prefix-cache hit rate. The cloud side received ${SWE_REBENCH.delegation.cloudPromptTokens.castor} prompt tokens and returned ${SWE_REBENCH.delegation.cloudOutputTokens.castor} output tokens across the whole 10-task run.</p>
+<p>The split is a routing decision, not a quality trade. Planning questions go up because they benefit from the strongest available reasoning. Execution stays local because it is high-volume, cache-friendly work that a frontier API bills at prompt rates for tokens the workstation already has resident.</p>
+
+<h2>What did the SWE-rebench 2026_03 run measure?</h2>
+<p>Four arms on the ${SWE_REBENCH.harness} harness: ${SWE_REBENCH.subset}, seed ${SWE_REBENCH.seed}, graded by the suite's oracle test grader. Castor ran twice, once alone on the local model and once delegating to the cloud architect. The opencode baselines ran on the same models and the same tasks.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Arm</th><th>Score</th><th>Local prompt tokens</th><th>Cloud prompt tokens</th><th>Cloud output tokens</th></tr></thead>
+  <tbody>
+    <tr><td>castor-local</td><td>${SWE_REBENCH.local.castorScore}/10</td><td>${SWE_REBENCH.local.localPromptTokens.castor}</td><td>&mdash;</td><td>&mdash;</td></tr>
+    <tr><td>opencode-local</td><td>${SWE_REBENCH.local.baselineScore}/10</td><td>${SWE_REBENCH.local.localPromptTokens.baseline}</td><td>&mdash;</td><td>&mdash;</td></tr>
+    <tr><td>castor-delegation</td><td>${SWE_REBENCH.delegation.castorScore}/10</td><td>${SWE_REBENCH.delegation.localPromptVolume} (${SWE_REBENCH.delegation.localSharePct}% share, ${SWE_REBENCH.delegation.localPrefixCacheHitPct}% cache hit)</td><td>${SWE_REBENCH.delegation.cloudPromptTokens.castor}</td><td>${SWE_REBENCH.delegation.cloudOutputTokens.castor}</td></tr>
+    <tr><td>opencode-cloud</td><td>${SWE_REBENCH.delegation.baselineScore}/10</td><td>&mdash;</td><td>${SWE_REBENCH.delegation.cloudPromptTokens.baseline}</td><td>${SWE_REBENCH.delegation.cloudOutputTokens.baseline}</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Two comparisons fall out of the table. Locally, castor-local scored ${SWE_REBENCH.local.castorScore}/10 against ${SWE_REBENCH.local.baselineScore}/10 for ${SWE_REBENCH.local.baseline} while using ${SWE_REBENCH.local.localPromptTokens.reductionPct}% fewer local prompt tokens (${SWE_REBENCH.local.localPromptTokens.castor} vs ${SWE_REBENCH.local.localPromptTokens.baseline}). Delegated, castor-delegation matched ${SWE_REBENCH.delegation.baseline} at ${SWE_REBENCH.delegation.baselineScore}/10 with ${SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens (${SWE_REBENCH.delegation.cloudPromptTokens.castor} vs ${SWE_REBENCH.delegation.cloudPromptTokens.baseline}) and ${SWE_REBENCH.delegation.cloudOutputTokens.reductionPct}% fewer cloud output tokens (${SWE_REBENCH.delegation.cloudOutputTokens.castor} vs ${SWE_REBENCH.delegation.cloudOutputTokens.baseline}).</p>
+
+<h2>Where does a 10-task benchmark stop being enough?</h2>
+<p>It stops being a capability claim. Ten tasks with a fixed seed is a reproducibility instrument: it proves the delegation path works end to end, that the token economics hold on a fixed harness, and that anyone can rerun the identical subset and get the identical arms. A 9/10 on ten tasks means nine tasks passed, and the confidence interval around that is wide enough to be honest about.</p>
+<p>What the subset does not prove: parity on your repository, your task mix, your languages, or long-horizon work. Those require a team-specific evaluation on your own harness before anyone commits a rollout. That is the step the deployment review exists for.</p>
+
+<h2>Method and how to reproduce it</h2>
+<p>The run used the ${SWE_REBENCH.harness} harness, the ${SWE_REBENCH.subset}, seed ${SWE_REBENCH.seed}, and the suite's oracle test grader. Scores are tasks passed out of ten. Token counts are prompt and completion volume as reported by the harness per arm.</p>
+<ul>
+  <li>Reproduce the loop locally with the <a href="/install/">installer</a> (<code>npx -y mcp-castor install</code>).</li>
+  <li>Price your own token mix with the <a href="/calculator/">cost calculator</a>.</li>
+  <li>Read the full method and claims ledger on <a href="/proof/">/proof/</a>.</li>
+  <li>Teams evaluating this shape can start with the <a href="/services/hybrid/">hybrid agent rollout</a>.</li>
+</ul>
+`,
+  },
+  {
+    slug: 'benchmarking-real-agent-workloads',
+    title: 'Benchmarking local LLMs on real coding-agent traffic',
+    category: 'Benchmarks',
+    date: '2026-12-17',
+    dateLabel: '17 December 2026',
+    summary:
+      'Synthetic single-prompt benchmarks miss the workload. Measure multi-turn prefix reuse, tool-turn length, and concurrency percentiles before sizing GPUs.',
+    reading: '5 min',
+    body: `
+<p><strong>The workload to benchmark is a session, not a prompt. Over ${LEDGER.days} days this bench logged ${fmt(LEDGER.turns)} turns and ${fmt(LEDGER.toolCalls)} tool calls at ${LEDGER.toolSuccessPct}% success, with ${LEDGER.cacheHitPct}% of cache-eligible prompt tokens answered from KV cache and bash running ${TOOL_BASH_SHARE}% of calls. Hardware sized for that shape behaves differently from hardware sized for leaderboard prompts.</strong></p>
+
+<h2>Why does cold prefill mislead on time to first token?</h2>
+<p>A single-shot benchmark measures cold prefill of a fresh prompt, and reports that number as the latency users will see. Production agent turns resend a prefix that is nearly identical to the previous turn. In this ledger ${LEDGER.cacheHitPct}% of cache-eligible prompt tokens were cache reads: ${LEDGER.cachedTokensDisplay} of ${(LEDGER.cacheEligibleTokens / 1e9).toFixed(2)}B.</p>
+<p>The number that matters is the warm-cache, multi-turn one. On the canonical stack a warm-cache turn-1 lands at ${CANONICAL_STACK.cachedPrefill.ttft}, with prefill at ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s at ${CANONICAL_STACK.prefill.at} for the genuinely cold case. Measure both. Size for the warm case, and treat cold prefill as the failure mode you are protecting against, not the workload you are optimizing.</p>
+
+<h2>Are short tool-call turns the same workload as continuous code generation?</h2>
+<p>No, and the mix decides what to buy. Agent traffic alternates long prompts with short structured tool calls, results, and the next call. The ledger split is ${LEDGER.promptTokensDisplay} prompt tokens against ${LEDGER.completionTokensDisplay} generated, and ${LEDGER.reasoningSharePct}% of that generation was reasoning before the answer. Tool mix matters too: bash ran ${TOOL_BASH_SHARE}% of calls, file reads and code search ${TOOL_READ_SHARE}%, and edits ${toolShare('edit_file')}%.</p>
+<p>A decode-throughput benchmark measures only the smallest slice of that shape. Most of the time in an agent session is spent ingesting prefix, not generating tokens, which is why prefix-caching behaviour belongs in the same benchmark run as raw decode.</p>
+
+<h2>Does single-stream decode throughput predict multi-user latency?</h2>
+<p>No. A single-stream number describes one slot at one moment. Sizing needs decode and time-to-first-token at concurrency (C=1, 4, 16), plus how KV residency behaves as slots fill. The workstation this ledger runs on serialises turns with TaskGate N=1 for determinism; the second concurrent session is the step change that moves a deployment from a 24 GB card to 48 GB, and no single-stream figure predicts that. Report percentiles (p50/p95), never peak.</p>
+
+<h2>How do you size a serving config from real turn-length and concurrency percentiles?</h2>
+<p>Measure four distributions on your own traffic: prompt tokens per turn, completion tokens per turn, cache-hit rate on cache-eligible prompts, and concurrent sessions at peak. Then map them to hardware: VRAM must hold weights plus KV for peak context at peak concurrency, prefill throughput must clear the warm-turn TTFT budget, and decode must clear the per-seat latency floor. The <a href="/calculator/">calculator</a> takes your token mix; the <a href="/services/inference/">deployment X-ray</a> measures it on your hardware and hands back the launch config.</p>
+
+<h2>The checklist before buying GPUs</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Workload dimension</th><th>What a synthetic benchmark assumes</th><th>What to measure before buying GPUs</th></tr></thead>
+  <tbody>
+    <tr><td>Prefix reuse</td><td>Every prompt is cold</td><td>Cached vs cache-eligible prompt tokens on real sessions (this bench: ${LEDGER.cacheHitPct}%)</td></tr>
+    <tr><td>Turn shape</td><td>Uniform prompt length</td><td>Prompt and completion token percentiles per turn (${LEDGER.promptTokensDisplay} prompt vs ${LEDGER.completionTokensDisplay} generated here)</td></tr>
+    <tr><td>Tool mix</td><td>Text in, text out</td><td>Share of calls per tool and success rate (bash ${TOOL_BASH_SHARE}%, ${LEDGER.toolSuccessPct}% success here)</td></tr>
+    <tr><td>Concurrency</td><td>One stream at a time</td><td>TTFT p50/p95 and decode at C=1/4/16, plus KV residency as slots fill</td></tr>
+    <tr><td>Reasoning share</td><td>Output is the answer</td><td>Share of output tokens spent reasoning (${LEDGER.reasoningSharePct}% on this ledger)</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Every figure above comes from the same ${LEDGER.days}-day production ledger that backs the rest of this site; the method is published on <a href="/proof/">/proof/</a>, and the prefix-cache mechanics behind the reuse numbers are in <a href="/notes/prefix-caching-multiplier/">why KV cache, not model size, decides your token bill</a>.</p>
+`,
+  },
 ];
 
 export function getNote(slug: string): Note | undefined {
@@ -681,8 +768,8 @@ export const CLUSTERS = [
     h1: 'What private inference actually costs',
     lede: 'Metered economics: what a self-hosted token costs against list price, where the break-even sits, and how KV cache hits decide the bill.',
     intro: [
-      'Every private-inference decision reduces to one fraction: dollars per million tokens. Cloud pricing hides the numerator behind cache-read discounts and TTL rules; self-hosting hides it behind GPU amortisation and electricity. This cluster puts both sides of the fraction on the table using production traffic.',
-      `Across ${LEDGER.days} days the bench processed ${LEDGER.totalTokensDisplay} tokens over ${LEDGER.turns.toLocaleString('en-US')} turns and ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls. ${LEDGER.cachedTokensDisplay} of those tokens were prompt traffic answered from the KV cache. Power for the whole window came to $${LEDGER.electricityUsd.toFixed(2)} at ${LEDGER.powerWatts} W and $${LEDGER.electricityRateUsdPerKwh}/kWh. Priced at Claude Sonnet 5 list ($2.00/M uncached input, $0.20/M cache read, $2.50/M cache write, $10.00/M output), the same workload bills $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}.`,
+      `Self-hosting wins when prompt traffic is large, stable and reuse-heavy. The measured anchor is the ${LEDGER.days}-day ledger ending ${LEDGER.windowEnd}: one RTX 3090 processed ${LEDGER.totalTokensDisplay} tokens, ${LEDGER.cacheHitPct}% of cache-eligible prompt tokens came from KV cache, and electricity ran $${LEDGER.electricityUsd.toFixed(2)} against a $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud-list equivalent. Below roughly 100M prompt tokens a month the API stays cheaper.`,
+      `Every private-inference decision reduces to one fraction: dollars per million tokens. Cloud pricing hides the numerator behind cache-read discounts and TTL rules; self-hosting hides it behind GPU amortisation and electricity. The counterfactual bills the same workload at Claude Sonnet 5 list ($2.00/M uncached input, $0.20/M cache read, $2.50/M cache write, $10.00/M output).`,
       `The part most vendors leave out: of the ${LEDGER.totalTokensDisplay} tokens processed, ${LEDGER.completionTokensDisplay} were generated. The remaining ${((LEDGER.promptTokens / LEDGER.totalTokens) * 100).toFixed(0)}% is prompt traffic, and prompt traffic is exactly what an API charges full rate for. That split is the entire economic argument, and it only holds up if the split is published.`,
       'Where it stops being true: below roughly 100M prompt tokens a month, a managed API is cheaper once you price operations time. Self-hosting wins on volume and on prompt reuse.',
     ],
@@ -695,7 +782,8 @@ export const CLUSTERS = [
     h1: 'Which GPU runs which model, measured',
     lede: 'VRAM math, quantisation, context length and measured throughput per card, as run, with the config published and every figure dated.',
     intro: [
-      'Sparse mixture-of-experts breaks the intuition that model size predicts speed. Active parameters set decode speed; total parameters set VRAM. A 35B model activating ~3B parameters per token decodes like a compact model and still needs every expert resident in memory.',
+      `One 24 GB RTX 3090 runs ${CANONICAL_STACK.model} at ${CANONICAL_STACK.quant} in ${CANONICAL_STACK.vram}, decoding ${CANONICAL_STACK.throughput[0].tps} tok/s at ${CANONICAL_STACK.throughput[0].ctx} context with a ${CANONICAL_STACK.dailyContext}-token daily window, measured ${CANONICAL_STACK.measuredAtLabel}. Active parameters set decode speed and total parameters set VRAM. Every figure on this hub carries the card, context and date it was measured on.`,
+      'Sparse mixture-of-experts breaks the intuition that model size predicts speed. A 35B model activating ~3B parameters per token decodes like a compact model and still needs every expert resident in memory.',
       'On one RTX 3090 the canonical stack runs Qwen4-35B-A3B at 4.6 bits per weight with an engram-q8_0 PLE sidecar: 21.21 GiB of 24 GiB used, 500,224-token daily context, TaskGate serialisation at N=1. The context ladder is 174.7 tok/s at 14K, 160.1 at 58K, 175.9 at 92K and 103.3 at 209K, with 3,185 tok/s prefill at 92K and 2.25s cached turn-1 TTFT.',
       'The drop at 209K comes from the KV cache failing to stay resident, so every new turn re-materialises state the earlier turns had cached. That single behaviour decides whether a 24 GB card is enough for one developer and hopeless for three.',
       'We publish what we ran: one 3090, measured end to end. Tiers above it are sized from the same weight, KV and runtime maths and labelled as sizing. If a number here was not run on hardware in this building, it does not claim to be.',
@@ -709,8 +797,9 @@ export const CLUSTERS = [
     h1: 'Coding agents on local models',
     lede: 'What happens when Claude Code, Codex or OpenCode point at a local endpoint: which model survives a real repo, at what context, and where it breaks.',
     intro: [
+      `Coding agents run on local models when the prefix stays cacheable and tool JSON stays valid. Over ${LEDGER.days} days of production traffic this bench logged ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls at ${LEDGER.toolSuccessPct}% success with ${CANONICAL_STACK.toolJson} at 92K context and ${CANONICAL_STACK.multiNeedle.score} needle recall. That loop shape matters more than any benchmark score.`,
       'A coding agent is not a chat model with a file tool bolted on. It reads a repository, edits it, runs tests, reads the failures and edits again: dozens of tool calls per task, each one re-sending a prompt prefix that is almost identical to the last.',
-      `That shape is why local inference works at all: the prefix is stable, so the cache hits. Over ${LEDGER.days} days the bench logged ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls at ${LEDGER.toolSuccessPct}% success, 100% valid tool JSON, and ${CANONICAL_STACK.multiNeedle.score} needle recall at 92K context. Those three numbers matter more than any benchmark score, because they are what the loop actually needs.`,
+      `That shape is why local inference works at all: the prefix is stable, so the cache hits.`,
       'The failure modes are specific and unglamorous. Prefix instability (anything that injects a timestamp or a shuffled file list near the top) collapses the cache hit rate and the bill with it. Context eviction under concurrency makes a two-developer card feel broken. A model that scores well on a single-file patch can still loop forever on a multi-file refactor.',
       'This cluster documents the loop as measured: which CLI registers against a local endpoint, what quantisation survives a real repository, and at what context the agent stops being useful.',
     ],
@@ -723,8 +812,8 @@ export const CLUSTERS = [
     h1: 'Air-gapped and regulated deployment',
     lede: 'Reference architectures, egress attestation and audit ledgers for teams that cannot send code or documents out of their own network boundary.',
     intro: [
-      'Sovereign is a boundary claim. Either code and prompts never leave the network, or the word means nothing. That makes it an architectural property: decided at build time, verifiable afterwards.',
-      'Three things have to be true at once. Web and egress tools are excluded from the build, because a policy flag can be flipped back while a removed tool stays out. Every tool call writes a hash-chained local record, so tampering with one entry invalidates the chain. And the buyer can run one command that proves both, without trusting the seller.',
+      'An air-gapped coding agent is decided at build time and verified afterwards. Web and egress tools are removed from the binary, every tool call writes a hash-chained local record, and the buyer runs one command that proves both without trusting the seller. The architecture documented here is current as of December 2026.',
+      'Three properties carry that claim. A policy flag can be flipped back while a removed tool stays out, which is why exclusion happens at build time. Hash chaining means tampering with one entry invalidates every entry after it. And the verification command runs on the buyer\'s own machine, so the evidence does not require trusting the seller.',
       'The rest is ordinary engineering that regulated buyers ask about first: which ports bind, whether the model weights are hashed, how SSO maps to seat limits, and what the runbook says when a node fails at 3am.',
       'This cluster stops short of implying that a sandbox is a certification. SOC 2, ISO 27001 and CMMC are audit opinions issued by auditors; a five-layer path sandbox and an audit ledger are engineering controls that make those audits cheaper. Conflating the two is how vendors get thrown out of procurement.',
     ],
@@ -737,7 +826,7 @@ export const CLUSTERS = [
     h1: 'Engines, sandboxes and how we measure',
     lede: 'Serving-engine choices, the sandbox that confines an agent, and the measurement method behind every number this site publishes.',
     intro: [
-      'There is no best inference engine. Concurrency, shared-prefix structure, quantisation format and hardware family decide it, and a stack that wins at 16 concurrent seats can lose badly at one.',
+      'There is no best inference engine; concurrency, shared-prefix structure, quantisation format and hardware family decide. Measured on this bench as of December 2026: long shared prefixes decide multi-seat traffic, and a single card decides the workstation case. Every figure published here carries engine, card, context and date.',
       'SGLang with RadixAttention earns its place when many seats share long prefixes: the same repository, the same schema, the same document set. vLLM wins when the quantisation is FP8 or you need expert parallelism across cards. llama.cpp and llamAmpere win when the entire model must sit on a single consumer card with everything else paged carefully, which is the workstation case.',
       'The sandbox is the other half of the decision. Giving a model shell and filesystem access without structural guardrails produces an incident report. Five path layers, a lexical command scan, a pre-write syntax gate, loopback-only ports and egress blocking decide whether the thing can be left running.',
       'Every number in this cluster carries the engine, quantisation, card, context length and date it was measured at. Where a figure is machine-reported rather than independently reproduced, it says so.',
@@ -765,6 +854,8 @@ export const CLUSTER_OF: Record<string, ClusterSlug> = {
   'claude-code-local-model': 'agents',
   'self-hosting-break-even': 'cost',
   'air-gapped-reference-architecture': 'sovereign',
+  'swe-rebench-hybrid-delegation': 'cost',
+  'benchmarking-real-agent-workloads': 'engines',
 };
 
 export const clusterOf = (slug: string): ClusterSlug => CLUSTER_OF[slug] ?? 'engines';
