@@ -5,7 +5,13 @@
   // Cloudflare API using credentials in .env). Never commit account IDs.
   "name": "usecastor-site",
   "compatibility_date": "2026-12-17",
-  "workers_dev": true,
+  // workers.dev disabled on purpose: the site is served exclusively via the
+  // usecastor.dev custom domain so *.workers.dev can never be indexed as
+  // duplicate content.
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "usecastor.dev", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "html_handling": "force-trailing-slash",
