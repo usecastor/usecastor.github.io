@@ -3,3 +3,9 @@ dist/
 .vercel
 node_modules/
 .scratch/
+
+# Secrets — never commit
+.env
+.env.*
+gen-lang-client-*.json
+*-service-account*.json
