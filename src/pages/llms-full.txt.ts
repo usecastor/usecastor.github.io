@@ -125,6 +125,7 @@ export const GET: APIRoute = () => {
   lines.push('## 11. Links');
   lines.push('');
   lines.push(`- Site: https://usecastor.dev`);
+  lines.push(`- Raw ledger JSON: https://usecastor.dev/ledger.json`);
   lines.push(`- GitHub: ${SITE.github}`);
   lines.push(`- npm: ${SITE.npm}`);
   lines.push(`- Email: ${SITE.email}`);

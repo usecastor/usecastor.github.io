@@ -1,0 +1,135 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Calculator from '../components/Calculator.astro';
+import { LEDGER, V2_ENGINE_COHORT, COUNTERFACTUAL_TIERS } from '../data/site';
+
+const cacheHitPct = V2_ENGINE_COHORT?.cacheHitPct ?? LEDGER.cacheHitPct;
+const cohortLabel = V2_ENGINE_COHORT
+  ? `${V2_ENGINE_COHORT.sessions} certified v2 sessions`
+  : 'the cumulative ledger';
+---
+
+<Layout
+  title="Offload calculator: hybrid vs cloud spend | Castor"
+  description="Set seats, monthly token volume, and offload share. The calculator prices cloud-only vs hybrid spend on the live ledger's measured workload shape, cache behaviour, and power basis."
+  canonicalPath="/calculator/"
+>
+  <section class="section section--tight page-hero">
+    <div class="wrap">
+      <span class="kicker">Calculator</span>
+      <h1 class="mt-2">Price the hybrid before you commit.</h1>
+      <p class="lede mt-2">
+        This calculator prices a hybrid setup against real cloud list rates. Set your seats, monthly
+        token volume, and offload share to see what cloud-only spend looks like, what the hybrid
+        costs with metered local power, and what you keep. Every constant comes from the live ledger
+        behind the proof page: measured workload shape, measured cache behaviour, measured power
+        draw.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper section--tight">
+    <div class="wrap">
+      <Calculator />
+    </div>
+  </section>
+
+  <section class="section" id="method">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Method</span>
+          <h2>Where every number comes from.</h2>
+        </div>
+        <p class="section-lede">
+          The calculator reads the same <code>ledger.json</code> the proof page publishes. Window:
+          {LEDGER.windowStart} to {LEDGER.windowEnd} — {LEDGER.days} days,
+          {LEDGER.totalTokensDisplay} tokens across {LEDGER.turns.toLocaleString('en-US')} turns.
+          Nothing here is a marketing assumption.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="stack">
+          <h3>Workload shape</h3>
+          <p class="small muted">
+            {cohortLabel}: 98.2% of tokens are prompt tokens, {cacheHitPct}% land in the KV cache,
+            and 10% of the uncached prompt is billed as a 5-minute-TTL cache write. Completion
+            tokens are the remainder. This is the split agent coding sessions actually produce.
+          </p>
+
+          <h3>Cloud rates</h3>
+          <p class="small muted">
+            The three December 2026 list tiers below price the same workload. Rates are per 1M
+            tokens: input, cache read, cache write, output.
+          </p>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Tier</th>
+                  <th class="num">In</th>
+                  <th class="num">Read</th>
+                  <th class="num">Write</th>
+                  <th class="num">Out</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COUNTERFACTUAL_TIERS.map((t) => (
+                  <tr>
+                    <td data-label="Tier">{t.name}<div class="small muted">{t.model}</div></td>
+                    <td class="num" data-label="In">${t.inPerMillion.toFixed(2)}</td>
+                    <td class="num" data-label="Read">${t.readPerMillion.toFixed(2)}</td>
+                    <td class="num" data-label="Write">${t.writePerMillion.toFixed(2)}</td>
+                    <td class="num" data-label="Out">${t.outPerMillion.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stack">
+          <h3>Local power</h3>
+          <p class="small muted">
+            {LEDGER.powerWatts} W metered at ${LEDGER.electricityRateUsdPerKwh}/kWh — the same basis
+            the ledger bills. Hours scale with the offloaded workload: 200 h/month at a 300M-token
+            team month, capped at 720 h (24/7). The figure is electricity only; it excludes the
+            workstation itself.
+          </p>
+
+          <h3>Hardware payback</h3>
+          <p class="small muted">
+            Payback amortises a $1,800 RTX 3090 workstation budget against monthly savings. It is a
+            budget figure, not a quote: your card, market, and power rate move it.
+          </p>
+
+          <h3>What is not modelled</h3>
+          <ul class="checklist">
+            <li>Model licences and engine licences — Apache-2.0, AGPL-3.0, and commercial model terms are your responsibility.</li>
+            <li>Cloud egress, staff time, and the frontier architect's own subscription.</li>
+            <li>Hardware capex beyond the payback line, and any price changes after December 2026.</li>
+          </ul>
+          <div class="callout">
+            When the ledger updates, every constant here updates with it. The raw figures are at
+            <a href="/ledger.json">/ledger.json</a>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap cta-band">
+    <div class="stack stack--sm">
+      <span class="section-index">Next</span>
+      <h2>Want this measured on your hardware?</h2>
+      <p class="lede">
+        The X-ray benchmarks your real workload on your card before anything is committed.
+      </p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/contact/?offer=xray">Book the X-ray</a>
+      <a class="btn btn--ghost" href="/pricing/">See engagement pricing</a>
+    </div>
+  </section>
+</Layout>

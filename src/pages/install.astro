@@ -1,0 +1,272 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+
+/** Standard stdio MCP block, rendered verbatim so the braces stay literal. */
+const stdioSnippet = `{
+  "mcpServers": {
+    "castor": {
+      "command": "npx",
+      "args": ["-y", "mcp-castor"]
+    }
+  }
+}`;
+
+const opencodeSnippet = `{
+  "mcp": {
+    "castor": {
+      "type": "local",
+      "command": ["npx", "-y", "mcp-castor"]
+    }
+  }
+}`;
+---
+
+<Layout
+  title="Install Castor: one command for five clients | Castor"
+  description="Install the open-source Castor MCP runtime with npx -y mcp-castor install. Register Claude Code, Cursor, Codex, Antigravity, or OpenCode and point it at any OpenAI-compatible engine."
+  canonicalPath="/install/"
+>
+  <section class="section section--tight page-hero">
+    <div class="wrap">
+      <span class="kicker">Install</span>
+      <h1 class="mt-2">One command puts Castor on your machine.</h1>
+      <p class="lede mt-2">
+        Castor is an open-source, agent-first harness written in Rust. It exposes three MCP tools —
+        <code>castor_coworker</code>, <code>castor_task</code>, and <code>castor_server</code> —
+        over stdio, so Claude Code, Cursor, Codex, Antigravity, and OpenCode can run file, shell,
+        search, and test work inside a sandbox on your own GPU. Install it with one npm command and
+        point it at any OpenAI-compatible engine.
+      </p>
+      <div class="btn-row mt-3">
+        <a class="btn btn--dark" href={SITE.github}>GitHub</a>
+        <a class="btn btn--ghost" href={SITE.npm}>npm</a>
+      </div>
+      <button
+        class="cli-copy mt-3"
+        type="button"
+        data-copy-cli={SITE.install}
+        aria-label="Copy install command"
+      >
+        <span>{SITE.install}</span>
+        <span class="cli-copy-hint" data-copy-hint>Copy</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Before you install</span>
+          <h2>What the box needs.</h2>
+        </div>
+      </div>
+      <ul class="checklist">
+        <li>Node 22 or newer for the npm shim. A native Rust binary runs underneath it.</li>
+        <li>Windows, Linux, or macOS, native. No WSL, no containers, no Docker.</li>
+        <li>
+          An engine behind an OpenAI-compatible <code>/v1</code> endpoint: llama.cpp, llamAmpere,
+          vLLM, SGLang, LM Studio, Ollama, Strata, or any server that speaks the same wire contract.
+        </li>
+        <li>
+          24 GB of VRAM for the canonical stack (Qwen4-35B-A3B at 4.6 bpw, 21.21 GiB resident on an
+          RTX 3090). Smaller cards run smaller models; the harness does not change.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap narrow">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Quickstart</span>
+          <h2>Install, verify, inspect.</h2>
+        </div>
+      </div>
+      <div class="instrument">
+        <div class="instrument-head"><strong>Three commands</strong><span>about a minute</span></div>
+        <div class="instrument-body stack stack--sm">
+          <div>
+            <div class="inst-label">1 · install and register every supported client</div>
+            <pre
+              class="mono"
+              style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">npx -y mcp-castor install --client all</pre>
+          </div>
+          <div>
+            <div class="inst-label">2 · verify the engine answers</div>
+            <pre
+              class="mono"
+              style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">castor server status</pre>
+          </div>
+          <div>
+            <div class="inst-label">3 · inspect the telemetry ledger</div>
+            <pre
+              class="mono"
+              style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">castor stats</pre>
+          </div>
+        </div>
+        <div class="instrument-foot"><span>MCP over stdio</span><span>OpenAI wire contract · loopback only</span></div>
+      </div>
+      <p class="small muted mt-2">
+        <code>install --client all</code> registers every client that has an installer target —
+        today, Claude Code and Antigravity. To register one client, use
+        <code>castor install --client claude</code> or <code>castor install --client antigravity</code>.
+        Headless runs go through <code>castor run</code>; <code>castor gc</code> reclaims state;
+        <code>castor stats --verify</code> re-derives the ledger with the projection cache disabled.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Client registration</span>
+          <h2>Pick your client, copy the snippet.</h2>
+        </div>
+        <p class="section-lede">
+          Two clients have installers. The rest read the standard stdio MCP block. All five paths
+          end in the same three tools over stdio; none of them opens a network port.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="card-kicker">Claude Code</span>
+          <h3 class="card-title">One command writes ~/.claude.json</h3>
+          <pre class="mono" style="margin:0; white-space:pre-wrap; font-size:0.85rem;">castor install --client claude</pre>
+          <p class="small muted">
+            The installer writes the MCP entry and points the worker at your endpoint. Any
+            OpenAI-compatible server works.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="card-kicker">Antigravity</span>
+          <h3 class="card-title">One command writes the MCP config</h3>
+          <pre class="mono" style="margin:0; white-space:pre-wrap; font-size:0.85rem;">castor install --client antigravity</pre>
+          <p class="small muted">
+            Writes <code>~/.gemini/config/mcp_config.json</code>. Same runtime, same three tools.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="card-kicker">Cursor and Codex</span>
+          <h3 class="card-title">The standard stdio MCP block</h3>
+          <pre class="mono" style="margin:0; white-space:pre-wrap; font-size:0.85rem;">{stdioSnippet}</pre>
+          <p class="small muted">
+            No installer target for either client; the standard MCP block is all that is needed.
+            Both start the server over stdio on demand.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="card-kicker">OpenCode</span>
+          <h3 class="card-title">Local server in opencode.json</h3>
+          <pre class="mono" style="margin:0; white-space:pre-wrap; font-size:0.85rem;">{opencodeSnippet}</pre>
+          <p class="small muted">
+            Goes in <code>opencode.json</code> or <code>~/.config/opencode/opencode.json</code>.
+            OpenCode can also run the whole loop locally as the orchestrator in a sovereign
+            deployment.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Engine</span>
+          <h2>Point it at an engine.</h2>
+        </div>
+      </div>
+      <p class="section-lede">
+        One wire contract across llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and
+        any OpenAI-compatible <code>/v1</code> server. Swapping engines is a <code>config.json</code>
+        change; Castor does not care which engine answers. If your engine is not on the default
+        loopback port, set <code>CASTOR_BASE_URL</code>. Castor itself opens no listener — the client
+        talks to it over stdio, and state lives under <code>~/.castor</code>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">What you get</span>
+          <h2>Three tools, ten worker tools, one receipt per task.</h2>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-kicker">Dispatch</span>
+          <h3 class="card-title">castor_coworker</h3>
+          <p class="small">
+            Takes a scoped task and runs it against your local engine. The coworker loop exposes ten
+            tools: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute,
+            finish.
+          </p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Control</span>
+          <h3 class="card-title">castor_task</h3>
+          <p class="small">
+            Status, cancel, list, stats, and lease for running work, including
+            <code>castor_task(action="wait")</code>. The FIFO TaskGate serialises sessions at N=1 by
+            default.
+          </p>
+        </div>
+        <div class="card">
+          <span class="card-kicker">Lifecycle</span>
+          <h3 class="card-title">castor_server</h3>
+          <p class="small">
+            Engine lifecycle: start, stop, and status for the backend behind the wire contract.
+          </p>
+        </div>
+      </div>
+      <p class="section-lede mt-3">
+        Every completion is a receipt: a deterministic workspace diff plus command-completion records.
+        The sandbox is four-stage OS confinement — Landlock v7 and seccomp on Linux, restricted
+        tokens and Job Objects on Windows, Seatbelt on macOS — with a lexical command scanner on top.
+        Read the <a href="/security/">security model</a>, see the <a href="/proof/">measured ledger</a>,
+        or have the whole loop <a href="/services/hybrid/">wired for your team</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap cta-band">
+    <div class="stack stack--sm">
+      <span class="section-index">Next</span>
+      <h2>Bring the numbers with you.</h2>
+      <p class="lede">Install it yourself and run a session, or price the rollout first.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/services/hybrid/">Plan a rollout</a>
+      <a class="btn btn--ghost" href="/calculator/">Run the calculator</a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-cli]');
+  const hintEl = document.querySelector<HTMLElement>('[data-copy-hint]');
+  if (copyBtn && hintEl) {
+    copyBtn.addEventListener('click', async () => {
+      const cmd = copyBtn.dataset.copyCli || '';
+      try {
+        await navigator.clipboard.writeText(cmd);
+        hintEl.textContent = 'Copied';
+        setTimeout(() => {
+          hintEl.textContent = 'Copy';
+        }, 1800);
+      } catch {
+        hintEl.textContent = 'Select';
+      }
+    });
+  }
+</script>

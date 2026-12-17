@@ -8,8 +8,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
-/** Pages whose content tracks the live telemetry ledger. */
-const LEDGER_PAGES = new Set(['/', '/proof/', '/deployments/', '/pricing/']);
+/** Pages whose content tracks the live telemetry ledger. The standalone
+ * calculator page reads its constants from ledger.json, so it moves with it.
+ * /install/ is not ledger-driven; it resolves through the git source mapping
+ * in lastmodFor below. */
+const LEDGER_PAGES = new Set(['/', '/proof/', '/deployments/', '/pricing/', '/calculator/']);
 
 const ledgerPath = path.join(root, 'src', 'data', 'ledger.json');
 const ledgerUpdated = /** @type {{ updated?: string }} */ (
