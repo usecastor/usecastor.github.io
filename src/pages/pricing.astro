@@ -16,7 +16,7 @@ const faq = [
   },
   {
     q: 'What does the guarantee cover?',
-    a: 'The X-ray is free if no candidate beats your baseline by at least 2× speed or 50% cost. The sprint is free if the agreed metric is not improved at the agreed quality. The metric, the harness, and the baseline are written into the SOW before work starts.',
+    a: 'The X-ray is free if no candidate beats your baseline by at least 2× speed or 50% cost. The sprint is free if the agreed metric is not improved at the agreed quality. "Free" means no fee is invoiced and any engagement deposit is refunded in full. The baseline, the metric, and the harness are written into the signed SOW before work starts, and the guarantee is measured strictly against them.',
   },
   {
     q: 'How do payments work?',
@@ -179,7 +179,8 @@ const faqPage = {
       </div>
       <div class="callout mt-3">
         Team licence: {TEAM_LICENSE.price} {TEAM_LICENSE.unit}, {TEAM_LICENSE.minimum.toLowerCase()}.
-        The open-source engine stays free under AGPL-3.0.
+        {TEAM_LICENSE.note} Commercial licenses and paid engagements require a mutually executed
+        written agreement — see the <a href="/terms/">terms</a>.
       </div>
     </div>
   </section>

@@ -443,7 +443,7 @@ export const TEAM_LICENSE = {
   price: '$29',
   unit: 'per seat / month',
   minimum: 'Minimum 5 seats',
-  note: 'Packaged hybrid deployment. The open-source engine stays free under AGPL-3.0.',
+  note: 'The open-source engine is free for internal use under AGPL-3.0-only. Paid team plans provide a written commercial license (for proprietary embedding/redistribution or internal AGPL-policy opt-in), signed release builds, SBOM/attribution bundles, and priority support under a signed agreement.',
 } as const;
 
 export const CLAIMS = [

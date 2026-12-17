@@ -2733,6 +2733,11 @@ table.tbl {
   font-size: var(--text-sm);
 }
 
+.footer-trademark {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
 /* ── Prose (notes) ──────────────────────────────────────────────────── */
 
 .prose {

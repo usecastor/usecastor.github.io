@@ -16,7 +16,7 @@ dark alpine-night instrument panels reserved for real telemetry. No synthetic
 | Styling | Hand-written CSS in `src/styles/global.css`; design tokens are CSS variables |
 | Fonts | `@fontsource-variable/archivo`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` — self-hosted, Latin subsets |
 | Interactivity | Small vanilla TypeScript islands in Astro `<script>` blocks: finder, calculator, ledger tabs, contact form, mobile menu |
-| Deploy | GitHub Pages (`.github/workflows/deploy.yml`) |
+| Deploy | Cloudflare Workers (`wrangler.jsonc` + `.github/workflows/deploy.yml`) |
 
 No React, no Tailwind, no motion library. The site ships static HTML and a few
 kilobytes of interaction.
@@ -100,10 +100,11 @@ argument, dark alpine-night instrument panels only where real data lives.
 
 ## Deploy
 
-**GitHub Pages:** `.github/workflows/deploy.yml` builds with `ASTRO_BASE=/` and
-`ASTRO_SITE=https://usecastor.dev`, then publishes `dist/`. GitHub Pages
-cannot set custom response headers; front the site with Cloudflare if you need
-CSP/HSTS there.
+**Cloudflare Workers:** `.github/workflows/deploy.yml` builds with `ASTRO_BASE=/` and
+`ASTRO_SITE=https://usecastor.dev`, then deploys the static output via `wrangler deploy`
+using the `wrangler.jsonc` static-assets config (custom domain `usecastor.dev`,
+`workers_dev: false`). Deployment credentials (`CLOUDFLARE_API_TOKEN`,
+`CLOUDFLARE_ACCOUNT_ID`) live in GitHub Actions secrets, never in the repo.
 
 ## Content notes
 
