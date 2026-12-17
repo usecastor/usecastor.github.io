@@ -1,0 +1,8 @@
+# Legacy meta-refresh stubs -> true HTTP 301 redirects (Workers static assets).
+# Targets verified against the deleted stub pages' meta refresh + canonical URLs.
+/benchmarks/qwen3-8-27b-rtx-3090 /proof/ 301
+/benchmarks/qwen3-8-27b-rtx-3090/ /proof/ 301
+/claude-code-local-llm /services/hybrid/ 301
+/claude-code-local-llm/ /services/hybrid/ 301
+/enterprise/air-gapped-coding-agent /services/sovereign/ 301
+/enterprise/air-gapped-coding-agent/ /services/sovereign/ 301

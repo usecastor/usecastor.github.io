@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers static assets config for https://usecastor.dev
+  // NOTE: no account_id here on purpose — it is supplied at deploy time via
+  // the CLOUDFLARE_ACCOUNT_ID environment variable (fetched locally from the
+  // Cloudflare API using credentials in .env). Never commit account IDs.
+  "name": "usecastor-site",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

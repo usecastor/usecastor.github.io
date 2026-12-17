@@ -108,10 +108,9 @@ export default defineConfig({
   output: 'static',
   integrations: [
     sitemap({
-      filter: (page) =>
-        !page.includes('/claude-code-local-llm') &&
-        !page.includes('/enterprise/air-gapped-coding-agent') &&
-        !page.includes('/benchmarks/qwen3-8-27b-rtx-3090'),
+      // Legacy stub pages (/claude-code-local-llm, /enterprise/air-gapped-coding-agent,
+      // /benchmarks/qwen3-8-27b-rtx-3090) were removed in favor of true 301s in
+      // public/_redirects, so no sitemap exclusion filter is needed.
       serialize(item) {
         const lastmod = lastmodFor(item.url);
         if (!lastmod) {
