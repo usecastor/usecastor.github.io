@@ -6,35 +6,35 @@
     "windowStart": "4 Sep 2026",
     "windowEnd": "17 Dec 2026",
     "days": 104,
-    "turns": 113318,
-    "sessions": 2034,
+    "turns": 113398,
+    "sessions": 2036,
     "historicalSessions": 432,
-    "tasks": 1201,
-    "toolCalls": 148140,
-    "toolErrors": 3741,
+    "tasks": 1203,
+    "toolCalls": 148229,
+    "toolErrors": 3744,
     "toolSuccessPct": 97.5,
-    "totalTokens": 9451170027,
+    "totalTokens": 9453701006,
     "totalTokensDisplay": "9.45B",
-    "promptTokens": 9357633254,
+    "promptTokens": 9360096233,
     "promptTokensDisplay": "9.36B",
-    "cachedTokens": 9040969799,
+    "cachedTokens": 9043383773,
     "cachedTokensDisplay": "9.04B",
-    "cacheEligibleTokens": 9324321810,
+    "cacheEligibleTokens": 9326784789,
     "cacheHitPct": 97,
-    "completionTokens": 93536773,
-    "completionTokensDisplay": "93.54M",
-    "reasoningTokens": 65641325,
-    "reasoningTokensDisplay": "65.64M",
+    "completionTokens": 93604773,
+    "completionTokensDisplay": "93.60M",
+    "reasoningTokens": 65677247,
+    "reasoningTokensDisplay": "65.68M",
     "reasoningSharePct": 70.2,
-    "decodeTps": 313.2,
+    "decodeTps": 313.4,
     "prefillTps": 914,
-    "ingestionTps": 51761,
-    "cloudCounterfactualUsd": 3448.09,
-    "electricityUsd": 14,
-    "electricityKwh": 77.79,
+    "ingestionTps": 51770,
+    "cloudCounterfactualUsd": 3449.35,
+    "electricityUsd": 14.01,
+    "electricityKwh": 77.82,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 3434.09,
+    "netSavingsUsd": 3435.34,
     "netSavingsPct": 99.59,
     "cloudPerMillionUsd": 0.365,
     "localPerMillionUsd": 0.0015,
@@ -47,21 +47,21 @@
   "v2EngineCohort": {
     "cutoff": "2026-12-05T00:00:00Z",
     "engine": "llamAmpere (engine-timed; internal benchmark cohort)",
-    "sessions": 188,
-    "turns": 16668,
-    "totalTokens": 1756078775,
-    "promptTokens": 1750579836,
-    "cachedTokens": 1734844677,
+    "sessions": 190,
+    "turns": 16748,
+    "totalTokens": 1758609754,
+    "promptTokens": 1753042815,
+    "cachedTokens": 1737258651,
     "cacheHitPct": 99.1,
-    "completionTokens": 5498939,
-    "reasoningSharePct": 24.4,
-    "decodeTps": 306,
-    "prefillTps": 3365,
-    "ingestionTps": 374330,
-    "p95DecodeTps": 533.5,
+    "completionTokens": 5566939,
+    "reasoningSharePct": 24.8,
+    "decodeTps": 306.4,
+    "prefillTps": 3364,
+    "ingestionTps": 373628,
+    "p95DecodeTps": 533.4,
     "peakDecodeTps": 705.3,
-    "decodeSampleTurns": 14998,
-    "medianTtftMs": 212.2
+    "decodeSampleTurns": 15078,
+    "medianTtftMs": 211.8
   },
   "counterfactualTiers": [
     {
@@ -73,7 +73,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 2.5,
       "outPerMillion": 10,
-      "totalUsd": 3448.09
+      "totalUsd": 3449.35
     },
     {
       "id": "flagship-architect",
@@ -84,7 +84,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 5,
       "outPerMillion": 20,
-      "totalUsd": 5094.17
+      "totalUsd": 5096.21
     },
     {
       "id": "heavy-flagship",
@@ -95,25 +95,25 @@
       "readPerMillion": 0.4,
       "writePerMillion": 10,
       "outPerMillion": 40,
-      "totalUsd": 10188.35
+      "totalUsd": 10192.43
     }
   ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 76355,
+      "calls": 76391,
       "share": 51.5,
       "errors": 312
     },
     {
       "name": "read_file",
-      "calls": 30615,
+      "calls": 30618,
       "share": 20.7,
       "errors": 965
     },
     {
       "name": "edit_file",
-      "calls": 16471,
+      "calls": 16474,
       "share": 11.1,
       "errors": 1461
     },
@@ -125,13 +125,13 @@
     },
     {
       "name": "write_file",
-      "calls": 3570,
+      "calls": 3576,
       "share": 2.4,
       "errors": 111
     },
     {
       "name": "list_dir",
-      "calls": 3314,
+      "calls": 3315,
       "share": 2.2,
       "errors": 70
     },
@@ -149,10 +149,10 @@
     },
     {
       "name": "other",
-      "calls": 4455,
+      "calls": 4495,
       "share": 3,
-      "errors": 90
+      "errors": 93
     }
   ],
-  "sha256": "c1a032886e8d16d2"
+  "sha256": "1392640557ed4c49"
 }
