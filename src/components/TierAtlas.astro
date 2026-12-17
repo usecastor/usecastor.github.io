@@ -355,8 +355,6 @@ const TIERS: TierData[] = [
       tab.addEventListener('click', () => {
         if (tab.dataset.tierTab) {
           activate(tab.dataset.tierTab);
-          (window as unknown as { castorTrack?: (n: string, p?: Record<string, string>) => void })
-            .castorTrack?.('tier_atlas_select', { tier: tab.dataset.tierTab });
         }
       });
       tab.addEventListener('keydown', (e) => {
@@ -370,8 +368,6 @@ const TIERS: TierData[] = [
         const id = tabs[next].dataset.tierTab;
         if (id) {
           activate(id, true);
-          (window as unknown as { castorTrack?: (n: string, p?: Record<string, string>) => void })
-            .castorTrack?.('tier_atlas_select', { tier: id });
         }
       });
     });

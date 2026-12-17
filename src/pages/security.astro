@@ -92,12 +92,12 @@ import { SITE } from '../data/site';
         <table class="tbl">
           <thead><tr><th>Layer</th><th>Control</th><th>What it refuses</th><th>Platform</th></tr></thead>
           <tbody>
-            <tr><td>L1</td><td>Canonical root anchor</td><td>Resolves the workspace to one canonical root.</td><td>All</td></tr>
-            <tr><td>L2</td><td>Symlink realpath</td><td>A symlink that points outside the root.</td><td>All</td></tr>
-            <tr><td>L3</td><td>Out-of-tree refusal</td><td>Any read, write, or list outside the root.</td><td>All</td></tr>
-            <tr><td>L4</td><td>Traversal normalisation</td><td>Null bytes, <code>~</code>, device names, <code>..</code>.</td><td>All</td></tr>
-            <tr><td>L5</td><td>Binary sniffer</td><td>Dumping binary bytes into text buffers.</td><td>All</td></tr>
-            <tr><td>Shell</td><td>Lexical scanner + dead-man fuse</td><td>Destructive targets, protected roots, fork bombs, elevation.</td><td>All</td></tr>
+            <tr><td data-label="Layer">L1</td><td data-label="Control">Canonical root anchor</td><td data-label="What it refuses">Resolves the workspace to one canonical root.</td><td data-label="Platform">All</td></tr>
+            <tr><td data-label="Layer">L2</td><td data-label="Control">Symlink realpath</td><td data-label="What it refuses">A symlink that points outside the root.</td><td data-label="Platform">All</td></tr>
+            <tr><td data-label="Layer">L3</td><td data-label="Control">Out-of-tree refusal</td><td data-label="What it refuses">Any read, write, or list outside the root.</td><td data-label="Platform">All</td></tr>
+            <tr><td data-label="Layer">L4</td><td data-label="Control">Traversal normalisation</td><td data-label="What it refuses">Null bytes, <code>~</code>, device names, <code>..</code>.</td><td data-label="Platform">All</td></tr>
+            <tr><td data-label="Layer">L5</td><td data-label="Control">Binary sniffer</td><td data-label="What it refuses">Dumping binary bytes into text buffers.</td><td data-label="Platform">All</td></tr>
+            <tr><td data-label="Layer">Shell</td><td data-label="Control">Lexical scanner + dead-man fuse</td><td data-label="What it refuses">Destructive targets, protected roots, fork bombs, elevation.</td><td data-label="Platform">All</td></tr>
             <tr><td>Kernel</td><td>OS confinement</td><td>Shell children leaving the workspace root.</td><td>Landlock v7 + seccomp (Linux), restricted tokens + Job Objects (Windows), Seatbelt (macOS)</td></tr>
             <tr><td>AST</td><td>27-grammar tree-sitter gate</td><td>Malformed code before it touches disk.</td><td>All</td></tr>
           </tbody>

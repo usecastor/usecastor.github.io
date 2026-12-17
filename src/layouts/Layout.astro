@@ -5,6 +5,10 @@ import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
+// Preloaded above-the-fold faces. Importing the woff2 files lets Vite emit
+// the hashed URLs, so the preload links can never 404 across rebuilds.
+import archivoLatinUrl from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2';
+import plexSansLatin400Url from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -17,9 +21,21 @@ interface Props {
   canonicalPath?: string | null;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   bare?: boolean;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
 }
 
-const { title, description, canonicalPath, jsonLd, bare = false } = Astro.props;
+const {
+  title,
+  description,
+  canonicalPath,
+  jsonLd,
+  bare = false,
+  ogType = 'website',
+  publishedTime,
+  modifiedTime,
+} = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const siteUrl = (Astro.site ? new URL(Astro.site) : new URL('https://usecastor.dev'))
@@ -30,9 +46,6 @@ const canonical =
     ? null
     : `${siteUrl}${path === '/' ? '/' : path.replace(/\/+$/, '') + '/'}`;
 const ogImage = `${siteUrl}${base}/assets/og-card.png`;
-
-const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
-const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 
 const organization = {
   '@type': ['Organization', 'ProfessionalService'],
@@ -120,7 +133,7 @@ const software = {
     'Ten-tool coworker loop: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute, finish',
     'Deterministic workspace-diff and command-completion receipts',
     'OS-level confinement: Landlock v7 + seccomp on Linux, restricted tokens + Job Objects on Windows, Seatbelt on macOS',
-    'OpenAI-compatible engines: Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata',
+    'OpenAI-compatible engines: llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server',
   ],
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   codeRepository: SITE.github,
@@ -135,11 +148,18 @@ const jsonLdGraph = { '@context': 'https://schema.org', '@graph': graph };
 const meta: Array<Record<string, string>> = [
   { name: 'description', content: description },
   { name: 'theme-color', content: '#fafafa' },
-  { property: 'og:type', content: 'website' },
+  { property: 'og:type', content: ogType },
   { property: 'og:site_name', content: SITE.name },
+  { property: 'og:locale', content: 'en_US' },
   { property: 'og:title', content: title },
   { property: 'og:description', content: description },
   ...(canonical ? [{ property: 'og:url', content: canonical }] : []),
+  ...(ogType === 'article' && publishedTime
+    ? [{ property: 'article:published_time', content: publishedTime }]
+    : []),
+  ...(ogType === 'article' && modifiedTime
+    ? [{ property: 'article:modified_time', content: modifiedTime }]
+    : []),
   { property: 'og:image', content: ogImage },
   { property: 'og:image:width', content: '1200' },
   { property: 'og:image:height', content: '630' },
@@ -165,6 +185,8 @@ const meta: Array<Record<string, string>> = [
     <link rel="shortcut icon" href={`${base}/favicon.ico`} />
     <link rel="apple-touch-icon" sizes="180x180" href={`${base}/apple-touch-icon.png`} />
     <link rel="manifest" href={`${base}/site.webmanifest`} />
+    <link rel="preload" as="font" type="font/woff2" href={archivoLatinUrl} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={plexSansLatin400Url} crossorigin />
     <script is:inline>
       // Zero-FOUC theme resolution: runs before CSS paints so the correct
       // alabaster / obsidian graphite ramp is on <html> from the first frame.
@@ -195,26 +217,6 @@ const meta: Array<Record<string, string>> = [
     {meta.map((m) => <meta {...m} />)}
     <script type="application/ld+json" set:html={JSON.stringify(jsonLdGraph)} />
     <meta name="generator" content={Astro.generator} />
-    {plausibleDomain && (
-      <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.tagged-events.js"></script>
-    )}
-    {cfBeaconToken && (
-      <script
-        defer
-        src="https://static.cloudflareinsights.com/beacon.min.js"
-        data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
-      ></script>
-    )}
-    <script is:inline>
-      window.castorTrack = function (name, props) {
-        try {
-          if (typeof window.plausible === 'function') {
-            window.plausible(name, { props: props || {} });
-          }
-          window.dispatchEvent(new CustomEvent('castor:track', { detail: { name: name, props: props || {} } }));
-        } catch (e) {}
-      };
-    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>

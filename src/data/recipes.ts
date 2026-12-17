@@ -38,7 +38,7 @@ export const RECIPES: Recipe[] = [
     gpu: '1× RTX 3090 24 GB, native Windows',
     vram: 24,
     ram: '32 GB+',
-    context: '500,224 daily (500K daily) · Seppia 1,048,576 specialty',
+    context: '500,224 daily (500K daily) · 1,048,576 specialty (internal benchmark)',
     contextMax: 1_048_576,
     speed: '174.7 tok/s @ 14K · 175.9 tok/s @ 92K · 103.3 tok/s @ 209K · 3,185 tok/s prefill @ 92K',
     workloads: ['coding', 'long-context'],

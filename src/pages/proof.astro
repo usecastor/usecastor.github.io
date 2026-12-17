@@ -90,13 +90,16 @@ const stats = [
 
       <div class="split">
         <div class="stack">
-          <table class="tbl">
-            <tbody>
-              <tr><td>Cloud counterfactual (Sonnet 5 list)</td><td class="num">${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td></tr>
-              <tr><td>Local electricity ({LEDGER.electricityKwh} kWh @ ${LEDGER.electricityRateUsdPerKwh})</td><td class="num">${LEDGER.electricityUsd.toFixed(2)}</td></tr>
-              <tr class="is-highlight"><td>Net energy difference</td><td class="num">${LEDGER.netSavingsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} · {LEDGER.netSavingsPct}%</td></tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Metric">Cloud counterfactual (Sonnet 5 list)</td><td class="num" data-label="Value">${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td></tr>
+                <tr><td data-label="Metric">Local electricity ({LEDGER.electricityKwh} kWh @ ${LEDGER.electricityRateUsdPerKwh})</td><td class="num" data-label="Value">${LEDGER.electricityUsd.toFixed(2)}</td></tr>
+                <tr class="is-highlight"><td data-label="Metric">Net energy difference</td><td class="num" data-label="Value">${LEDGER.netSavingsUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} · {LEDGER.netSavingsPct}%</td></tr>
+              </tbody>
+            </table>
+          </div>
           <p class="small muted">
             Claude Sonnet 5 list rates ($2.00/M in, $0.20/M cache read, $2.50/M cache write,
             $10.00/M out) at a {LEDGER.powerWatts} W session basis, ${LEDGER.electricityRateUsdPerKwh}/kWh.
@@ -139,12 +142,12 @@ const stats = [
           <tbody>
             {INDEPENDENT_BENCH.map((row) => (
               <tr class:list={[row.highlight && 'is-highlight']}>
-                <td>{row.model}</td>
-                <td>{row.lab}</td>
-                <td>{row.benchmark}</td>
-                <td class="num">{row.score.toFixed(1)}%</td>
-                <td class="num">${row.cost.toFixed(2)}</td>
-                <td>{row.note}</td>
+                <td data-label="Model">{row.model}</td>
+                <td data-label="Lab">{row.lab}</td>
+                <td data-label="Benchmark">{row.benchmark}</td>
+                <td class="num" data-label="Score">{row.score.toFixed(1)}%</td>
+                <td class="num" data-label="Cost / test">${row.cost.toFixed(2)}</td>
+                <td data-label="Note">{row.note}</td>
               </tr>
             ))}
           </tbody>
@@ -164,24 +167,30 @@ const stats = [
       <div class="grid-2">
         <div>
           <h3>Vendor-reported</h3>
-          <table class="tbl mt-1">
-            <tbody>
-              {QWEN_BENCH.vendor.map((row) => (
-                <tr><td>{row.suite}</td><td class="num">{row.score.toFixed(1)}%</td></tr>
-              ))}
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="tbl mt-1">
+              <thead><tr><th>Suite</th><th class="num">Score</th></tr></thead>
+              <tbody>
+                {QWEN_BENCH.vendor.map((row) => (
+                  <tr><td data-label="Suite">{row.suite}</td><td class="num" data-label="Score">{row.score.toFixed(1)}%</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p class="small muted mt-1">Model-card column, {QWEN_BENCH.vendorDate}.</p>
         </div>
         <div>
           <h3>Independent harness</h3>
-          <table class="tbl mt-1">
-            <tbody>
-              {QWEN_BENCH.independent.map((row) => (
-                <tr><td>{row.suite}</td><td class="num">{row.score.toFixed(1)}%</td></tr>
-              ))}
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="tbl mt-1">
+              <thead><tr><th>Suite</th><th class="num">Score</th></tr></thead>
+              <tbody>
+                {QWEN_BENCH.independent.map((row) => (
+                  <tr><td data-label="Suite">{row.suite}</td><td class="num" data-label="Score">{row.score.toFixed(1)}%</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p class="small muted mt-1">Independent column, {QWEN_BENCH.independentDate}.</p>
         </div>
       </div>
@@ -195,21 +204,24 @@ const stats = [
             {CANONICAL_STACK.vram} VRAM ({CANONICAL_STACK.vramDetail}).
             Specialty long context: {CANONICAL_STACK.specialtyContext}.
           </p>
-          <table class="tbl mt-1">
-            <tbody>
-              {CANONICAL_STACK.throughput.map((row) => (
-                <tr><td>Decode @ {row.ctx}</td><td class="num">{row.tps} tok/s</td></tr>
-              ))}
-              <tr><td>Cached TTFT</td><td class="num">{CANONICAL_STACK.cachedPrefill.ttft} @ {CANONICAL_STACK.cachedPrefill.tps} tok/s</td></tr>
-              <tr><td>Multi-needle recall</td><td class="num">{CANONICAL_STACK.multiNeedle.score} @ {CANONICAL_STACK.multiNeedle.at}</td></tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="tbl mt-1">
+              <thead><tr><th>Measurement</th><th class="num">Result</th></tr></thead>
+              <tbody>
+                {CANONICAL_STACK.throughput.map((row) => (
+                  <tr><td data-label="Measurement">Decode @ {row.ctx}</td><td class="num" data-label="Result">{row.tps} tok/s</td></tr>
+                ))}
+                <tr><td data-label="Measurement">Cached TTFT</td><td class="num" data-label="Result">{CANONICAL_STACK.cachedPrefill.ttft} @ {CANONICAL_STACK.cachedPrefill.tps} tok/s</td></tr>
+                <tr><td data-label="Measurement">Multi-needle recall</td><td class="num" data-label="Result">{CANONICAL_STACK.multiNeedle.score} @ {CANONICAL_STACK.multiNeedle.at}</td></tr>
+              </tbody>
+            </table>
+          </div>
           <p class="small muted mt-1">Engine-reported, {SITE.updatedLabel}. Streaming bounded salvage (KV-invariant).</p>
         </div>
         <div>
           <h3>One wire contract, every backend</h3>
           <p class="small muted mt-1">
-            One OpenAI-compatible wire contract across Seppia, llama.cpp, llamAmpere, vLLM, SGLang,
+            One OpenAI-compatible wire contract across llama.cpp, llamAmpere, vLLM, SGLang,
             LM Studio, Ollama, and Strata. Engine swaps are a <code>config.json</code> change.
           </p>
           <p class="small muted mt-1">
@@ -236,10 +248,10 @@ const stats = [
           <tbody>
             {REPO_BENCHMARKS.map((row) => (
               <tr class:list={[row.suite === 'DeepSWE v1.1' && 'is-highlight']}>
-                <td>{row.suite}<div class="small muted">{row.harness}</div></td>
-                <td>{row.detail}</td>
-                <td class="num">{row.qwen4.toFixed(1)}%</td>
-                <td>{row.peerBand === '—' ? '—' : `${row.peerBand}% (${row.peers})`}</td>
+                <td data-label="Suite">{row.suite}<div class="small muted">{row.harness}</div></td>
+                <td data-label="What it measures">{row.detail}</td>
+                <td class="num" data-label="Qwen4-35B-A3B">{row.qwen4.toFixed(1)}%</td>
+                <td data-label="Peer band">{row.peerBand === '—' ? '—' : `${row.peerBand}% (${row.peers})`}</td>
               </tr>
             ))}
           </tbody>
@@ -249,13 +261,16 @@ const stats = [
         {REPO_BENCHMARKS.filter((row) => row.comparators.length > 0).map((row) => (
           <div>
             <h3>{row.suite} · comparators</h3>
-            <table class="tbl mt-1">
-              <tbody>
-                {row.comparators.map((c) => (
-                  <tr><td>{c.model}</td><td class="num">{c.score.toFixed(1)}%</td></tr>
-                ))}
-              </tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="tbl mt-1">
+                <thead><tr><th>Model</th><th class="num">Score</th></tr></thead>
+                <tbody>
+                  {row.comparators.map((c) => (
+                    <tr><td data-label="Model">{c.model}</td><td class="num" data-label="Score">{c.score.toFixed(1)}%</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         ))}
       </div>
@@ -275,16 +290,16 @@ const stats = [
           <thead><tr><th>Run</th><th class="num">Castor</th><th class="num">Baseline</th><th>What it cost</th></tr></thead>
           <tbody>
             <tr>
-              <td>castor-delegation<div class="small muted">cloud architect + local coworker</div></td>
-              <td class="num">{SWE_REBENCH.delegation.castorScore}/10</td>
-              <td class="num">{SWE_REBENCH.delegation.baseline} {SWE_REBENCH.delegation.baselineScore}/10</td>
-              <td>Same score, {SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens ({SWE_REBENCH.delegation.cloudPromptTokens.castor} vs {SWE_REBENCH.delegation.cloudPromptTokens.baseline}) and {SWE_REBENCH.delegation.cloudOutputTokens.reductionPct}% fewer cloud output tokens ({SWE_REBENCH.delegation.cloudOutputTokens.castor} vs {SWE_REBENCH.delegation.cloudOutputTokens.baseline}). {SWE_REBENCH.delegation.localSharePct}% of total prompt volume executed locally: {SWE_REBENCH.delegation.localPromptVolume} local prompt tokens at a {SWE_REBENCH.delegation.localPrefixCacheHitPct}% prefix-cache hit rate.</td>
+              <td data-label="Run">castor-delegation<div class="small muted">cloud architect + local coworker</div></td>
+              <td class="num" data-label="Castor">{SWE_REBENCH.delegation.castorScore}/10</td>
+              <td class="num" data-label="Baseline">{SWE_REBENCH.delegation.baseline} {SWE_REBENCH.delegation.baselineScore}/10</td>
+              <td data-label="What it cost">Same score, {SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens ({SWE_REBENCH.delegation.cloudPromptTokens.castor} vs {SWE_REBENCH.delegation.cloudPromptTokens.baseline}) and {SWE_REBENCH.delegation.cloudOutputTokens.reductionPct}% fewer cloud output tokens ({SWE_REBENCH.delegation.cloudOutputTokens.castor} vs {SWE_REBENCH.delegation.cloudOutputTokens.baseline}). {SWE_REBENCH.delegation.localSharePct}% of total prompt volume executed locally: {SWE_REBENCH.delegation.localPromptVolume} local prompt tokens at a {SWE_REBENCH.delegation.localPrefixCacheHitPct}% prefix-cache hit rate.</td>
             </tr>
             <tr>
-              <td>castor-local<div class="small muted">local model only</div></td>
-              <td class="num">{SWE_REBENCH.local.castorScore}/10</td>
-              <td class="num">{SWE_REBENCH.local.baseline} {SWE_REBENCH.local.baselineScore}/10</td>
-              <td>One more task on the identical local model, with {SWE_REBENCH.local.localPromptTokens.reductionPct}% fewer local prompt tokens ({SWE_REBENCH.local.localPromptTokens.castor} vs {SWE_REBENCH.local.localPromptTokens.baseline}).</td>
+              <td data-label="Run">castor-local<div class="small muted">local model only</div></td>
+              <td class="num" data-label="Castor">{SWE_REBENCH.local.castorScore}/10</td>
+              <td class="num" data-label="Baseline">{SWE_REBENCH.local.baseline} {SWE_REBENCH.local.baselineScore}/10</td>
+              <td data-label="What it cost">One more task on the identical local model, with {SWE_REBENCH.local.localPromptTokens.reductionPct}% fewer local prompt tokens ({SWE_REBENCH.local.localPromptTokens.castor} vs {SWE_REBENCH.local.localPromptTokens.baseline}).</td>
             </tr>
           </tbody>
         </table>
@@ -363,11 +378,11 @@ const stats = [
           <tbody>
             {CLAIMS.map((c) => (
               <tr>
-                <td>{c.claim}</td>
-                <td>{c.source}</td>
-                <td><span class="small muted">{c.method}</span></td>
-                <td>{c.measuredAt}</td>
-                <td><span class="tag">{c.confidence}</span></td>
+                <td data-label="Claim">{c.claim}</td>
+                <td data-label="Source">{c.source}</td>
+                <td data-label="Method"><span class="small muted">{c.method}</span></td>
+                <td data-label="Date">{c.measuredAt}</td>
+                <td data-label="Class"><span class="tag">{c.confidence}</span></td>
               </tr>
             ))}
           </tbody>

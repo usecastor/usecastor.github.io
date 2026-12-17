@@ -116,12 +116,12 @@ const service = {
         <table class="tbl">
           <thead><tr><th>Capability</th><th>Today</th><th>Pilot</th><th>Note</th></tr></thead>
           <tbody>
-            <tr><td>Open-source Castor core</td><td><span class="tag tag--ok">Shipped</span></td><td>Included</td><td>AGPL-3.0; MCP over stdio.</td></tr>
-            <tr><td>5-layer path sandbox + shell scanner</td><td><span class="tag tag--ok">Shipped</span></td><td>Included</td><td>137 vectors: 123 blocked, 14 allowed.</td></tr>
-            <tr><td>AST syntax gate</td><td><span class="tag tag--ok">Shipped</span></td><td>Included</td><td>27 bundled tree-sitter grammars.</td></tr>
-            <tr><td>Append-only JSONL ledger</td><td><span class="tag tag--ok">Shipped</span></td><td>Included</td><td>Per-turn events and tool verdicts.</td></tr>
-            <tr><td>No phone-home analytics, no auto-updater</td><td><span class="tag tag--ok">Shipped</span></td><td>Included</td><td>Core runs over stdio and loopback.</td></tr>
-            <tr><td>Build with web tools excluded</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td>Compile-time feature gate; egress attestation.</td></tr>
+            <tr><td data-label="Capability">Open-source Castor core</td><td data-label="Today"><span class="tag tag--ok">Shipped</span></td><td data-label="Pilot">Included</td><td data-label="Note">AGPL-3.0; MCP over stdio.</td></tr>
+            <tr><td data-label="Capability">5-layer path sandbox + shell scanner</td><td data-label="Today"><span class="tag tag--ok">Shipped</span></td><td data-label="Pilot">Included</td><td data-label="Note">137 vectors: 123 blocked, 14 allowed.</td></tr>
+            <tr><td data-label="Capability">AST syntax gate</td><td data-label="Today"><span class="tag tag--ok">Shipped</span></td><td data-label="Pilot">Included</td><td data-label="Note">27 bundled tree-sitter grammars.</td></tr>
+            <tr><td data-label="Capability">Append-only JSONL ledger</td><td data-label="Today"><span class="tag tag--ok">Shipped</span></td><td data-label="Pilot">Included</td><td data-label="Note">Per-turn events and tool verdicts.</td></tr>
+            <tr><td data-label="Capability">No phone-home analytics, no auto-updater</td><td data-label="Today"><span class="tag tag--ok">Shipped</span></td><td data-label="Pilot">Included</td><td data-label="Note">Core runs over stdio and loopback.</td></tr>
+            <tr><td data-label="Capability">Build with web tools excluded</td><td data-label="Today"><span class="tag">Pilot</span></td><td data-label="Pilot">Delivered</td><td data-label="Note">Compile-time feature gate; egress attestation.</td></tr>
             <tr><td>Hash-chained audit ledger</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td>The verification procedure and a signed runbook.</td></tr>
             <tr><td>Local orchestrator integration</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td>opencode / goose / aider / your host.</td></tr>
             <tr><td>SSO / SAML</td><td><span class="tag">Pilot</span></td><td>Delivered</td><td>For the pilot seats; not a shipped feature today.</td></tr>
@@ -142,7 +142,7 @@ const service = {
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">Price</span>
-          <h2>Fixed scope. Ten seats. Four weeks.</h2>
+          <h2>Fixed scope: ten seats, four weeks.</h2>
         </div>
         <p class="section-lede">
           The pilot is the product. It includes the engineering, the attestation, and the handover.
@@ -228,10 +228,13 @@ const service = {
   <section class="wrap cta-band">
     <div class="stack stack--sm">
       <span class="section-index">Next</span>
-      <h2>Bring your boundary. We'll bring the evidence.</h2>
+      <h2>Bring your boundary; we'll bring the evidence.</h2>
       <p class="lede">
         A 30-minute review, an NDA if you need one, and a scope that names every deliverable before
         work starts.
+      </p>
+      <p class="small muted">
+        Background reading: the <a href="/notes/sovereign/">sovereign &amp; air-gapped cluster</a>.
       </p>
     </div>
     <div class="btn-row">

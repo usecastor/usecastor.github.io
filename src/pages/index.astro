@@ -39,7 +39,7 @@ const services = {
         alt=""
         width="1376"
         height="768"
-        loading="eager"
+        loading="lazy"
         decoding="async"
       />
       <img
@@ -48,7 +48,7 @@ const services = {
         alt=""
         width="1376"
         height="768"
-        loading="eager"
+        loading="lazy"
         decoding="async"
       />
     </div>
@@ -59,8 +59,9 @@ const services = {
         <h1>Private AI without the cloud tax.</h1>
         <p class="lede">
           We replace $10k–$50k/month cloud AI bills and legacy GPU stacks with tuned 2026 open
-          models and a zero-trust Rust agent runtime for coding, internal DB analysts, RAG, and
-          document workflows. Proven on one 24 GB card: {decodeTps} tok/s token-weighted decode,{' '}
+          models and Castor, an agent-first harness exposed as MCP on a zero-trust Rust runtime
+          for coding agents, internal DB analysis, RAG, and document workflows. Proven on one 24 GB
+          card: {decodeTps} tok/s token-weighted decode,{' '}
           {cacheHitPct}% KV-cache hits, and {LEDGER.cachedTokensDisplay} prompt tokens served straight
           from cache across {LEDGER.days} days.
         </p>
@@ -187,13 +188,19 @@ const services = {
         </div>
       </div>
       <p class="band-take"><a class="offer-link" href="/security/">Read the security model →</a></p>
+      <p class="band-take small muted">
+        Deeper cuts live in five topic hubs: <a href="/notes/cost/">cost</a>,
+        <a href="/notes/hardware/">hardware</a>, <a href="/notes/agents/">agents</a>,
+        <a href="/notes/sovereign/">sovereign</a>, and <a href="/notes/engines/">engines</a> — or
+        <a href="/notes/">browse every note</a>.
+      </p>
     </div>
   </section>
 
   <section class="section band">
     <div class="wrap">
       <span class="kicker">Clear engagements</span>
-      <h2>Start free. Scale to sovereign.</h2>
+      <h2>Start free, scale to sovereign.</h2>
       <div class="band-cards">
         {
           engagements.map((p) => (
@@ -222,7 +229,6 @@ const services = {
         setTimeout(() => {
           hintEl.textContent = 'Copy';
         }, 1800);
-        (window as unknown as { castorTrack?: (name: string) => void }).castorTrack?.('copy_install_cli');
       } catch {
         hintEl.textContent = 'Select';
       }

@@ -21,7 +21,7 @@ export const SITE = {
   orgName: 'usecastor',
   tagline: 'Private LLM infrastructure without the cloud tax.',
   description:
-    'We rescue $10k–$50k/month cloud AI bills, upgrade legacy GPU stacks (A100, H100, L40S, workstations), and deploy private AI agents for coding, internal DB/RAG, and document workflows, measured on your real hardware.',
+    'We rescue $10k–$50k/month cloud AI bills, upgrade legacy GPU stacks (A100, H100, L40S, workstations), and deploy private AI agents for coding, internal knowledge retrieval, and document processing — measured on your real hardware.',
   /** Canonical entity + sales mailbox. Role address, not a person. */
   email: 'contact@usecastor.dev',
   /** Founder mailbox — bylines, about page, direct correspondence. */
@@ -94,9 +94,10 @@ export interface CounterfactualTier {
 export const TOOL_DISTRIBUTION = ledgerData.toolDistribution;
 
 /**
- * Token composition of the cumulative ledger. The headline "8.90B tokens" is
+ * Token composition of the cumulative ledger. The headline token count is
  * ~99% prompt tokens, not generated tokens — publishing the split is what
- * makes the number defensible. 8.49B of 8.80B prompt tokens were cache reads.
+ * makes the number defensible. The vast majority of prompt tokens are cache
+ * reads (see LEDGER.cachedTokens vs LEDGER.promptTokens).
  */
 export const TOKEN_MIX = {
   total: LEDGER.totalTokens,
@@ -236,7 +237,7 @@ export const CANONICAL_STACK = {
   vram: '21.21 GiB',
   vramDetail: '21,723 MiB · 2.79 GiB headroom',
   gate: 'TaskGate N=1',
-  specialtyContext: 'Seppia 1,048,576 (1M specialty)',
+  specialtyContext: '1,048,576-token specialty (measured on an internal benchmark rig)',
   throughput: [
     { ctx: '14K', tps: 174.7 },
     { ctx: '58K', tps: 160.1 },
@@ -386,7 +387,7 @@ export const PRICING = [
     unit: 'fixed',
     time: '5–10 business days',
     summary:
-      'Castor zero-trust MCP runtime for coding, internal DB/RAG, and document workflows — up to 10 seats.',
+      'Castor zero-trust MCP runtime for coding agents, DB/RAG analysts, and document workflows — up to 10 seats.',
     includes: [
       'Castor install and MCP registration',
       'Engine profile and workspace skeleton',

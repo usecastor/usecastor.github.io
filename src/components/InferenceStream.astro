@@ -247,6 +247,7 @@ const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
     let playing = true;
     let visible = true;
     let lastTs = 0;
+    let rafId: number | null = null;
 
     function resize() {
       const rect = canvas!.getBoundingClientRect();
@@ -510,15 +511,31 @@ const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
     }
 
     function frame(ts: number) {
+      rafId = null;
+      // Fully stop the loop when off-screen or paused — no idle repaints.
+      if (!visible || !playing) return;
       if (!lastTs) lastTs = ts;
       const dt = Math.min(0.05, (ts - lastTs) / 1000) * motionScale;
       lastTs = ts;
-
-      if (visible && playing) {
-        update(dt);
-      }
+      update(dt);
       render();
-      requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function ensureLoop() {
+      // Reduced motion keeps exactly one seeded static frame — never loops.
+      if (reducedMotion) return;
+      if (rafId === null && visible && playing) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     }
 
     canvas.addEventListener('pointermove', (e) => {
@@ -542,7 +559,6 @@ const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
       });
       boostTimer = 1.6;
       if (!playing) render();
-      (window as unknown as { castorTrack?: (name: string) => void }).castorTrack?.('stream_burst');
     });
 
     if (pauseBtn) {
@@ -551,11 +567,15 @@ const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
         playing = !playing;
         pauseBtn.textContent = playing ? 'Pause' : 'Play';
         pauseBtn.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
+        if (playing) ensureLoop();
+        else stopLoop();
       });
     }
 
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (visible) ensureLoop();
+      else stopLoop();
     }).observe(canvas);
 
     new ResizeObserver(() => {
@@ -579,6 +599,6 @@ const effPrefillDisplay = `${(effPrefillTps / 1000).toFixed(1)}k`;
 
     resize();
     render();
-    requestAnimationFrame(frame);
+    ensureLoop();
   })();
 </script>

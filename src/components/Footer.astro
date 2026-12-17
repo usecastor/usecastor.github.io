@@ -32,6 +32,16 @@ const cols = [
       { href: '/contact/', label: 'Contact' },
     ],
   },
+  {
+    title: 'Topics',
+    links: [
+      { href: '/notes/cost/', label: 'Cost & pricing' },
+      { href: '/notes/hardware/', label: 'Hardware' },
+      { href: '/notes/agents/', label: 'Agents' },
+      { href: '/notes/sovereign/', label: 'Sovereign & air-gapped' },
+      { href: '/notes/engines/', label: 'Engines' },
+    ],
+  },
 ];
 ---
 
@@ -60,7 +70,7 @@ const cols = [
 
       {cols.map((col) => (
         <div class="footer-col">
-          <h4>{col.title}</h4>
+          <h3>{col.title}</h3>
           {col.links.map((link) => <a href={link.href}>{link.label}</a>)}
         </div>
       ))}
@@ -85,7 +95,6 @@ const cols = [
         loading="lazy"
         decoding="async"
       />
-      <canvas class="footer-river-canvas" data-footer-shimmer></canvas>
     </div>
   </div>
 
@@ -104,94 +113,3 @@ const cols = [
     </div>
   </div>
 </footer>
-
-<script>
-  (() => {
-    const canvas = document.querySelector<HTMLCanvasElement>('[data-footer-shimmer]');
-    if (!canvas) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let w = 1200;
-    let h = 360;
-    let visible = false;
-    let lastTs = 0;
-
-    interface Shimmer {
-      t: number; // 0 (saddle) -> 1 (foreground)
-      speed: number;
-      len: number;
-      laneOff: number;
-    }
-
-    // River-glint color follows the active theme ramp (token: --river-glint-rgb).
-    // The silhouette is a fixed-theme raster (darkened via CSS in dark mode);
-    // the glint ramp is re-read on every theme change.
-    const glintRgb = () =>
-      getComputedStyle(document.documentElement).getPropertyValue('--river-glint-rgb').trim() ||
-      '14, 165, 233';
-    let glint = glintRgb();
-    window.addEventListener('castor:themechange', () => {
-      glint = glintRgb();
-    });
-
-    const shimmers: Shimmer[] = Array.from({ length: 14 }, (_, i) => ({
-      t: i / 14,
-      speed: 0.08 + (i % 4) * 0.025,
-      len: 0.04 + (i % 3) * 0.02,
-      laneOff: ((i % 5) - 2) * 0.18,
-    }));
-
-    function resize() {
-      const r = canvas!.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = Math.max(300, Math.round(r.width));
-      h = Math.max(180, Math.round(r.height));
-      canvas!.width = Math.round(w * dpr);
-      canvas!.height = Math.round(h * dpr);
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    // Approximate S-curve of the central valley river in alpine-river-footer.webp
-    function riverPoint(t: number, laneOff: number): [number, number] {
-      const y = h * (0.48 + t * 0.52);
-      const sway = Math.sin(t * Math.PI * 2.1 - 0.5) * (w * 0.055 * t);
-      const x = w * (0.49 - t * 0.14) + sway + laneOff * (4 + t * 28);
-      return [x, y];
-    }
-
-    function frame(ts: number) {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-
-      if (visible) {
-        ctx!.clearRect(0, 0, w, h);
-        for (const s of shimmers) {
-          s.t += s.speed * dt;
-          if (s.t > 1.05) s.t = 0.02;
-          const [x1, y1] = riverPoint(s.t, s.laneOff);
-          const [x2, y2] = riverPoint(Math.min(1, s.t + s.len), s.laneOff);
-          const alpha = Math.sin(Math.min(1, s.t) * Math.PI) * 0.42;
-          ctx!.strokeStyle = `rgba(${glint}, ${alpha})`;
-          ctx!.lineWidth = 1.2 + s.t * 1.4;
-          ctx!.lineCap = 'round';
-          ctx!.beginPath();
-          ctx!.moveTo(x1, y1);
-          ctx!.lineTo(x2, y2);
-          ctx!.stroke();
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-    }).observe(canvas);
-    new ResizeObserver(resize).observe(canvas);
-
-    resize();
-    requestAnimationFrame(frame);
-  })();
-</script>

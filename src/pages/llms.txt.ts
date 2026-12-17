@@ -18,7 +18,7 @@ export const GET: APIRoute = () => {
   lines.push('## What Castor is');
   lines.push('');
   lines.push(
-    'Castor builds private LLM infrastructure without the cloud tax. The v2.1 runtime speaks an OpenAI-compatible wire contract (Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata) for local serving on a single 24 GB GPU, with a flat `config.json` (deny_unknown_fields, extra_body), native Windows and POSIX support (zero WSL), a FIFO TaskGate (N=1 default), Job Object / POSIX tree kill with 2s drain, and streaming bounded salvage (KV-invariant).',
+    'Castor builds private LLM infrastructure without the cloud tax. The v2.1 runtime speaks an OpenAI-compatible wire contract (llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server) for local serving on a single 24 GB GPU, with a flat `config.json` (deny_unknown_fields, extra_body), native Windows and POSIX support (zero WSL), a FIFO TaskGate (N=1 default), Job Object / POSIX tree kill with 2s drain, and streaming bounded salvage (KV-invariant).',
   );
   lines.push('');
   lines.push(
@@ -36,14 +36,14 @@ export const GET: APIRoute = () => {
   );
   lines.push('');
   lines.push(
-    `Canonical stack: Qwen4-35B-A3B (ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar) on llamAmpere with MTP speculative decode, sjkvarn4 KV, and QSA CLOCK host KV paging, 500,224-token (500K daily) context, TaskGate N=1, 21.21 GiB VRAM on one RTX 3090 (native Windows); Seppia serves a 1,048,576-token specialty context. Throughput: ${CANONICAL_STACK.throughput.map((r) => `${r.tps} tok/s @ ${r.ctx}`).join(', ')}; ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at}; ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT; ${CANONICAL_STACK.multiNeedle.score} needle recall; ${CANONICAL_STACK.toolJson}.`,
+    `Canonical stack: Qwen4-35B-A3B (ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar) on llamAmpere with MTP speculative decode, sjkvarn4 KV, and QSA CLOCK host KV paging, 500,224-token (500K daily) context, TaskGate N=1, 21.21 GiB VRAM on one RTX 3090 (native Windows); a 1,048,576-token specialty context was measured on an internal (non-client) benchmark rig. Throughput: ${CANONICAL_STACK.throughput.map((r) => `${r.tps} tok/s @ ${r.ctx}`).join(', ')}; ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at}; ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT; ${CANONICAL_STACK.multiNeedle.score} needle recall; ${CANONICAL_STACK.toolJson}.`,
   );
   lines.push(
     `Cloud counterfactual $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} vs $${LEDGER.electricityUsd.toFixed(2)} local electricity; ${LEDGER.netSavingsPct}% below list. Local marginal cost $${LEDGER.localPerMillionUsd.toFixed(4)} per 1M tokens.`,
   );
   if (V2_ENGINE_COHORT) {
     lines.push(
-      `v2 engine cohort (${V2_ENGINE_COHORT.sessions} finalized engine-timed sessions on llama.cpp or Seppia timing, ${V2_ENGINE_COHORT.turns.toLocaleString('en-US')} turns): ${V2_ENGINE_COHORT.decodeTps} tok/s weighted decode (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps}), ${V2_ENGINE_COHORT.prefillTps.toLocaleString('en-US')} tok/s uncached prefill, ${V2_ENGINE_COHORT.ingestionTps.toLocaleString('en-US')} tok/s ingestion, ${V2_ENGINE_COHORT.cacheHitPct}% prefix-cache hit rate, ${V2_ENGINE_COHORT.medianTtftMs} ms median TTFT.`,
+      `v2 engine cohort (${V2_ENGINE_COHORT.sessions} finalized engine-timed sessions on llama.cpp-family engine timing, ${V2_ENGINE_COHORT.turns.toLocaleString('en-US')} turns): ${V2_ENGINE_COHORT.decodeTps} tok/s weighted decode (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps}), ${V2_ENGINE_COHORT.prefillTps.toLocaleString('en-US')} tok/s uncached prefill, ${V2_ENGINE_COHORT.ingestionTps.toLocaleString('en-US')} tok/s ingestion, ${V2_ENGINE_COHORT.cacheHitPct}% prefix-cache hit rate, ${V2_ENGINE_COHORT.medianTtftMs} ms median TTFT.`,
     );
   }
   lines.push('');

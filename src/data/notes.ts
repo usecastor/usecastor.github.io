@@ -40,7 +40,7 @@ export const NOTES: Note[] = [
 <p>Castor v2.1.0 is the release where the engine story and the agent story decoupled. The worker speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
 
 <h2>One contract, every backend</h2>
-<p>llamAmpere, llama.cpp, Seppia, Strata, vLLM, SGLang, or any OpenAI API: the agent side cannot tell them apart. Swapping engines is a config change, and every Deployment X-ray benchmarks candidates behind the same contract. The canonical v2.1.0 stack is <strong>Qwen4-35B-A3B at ${CANONICAL_STACK.quant} on ${CANONICAL_STACK.engine}</strong>, holding a <strong>500,224-token (500K daily) context</strong>, TaskGate <code>N=1</code>, and <strong>21.21 GiB</strong> of VRAM (21,723 MiB, 2.79 GiB headroom) on one RTX 3090. Seppia serves the same weights at a <strong>1,048,576-token</strong> specialty context when a session needs a million tokens instead of a daily window.</p>
+<p>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API: the agent side cannot tell them apart. Swapping engines is a config change, and every Deployment X-ray benchmarks candidates behind the same contract. The canonical v2.1.0 stack is <strong>Qwen4-35B-A3B at ${CANONICAL_STACK.quant} on ${CANONICAL_STACK.engine}</strong>, holding a <strong>500,224-token (500K daily) context</strong>, TaskGate <code>N=1</code>, and <strong>21.21 GiB</strong> of VRAM (21,723 MiB, 2.79 GiB headroom) on one RTX 3090. The same weights were measured at a <strong>1,048,576-token</strong> specialty context on an internal benchmark rig — a non-client configuration, published for transparency.</p>
 
 <h2>Three MCP tools, ten coworker tools</h2>
 <p>The runtime exposes three MCP tools over stdio: <code>castor_coworker</code> (dispatch), <code>castor_task</code> (status/cancel/list/stats/lease, including <code>castor_task(action="wait")</code>), and <code>castor_server</code> (engine lifecycle). Inside a dispatched coworker loop, ten tools cover the work: <code>bash</code>, <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>search_code</code>, <code>list_dir</code>, <code>job</code>, <code>web</code>, <code>execute</code>, and <code>finish</code>.</p>
@@ -91,6 +91,7 @@ export const NOTES: Note[] = [
 <h2>The tuning lever: 75 to 90% cost reduction</h2>
 <p>Replacing legacy defaults with a tuned private stack (modern dense 27B–32B checkpoints or sparse MoE flash architectures in FP8/W4A16, RadixAttention or PagedAttention prefix caching, and continuous batching) removes the redundant prefill work and packs more concurrent seats onto fewer cards.</p>
 
+<div class="table-wrap">
 <table>
   <thead><tr><th>Deployment pattern</th><th>Default setup</th><th>Castor-tuned architecture</th><th>Typical spend impact</th></tr></thead>
   <tbody>
@@ -99,6 +100,7 @@ export const NOTES: Note[] = [
     <tr><td>Mixed complexity coding team</td><td>100% frontier cloud APIs</td><td>Cloud frontier planner + local/VPC execution loop</td><td>85%+ offloaded from frontier billing</td></tr>
   </tbody>
 </table>
+</div>
 
 <h2>How we prove the savings before production</h2>
 <p>We never promise a fixed dollar target before measuring your actual load. A 5-day Deployment X-ray replays a sanitized slice of your prompts across three tuned candidates and measures p50/p95 latency, tokens per second under your concurrency, and accuracy on a 30-task evaluation slice before anything changes in production.</p>
@@ -113,7 +115,7 @@ export const NOTES: Note[] = [
     date: '2026-11-30',
     dateLabel: '30 November 2026',
     summary:
-      'Giving an autonomous coding model shell and filesystem tools requires structural guardrails before the process runs, not prompt-level politeness.',
+      'Giving an autonomous coding model shell and filesystem tools requires structural guardrails before the process runs. Prompt-level politeness enforces nothing.',
     reading: '8 min',
     body: `
 <p>Asking a language model in its system prompt not to touch <code>/etc</code>, <code>~/.ssh</code>, or parent directories fails the moment a prompt injection or subtle path traversal slips into a repository file. An agent runtime that exposes filesystem and shell tools needs hard boundaries enforced in compiled native code.</p>
@@ -180,6 +182,7 @@ export const NOTES: Note[] = [
     body: `
 <p>Deploying the right open-weight checkpoint on the wrong inference runtime wastes both latency and hardware budget. Late-2026 serving engines have specialized around distinct hardware classes and workload shapes.</p>
 
+<div class="table-wrap">
 <table>
   <thead><tr><th>Runtime</th><th>Core strength</th><th>Best workload</th><th>Hardware fit</th></tr></thead>
   <tbody>
@@ -190,6 +193,7 @@ export const NOTES: Note[] = [
     <tr><td><strong>llama.cpp / MLX</strong></td><td>GGUF hybrid CPU/GPU offload &amp; unified Apple memory</td><td>Laptops, 128–512 GB Mac Studios, mixed CPU/GPU rigs</td><td>Apple Silicon, x86, edge rigs</td></tr>
   </tbody>
 </table>
+</div>
 
 <h2>When SGLang beats vLLM (and vice versa)</h2>
 <p>For single-prompt throughput benchmarks, tuned SGLang and vLLM frequently trade blows within single-digit percentages. For <strong>coding and database agents</strong> sharing a 20K–60K base prefix across dozens of parallel tool calls, SGLang's RadixAttention tree retains reusable prefix nodes more aggressively, cutting time-to-first-token noticeably at high concurrency.</p>
@@ -215,6 +219,7 @@ export const NOTES: Note[] = [
 <h2>Active vs total parameters</h2>
 <p>In a sparse MoE architecture, a router selects a small subset of experts for every generated token. Compute cost and raw memory-bandwidth per token scale with <strong>active parameters</strong>, making a 6B- or 18B-active MoE generate text remarkably fast. However, different tokens route to different experts, so <strong>all expert weights and embedding tables must stay resident in fast memory</strong>.</p>
 
+<div class="table-wrap">
 <table>
   <thead><tr><th>Model</th><th>Total params</th><th>Active per token</th><th>Practical memory footprint</th></tr></thead>
   <tbody>
@@ -224,6 +229,7 @@ export const NOTES: Note[] = [
     <tr><td><strong>DeepSeek V4 Pro / Kimi K3</strong></td><td>1.6T+ frontier MoE</td><td>49B–104B</td><td>~960 GB+ (Q4 cluster) to 2 TB+ (FP8)</td></tr>
   </tbody>
 </table>
+</div>
 
 <h2>Choosing between Expert Parallelism and dense 27B–120B</h2>
 <p>For a single developer or small 2–10 seat team on 24 GB to 80 GB hardware, <strong>Qwen4-35B-A3B</strong> (~3B active, 4.6bpw + engram Q8_0 on a single 24 GB RTX 3090) or <strong>gpt-oss-120b</strong> quantized to MXFP4 on an 80 GB H100 beats CPU-offloaded giant MoEs by an order of magnitude in predictability and tail latency.</p>
@@ -298,6 +304,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>Model cards measure optimal prompt templates, tuned retry budgets, and scaffold configurations tailored to the lab's weights. Independent third-party harnesses keep the execution harness fixed across competing models, revealing real differences in tool formatting reliability and recovery under errors.</p>
 
 <h2>Qwen3.8-27B across evaluation harnesses</h2>
+<div class="table-wrap">
 <table>
   <thead><tr><th>Benchmark</th><th>Vendor card (14 Aug 2026)</th><th>Independent (Vals AI, 1 Sep 2026)</th></tr></thead>
   <tbody>
@@ -309,6 +316,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>SWE-bench Verified (legacy)</td><td></td><td><strong>86.0</strong> ($1.08/test)</td></tr>
   </tbody>
 </table>
+</div>
 
 <h2>Where the gap lives</h2>
 <p>Static reasoning math barely moves across evaluators: GPQA Diamond sits at 89.2 on the card and 88.9 under Vals AI. Code generation moves 6.3 points, from 90.3 to 84.0, because live coding harnesses expose tool-call formatting and recovery behavior that a tuned card never tests. That is why benchmarking a 30-task slice of your actual codebase on your actual agent harness tells you more than any public leaderboard row.</p>
@@ -330,9 +338,10 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 
 <h2>Why sparse changes the arithmetic</h2>
 <p>A dense 35B model at 4.6 bits per weight needs roughly 20 GiB just for weights, and then you have nothing left for the KV cache. A sparse MoE of the same total size activates about 3B parameters per token, so it decodes like a 3B model, but every expert still has to be resident.</p>
-<p>That gives two independent numbers. Active parameters set speed. Total parameters set VRAM. Confusing them is why people conclude that a "35B" model cannot fit on 24 GB. It fits, as long as the total weight footprint is what you measure, not the active slice.</p>
+<p>That gives two independent numbers. Active parameters set speed. Total parameters set VRAM. Confusing them is why people conclude that a "35B" model cannot fit on 24 GB. It fits, as long as you measure the total weight footprint instead of the active slice.</p>
 
 <h2>The VRAM bill</h2>
+<div class="table-wrap">
 <table>
   <thead><tr><th>Component</th><th>GiB</th><th>What it is</th></tr></thead>
   <tbody>
@@ -343,6 +352,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>Capacity</td><td>24.00</td><td>1x RTX 3090</td></tr>
   </tbody>
 </table>
+</div>
 <p>The KV line is small because the model uses a hybrid attention stack that keeps state growth sublinear, and because host paging moves cold KV to system RAM rather than evicting it. On a conventional transformer of this size, the KV cache alone at 500K context would not fit in 24 GB at any quantisation.</p>
 
 <h2>The quantisation decision</h2>
@@ -350,6 +360,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>Full precision on the same model needs roughly 70 GiB. That is a different card and a different budget, and pretending a 4-bit card is equivalent to an 80 GB server is how benchmarks get gamed.</p>
 
 <h2>The throughput ladder</h2>
+<div class="table-wrap">
 <table>
   <thead><tr><th>Context</th><th>Decode</th><th>Prefill</th><th>What changes</th></tr></thead>
   <tbody>
@@ -359,6 +370,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>209K</td><td>${CANONICAL_STACK.throughput[3].tps} tok/s</td><td>n/a</td><td>Cold KV pages fetched from host memory</td></tr>
   </tbody>
 </table>
+</div>
 <p>The dip at 58K and the recovery at 92K reflect different prompt shapes hitting different cache states. The meaningful drop is 209K, where decode falls about 40% because part of the KV state is no longer in VRAM.</p>
 
 <h2>What 24 GB cannot do</h2>
@@ -371,7 +383,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>Until then, one 3090 is enough, and the question that matters is how much of the prompt you can keep stable.</p>
 
 <h2>Method</h2>
-<p>All figures are measured on one RTX 3090 running ${CANONICAL_STACK.engine} on native Windows with ${CANONICAL_STACK.profiles}. Throughput is decode tokens per second at the stated context after warm-up, prefilling from a cached prefix. VRAM figures are engine-reported at runtime, not estimated from parameter counts.</p>
+<p>All figures are measured on one RTX 3090 running ${CANONICAL_STACK.engine} on native Windows with ${CANONICAL_STACK.profiles}. Throughput is decode tokens per second at the stated context after warm-up, prefilling from a cached prefix. VRAM figures are engine-reported at runtime rather than estimated from parameter counts.</p>
 <p>The controlled bench behind these numbers was run on ${CANONICAL_STACK.measuredAtLabel} against ${CANONICAL_STACK.engineBuild}. Production traffic from the ledger is a separate dataset and is dated separately. When the engine moves, both get re-run and the dates move with them.</p>
 <p>The canonical stack, its context, VRAM and throughput are written into the page from <code>src/data/site.ts</code> so that a re-measurement updates every mention at once.</p>
   `,
@@ -386,9 +398,10 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     reading: '9 min',
     featured: true,
     body: `
-<p><strong>One RTX 3090 processed ${LEDGER.totalTokensDisplay} tokens across ${LEDGER.days} days for $${LEDGER.electricityUsd.toFixed(2)} of electricity. Priced at Claude Sonnet 5 list, the same traffic is $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}.</strong> ${(LEDGER.cachedTokens / 1e9).toFixed(2)}B of those tokens were prompt reads answered from the KV cache. That ratio, not the GPU, is the result worth arguing about.</p>
+<p><strong>One RTX 3090 processed ${LEDGER.totalTokensDisplay} tokens across ${LEDGER.days} days for $${LEDGER.electricityUsd.toFixed(2)} of electricity. Priced at Claude Sonnet 5 list, the same traffic is $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}.</strong> ${(LEDGER.cachedTokens / 1e9).toFixed(2)}B of those tokens were prompt reads answered from the KV cache. That ratio is the result worth arguing about, and the GPU is beside the point.</p>
 
 <h2>The setup</h2>
+<div class="table-wrap">
 <table>
   <tbody>
     <tr><th>Hardware</th><td>1x RTX 3090 24 GB, native Windows</td></tr>
@@ -401,9 +414,11 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><th>Window</th><td>${LEDGER.windowStart} to ${LEDGER.windowEnd} (${LEDGER.days} days)</td></tr>
   </tbody>
 </table>
+</div>
 
 <h2>What ${LEDGER.totalTokensDisplay} tokens is actually made of</h2>
 <p>The number that gets quoted is the total. The number that decides the economics is the split.</p>
+<div class="table-wrap">
 <table>
   <thead><tr><th>Component</th><th>Tokens</th><th>Share</th><th>How an API bills it</th></tr></thead>
   <tbody>
@@ -413,13 +428,15 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>Of which reasoning</td><td>${LEDGER.reasoningTokensDisplay}</td><td>${LEDGER.reasoningSharePct}% of generation</td><td>same rate</td></tr>
   </tbody>
 </table>
-<p>Read the bottom row again. The workload generated ${LEDGER.completionTokensDisplay} tokens in ${LEDGER.days} days. Everything else is the agent re-reading a repository it has already read. That is what a coding loop looks like, and it is why prompt reuse, not raw decode speed, determines the bill.</p>
+</div>
+<p>Read the bottom row again. The workload generated ${LEDGER.completionTokensDisplay} tokens in ${LEDGER.days} days. Everything else is the agent re-reading a repository it has already read. That is what a coding loop looks like, and it is why prompt reuse determines the bill far more than raw decode speed.</p>
 
 <h2>What the cache did</h2>
 <p>Across ${LEDGER.turns.toLocaleString('en-US')} turns and ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls (${LEDGER.toolSuccessPct}% success), ${LEDGER.cacheHitPct}% of cache-eligible prompt tokens were served from the KV cache: ${LEDGER.cachedTokensDisplay} of ${(LEDGER.cacheEligibleTokens / 1e9).toFixed(2)}B.</p>
-<p>That number is a property of prompt structure, not of the engine. An agent that keeps its system prompt, tool schema and repository map stable at the top of the prompt leaves the prefix cacheable. One that injects a timestamp, a shuffled file list or a fresh session id into the first 2,000 tokens destroys the hit rate and multiplies the bill. The engine decides how fast the cache is; the prompt decides whether there is one.</p>
+<p>The engine does not decide that number — prompt structure does. An agent that keeps its system prompt, tool schema and repository map stable at the top of the prompt leaves the prefix cacheable. One that injects a timestamp, a shuffled file list or a fresh session id into the first 2,000 tokens destroys the hit rate and multiplies the bill. The engine decides how fast the cache is; the prompt decides whether there is one.</p>
 
 <h2>The bill</h2>
+<div class="table-wrap">
 <table>
   <thead><tr><th></th><th>Local</th><th>Cloud list</th></tr></thead>
   <tbody>
@@ -429,10 +446,12 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>Below list</td><td>${LEDGER.netSavingsPct}%</td><td>baseline</td></tr>
   </tbody>
 </table>
+</div>
 <p>$${LEDGER.electricityUsd.toFixed(2)} at ${LEDGER.powerWatts} W and $${LEDGER.electricityRateUsdPerKwh}/kWh is about ${LEDGER.electricityKwh} kWh, roughly ${Math.round((LEDGER.electricityKwh * 1000) / LEDGER.powerWatts)} hours of session time spread across ${LEDGER.days} calendar days. The GPU was not idle, and it was not running continuously either. A developer works in bursts, and the meter follows the bursts.</p>
 
 <h2>Two cohorts, two questions</h2>
 <p>The cumulative ledger averages every engine used over the window. The v2 cohort isolates sessions the llama.cpp engine timed itself after 5 December. They answer different questions and are never interchangeable.</p>
+<div class="table-wrap">
 <table>
   <thead><tr><th></th><th>Cumulative, all engines</th><th>v2 engine cohort</th></tr></thead>
   <tbody>
@@ -443,18 +462,19 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>Median TTFT</td><td>not reported</td><td>${V2_ENGINE_COHORT ? `${V2_ENGINE_COHORT.medianTtftMs} ms` : 'n/a'}</td></tr>
   </tbody>
 </table>
+</div>
 <p>Neither figure is single-stream steady state. Measured decode on the canonical stack is ${CANONICAL_STACK.throughput[0].tps} tok/s at ${CANONICAL_STACK.throughput[0].ctx} context, ${CANONICAL_STACK.throughput[2].tps} at ${CANONICAL_STACK.throughput[2].ctx} and ${CANONICAL_STACK.throughput[3].tps} at ${CANONICAL_STACK.throughput[3].ctx}. The ledger number runs higher because it weights short, cache-warm turns, which is what production looks like.</p>
 
 <h2>Where this stops applying</h2>
 <p>Three conditions carry the result, and each one is easy to break.</p>
-<p><strong>One developer.</strong> TaskGate runs N=1. Three engineers on one card evict each other's KV state, cache hits collapse and the economics move toward the API. The 48 GB and 80 GB tiers exist for that reason, not for status.</p>
+<p><strong>One developer.</strong> TaskGate runs N=1. Three engineers on one card evict each other's KV state, cache hits collapse and the economics move toward the API. The 48 GB and 80 GB tiers exist for exactly that reason.</p>
 <p><strong>A prompt-heavy workload.</strong> ${((LEDGER.completionTokens / LEDGER.totalTokens) * 100).toFixed(1)}% of this traffic was prompt. A workload that generates long documents inverts the ratio and the local advantage shrinks.</p>
 <p><strong>A 4.6-bit quantisation you have accepted.</strong> Fewer bits buy the VRAM headroom that makes a 500K context possible. Work that needs full precision needs a bigger card.</p>
 <p>The cloud figure is a counterfactual, not an invoice. It prices this exact token mix at published list rates with a 5-minute cache TTL. A buyer on committed-use pricing will see a smaller gap, and that is the first question worth asking before commissioning a benchmark.</p>
 
 <h2>Method</h2>
 <p>Every number above comes from <code>castor stats</code> reading the local telemetry ledger, then written into <code>src/data/ledger.json</code> by <code>scripts/sync-ledger.mjs</code> on every build. This page, the RSS feed, <code>llms.txt</code> and the structured data all read from that one file. There is no second copy of these figures anywhere on this site.</p>
-<p>Cloud rates mirror the Sonnet 5 list with a 5-minute cache TTL: $2.00/M uncached input, $0.20/M cache read, $2.50/M expired-TTL write, $10.00/M output. Electricity is session wall clock at 250 W and $0.18/kWh, not the lower active-GPU bound.</p>
+<p>Cloud rates mirror the Sonnet 5 list with a 5-minute cache TTL: $2.00/M uncached input, $0.20/M cache read, $2.50/M expired-TTL write, $10.00/M output. Electricity is session wall clock at 250 W and $0.18/kWh, never the lower active-GPU bound.</p>
 <p>Reproduce it: <code>npx -y mcp-castor install</code>, run a session, then <code>castor stats --verify</code>.</p>
 `,
   },
@@ -471,6 +491,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 
 <h2>What the agent actually needs</h2>
 <p>Four properties, in order of how quickly they break a session:</p>
+<div class="table-wrap">
 <table>
   <thead><tr><th>Property</th><th>Why it kills the loop</th><th>Measured on this stack</th></tr></thead>
   <tbody>
@@ -480,8 +501,10 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>Latency floor</td><td>Under ~40 tok/s the agent feels stalled between tool calls</td><td>${CANONICAL_STACK.throughput[0].tps} tok/s at 14K</td></tr>
   </tbody>
 </table>
+</div>
 
 <h2>The stack</h2>
+<div class="table-wrap">
 <table>
   <tbody>
     <tr><th>Card</th><td>1x RTX 3090 24 GB</td></tr>
@@ -492,6 +515,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><th>Specialty</th><td>${CANONICAL_STACK.specialtyContext}</td></tr>
   </tbody>
 </table>
+</div>
 
 <h2>Registration</h2>
 <pre><code>npx -y mcp-castor install</code></pre>
@@ -500,9 +524,10 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 
 <h2>Why the context horizon matters more than the score</h2>
 <p>A coding turn is not a question. It is a system prompt, a tool schema, a repository map, the last few diffs and a test failure, stacked. That stack crosses 40K tokens before the model has said anything. On a 32K window the harness starts truncating and the agent forgets the file it edited two turns ago.</p>
-<p>At ${CANONICAL_STACK.dailyContext} tokens the stack stays intact. Recall is the test, not vibes: ${CANONICAL_STACK.multiNeedle.score} needle recall at 92K means a fact planted deep in the prompt is still retrieved when the turn arrives. That is the difference between an agent that finishes a refactor and one that repeats itself until you kill it.</p>
+<p>At ${CANONICAL_STACK.dailyContext} tokens the stack stays intact. Recall is the only test that counts: ${CANONICAL_STACK.multiNeedle.score} needle recall at 92K means a fact planted deep in the prompt is still retrieved when the turn arrives. That is the difference between an agent that finishes a refactor and one that repeats itself until you kill it.</p>
 
 <h2>Throughput across the turn</h2>
+<div class="table-wrap">
 <table>
   <thead><tr><th>Context</th><th>Decode</th><th>What it feels like</th></tr></thead>
   <tbody>
@@ -512,10 +537,11 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>209K</td><td>${CANONICAL_STACK.throughput[3].tps} tok/s</td><td>Usable, and where KV eviction starts to show</td></tr>
   </tbody>
 </table>
+</div>
 <p>Prefill is what the agent feels first, because every tool call ends with a new block appended to a long prompt. On this stack prefill runs ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s at ${CANONICAL_STACK.prefill.at}, and a warm-cache turn-1 lands at ${CANONICAL_STACK.cachedPrefill.ttft}.</p>
 
 <h2>Where it breaks</h2>
-<p><strong>Refactors that span a whole module.</strong> The agent will still call tools correctly and still recall facts, but it will propose edits that conflict with each other across files. That is a planning limit, not a serving limit, and it is the reason hybrid mode exists: keep the architect in the cloud, run the hands locally.</p>
+<p><strong>Refactors that span a whole module.</strong> The agent will still call tools correctly and still recall facts, but it will propose edits that conflict with each other across files. That is a planning limit rather than a serving limit, and it is the reason hybrid mode exists: keep the architect in the cloud, run the hands locally.</p>
 <p><strong>Two developers on one card.</strong> TaskGate serialises at N=1. A second concurrent session evicts KV state and the first developer's cache hit rate collapses. One person per 24 GB card is the rule; 48 GB is where two becomes viable.</p>
 <p><strong>Prompts that inject noise at the top.</strong> A timestamp in the system prompt, a shuffled file list, a fresh session id: any of them turns a 96% cache hit into a 0% one and multiplies the cost of every turn.</p>
 <p><strong>Work that needs full precision.</strong> 4.6 bits is what fits a 500K window in 21 GiB. If the task needs more, it needs a bigger card.</p>
@@ -542,6 +568,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>Three inputs dominate: capex amortisation, the hours you actually run the card, and the ops time you charge yourself. Everything else is rounding.</p>
 
 <h2>Inputs, stated</h2>
+<div class="table-wrap">
 <table>
   <thead><tr><th>Input</th><th>3090 workstation</th><th>48 GB node</th><th>80 GB server</th></tr></thead>
   <tbody>
@@ -553,8 +580,10 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>Ops time charged</td><td>2 h/mo</td><td>3 h/mo</td><td>4 h/mo</td></tr>
   </tbody>
 </table>
+</div>
 
 <h2>The arithmetic</h2>
+<div class="table-wrap">
 <table>
   <thead><tr><th></th><th>3090 workstation</th><th>48 GB node</th><th>80 GB server</th></tr></thead>
   <tbody>
@@ -565,6 +594,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td><strong>Break-even at $${((LEDGER.cloudCounterfactualUsd / LEDGER.totalTokens) * 1e6).toFixed(3)}/1M</strong></td><td><strong>~715M tokens</strong></td><td><strong>~1.81B tokens</strong></td><td><strong>~3.17B tokens</strong></td></tr>
   </tbody>
 </table>
+</div>
 <p>The blended rate comes from this bench's actual mix: ${LEDGER.promptTokensDisplay} prompt tokens against ${LEDGER.completionTokensDisplay} generated, priced at Sonnet 5 list with a 5-minute cache TTL. A code-generation-heavy workload with a higher output share produces a higher blended rate and a lower break-even; a retrieval-heavy workload does the opposite.</p>
 
 <h2>What the floor hides</h2>
@@ -580,7 +610,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>Under ~100M tokens a month, on intermittent work, or when the workload changes model requirements every quarter, a managed API is cheaper and better. The economics favour self-hosting on volume and on prompt reuse.</p>
 
 <h2>Method</h2>
-<p>Cloud rates come from <code>castor stats</code> using the Sonnet 5 list with a 5-minute cache TTL, written to <code>src/data/ledger.json</code> at build time. Capex, session hours, power draw and ops rate are stated assumptions, not measurements: change them and the table changes with them.</p>
+<p>Cloud rates come from <code>castor stats</code> using the Sonnet 5 list with a 5-minute cache TTL, written to <code>src/data/ledger.json</code> at build time. Capex, session hours, power draw and ops rate are stated assumptions rather than measurements: change them and the table changes with them.</p>
 `,
   },
   {
@@ -596,6 +626,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p><strong>An air-gapped coding agent is an architectural property: either the build cannot reach the network, or the word means nothing. This is the reference shape: what sits inside the boundary, what is removed at compile time, and what the buyer can verify without believing the seller.</strong></p>
 
 <h2>The boundary</h2>
+<div class="table-wrap">
 <table>
   <tbody>
     <tr><td>Weights</td><td>Quantised model files, hashed</td><td>Any remote pull or model download at runtime</td></tr>
@@ -605,6 +636,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>Audit</td><td>Hash-chained local ledger</td><td>Any sync of that ledger off-host</td></tr>
   </tbody>
 </table>
+</div>
 <p>The distinction that matters is <em>removed at build</em> versus <em>disabled by policy</em>. A policy flag is one config edit away from being wrong. A binary that does not contain the egress code cannot be re-enabled by a tired engineer at 2am.</p>
 
 <h2>Why the agent is the hard part</h2>
@@ -618,7 +650,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 
 <h2>What procurement actually asks</h2>
 <p>In order, from the teams that buy this: which ports bind and to what address; whether weights are hashed and where the hashes live; how SSO maps to seat limits when the IdP is also air-gapped; what happens to a session when a node dies mid-task; and who can read the audit ledger.</p>
-<p>The answers that survive review are boring. Ports bind to loopback. Weight hashes live in a signed manifest next to the weights. SSO maps through a local IdP assertion with seat count enforced by the serving layer, not by the UI. A dead node loses the in-flight turn and nothing else, because sessions are stateless beyond the ledger. The audit ledger is readable by the security team and writable by nothing human.</p>
+<p>The answers that survive review are boring. Ports bind to loopback. Weight hashes live in a signed manifest next to the weights. SSO maps through a local IdP assertion with seat count enforced by the serving layer instead of the UI. A dead node loses the in-flight turn and nothing else, because sessions are stateless beyond the ledger. The audit ledger is readable by the security team and writable by nothing human.</p>
 
 <h2>What this is not</h2>
 <p>A sandbox is not a certification. SOC 2, ISO 27001 and CMMC are audit opinions issued by auditors against controls; a five-layer path sandbox and a hash-chained ledger are engineering controls that make those audits shorter and cheaper. Teams that need the certificate still need the auditor. What they should not need is eighteen months of re-architecture to reach the starting line.</p>

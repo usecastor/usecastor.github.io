@@ -42,15 +42,18 @@ const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1
             <div class="small muted">{fmt(LEDGER.sessions)} sessions · {fmt(LEDGER.tasks)} tasks</div>
           </div>
         </div>
-        <table class="tbl">
-          <tbody>
-            <tr><td>Prompt tokens</td><td class="num tabular-nums">{LEDGER.promptTokensDisplay}</td></tr>
-            <tr><td>Cached prompt tokens</td><td class="num tabular-nums">{LEDGER.cachedTokensDisplay}</td></tr>
-            <tr><td>Completion tokens</td><td class="num tabular-nums">{LEDGER.completionTokensDisplay}</td></tr>
-            <tr><td>Reasoning share</td><td class="num tabular-nums">{LEDGER.reasoningTokensDisplay} · {LEDGER.reasoningSharePct}% of generation</td></tr>
-            <tr><td>Tool reliability</td><td class="num tabular-nums">{fmt(LEDGER.toolCalls)} calls · {LEDGER.toolSuccessPct}% success · {fmt(LEDGER.toolErrors)} errors</td></tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Metric">Prompt tokens</td><td class="num tabular-nums" data-label="Value">{LEDGER.promptTokensDisplay}</td></tr>
+              <tr><td data-label="Metric">Cached prompt tokens</td><td class="num tabular-nums" data-label="Value">{LEDGER.cachedTokensDisplay}</td></tr>
+              <tr><td data-label="Metric">Completion tokens</td><td class="num tabular-nums" data-label="Value">{LEDGER.completionTokensDisplay}</td></tr>
+              <tr><td data-label="Metric">Reasoning share</td><td class="num tabular-nums" data-label="Value">{LEDGER.reasoningTokensDisplay} · {LEDGER.reasoningSharePct}% of generation</td></tr>
+              <tr><td data-label="Metric">Tool reliability</td><td class="num tabular-nums" data-label="Value">{fmt(LEDGER.toolCalls)} calls · {LEDGER.toolSuccessPct}% success · {fmt(LEDGER.toolErrors)} errors</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <div class="instrument">
         <div class="instrument-head"><strong>Cache-hit breakdown</strong><span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span></div>
@@ -165,7 +168,6 @@ const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1
       });
       panels.forEach((p, i) => (p.hidden = i !== index));
       if (focus) tabs[index]?.focus();
-      (window as any).castorTrack?.('ledger_explorer_view', { view: tabs[index]?.dataset.panel });
     }
 
     tabs.forEach((tab, i) => {

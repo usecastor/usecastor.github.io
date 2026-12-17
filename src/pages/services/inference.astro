@@ -10,7 +10,7 @@ const faq = [
   },
   {
     q: 'Which engines do you tune?',
-    a: 'Seppia, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, and Strata, all behind one OpenAI-compatible wire contract, with custom quantization, prefix caching, continuous batching, and speculative decoding matched to your GPU fleet and workload.',
+    a: 'llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server, all behind one OpenAI-compatible wire contract, with custom quantization, prefix caching, continuous batching, and speculative decoding matched to your GPU fleet and workload.',
   },
   {
     q: 'How do you measure quality at the new settings?',
@@ -206,10 +206,14 @@ const service = {
   <section class="wrap cta-band">
     <div class="stack stack--sm">
       <span class="section-index">Next</span>
-      <h2>Bring the card. We'll bring the harness.</h2>
+      <h2>Bring the card; we'll bring the harness.</h2>
       <p class="lede">
         A 30-minute review is free. If the workload does not justify a paid X-ray, we will tell you
         before you spend anything.
+      </p>
+      <p class="small muted">
+        Background reading: <a href="/notes/cost/">what self-hosted inference actually costs</a> and
+        <a href="/notes/engines/">how we pick and measure engines</a>.
       </p>
     </div>
     <div class="btn-row">

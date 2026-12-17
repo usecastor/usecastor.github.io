@@ -2,22 +2,41 @@
 import { LEDGER, V2_ENGINE_COHORT, COUNTERFACTUAL_TIERS } from '../data/site';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
-// Certified v2 Qwen4 · llamAmpere cache hit; the 93-day LEDGER blend is fallback only.
+// Certified v2 Qwen4 · llamAmpere cache hit; the cumulative LEDGER blend is fallback only.
 const cacheHitPct = V2_ENGINE_COHORT?.cacheHitPct ?? LEDGER.cacheHitPct;
-const hardware = 1800; // RTX 3090 workstation budget, USD
 
-// Local running cost basis, bound to the ledger electricity basis:
-// 250 W session wall clock at $0.18/kWh, ~200 active hours per month.
-const powerW = LEDGER.powerWatts;
-const ratePerKwh = LEDGER.electricityRateUsdPerKwh;
-const activeHours = 200;
-const localMonthly = (powerW / 1000) * activeHours * ratePerKwh; // $9.00
+/**
+ * Single source of truth for every calculator constant. Serialized into
+ * `data-config` and parsed by the client script, so markup and math can
+ * never drift apart.
+ */
+const calcConfig = {
+  /** RTX 3090 workstation budget, USD. */
+  hardwareUsd: 1800,
+  /** Ledger power basis: full session wall clock draw. */
+  powerW: LEDGER.powerWatts,
+  ratePerKwh: LEDGER.electricityRateUsdPerKwh,
+  /** Active hours per month at the baseline volume below. */
+  baseHours: 200,
+  /** Team token volume (M/month) that baseHours corresponds to. */
+  baselineVolumeM: 300,
+  /** Hard cap: 24/7 operation. */
+  maxHours: 720,
+  /** Workload shape from the certified v2 cohort. */
+  promptShare: 0.982,
+  writeShare: 0.1,
+  cacheHitPct,
+} as const;
+
+const localMonthly =
+  (calcConfig.powerW / 1000) * calcConfig.baseHours * calcConfig.ratePerKwh;
+
 const tiers = COUNTERFACTUAL_TIERS;
 const defaultTier = tiers.findIndex((t) => t.id === 'peer-coding');
 const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
 ---
 
-<div class="calc" data-offload-calc data-power-w={powerW} data-rate={ratePerKwh} data-cache-hit={cacheHitPct}>
+<div class="calc" data-offload-calc data-config={JSON.stringify(calcConfig)}>
   <div class="calc-inputs">
     <div class="calc-field">
       <span class="calc-label" id="oc-tier-label">Frontier model tier</span>
@@ -29,6 +48,7 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
             role="radio"
             aria-checked={i === defaultIdx ? 'true' : 'false'}
             data-tier={i}
+            data-tier-id={t.id}
             data-in={t.inPerMillion}
             data-read={t.readPerMillion}
             data-write={t.writePerMillion}
@@ -42,15 +62,16 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
     </div>
 
     <div class="calc-field">
-      <label for="oc-seats">Seats (developers)</label>
+      <label for="oc-seats">Developers (seats)</label>
       <output id="oc-seats-out" for="oc-seats">5</output>
       <input id="oc-seats" type="range" min="1" max="25" step="1" value="5" data-seat />
     </div>
 
     <div class="calc-field">
-      <label for="oc-volume">Total monthly token volume (M)</label>
-      <output id="oc-volume-out" for="oc-volume">300M</output>
-      <input id="oc-volume" type="range" min="20" max="2000" step="20" value="300" data-volume />
+      <label for="oc-volume">Monthly tokens per developer (M)</label>
+      <output id="oc-volume-out" for="oc-volume">60M</output>
+      <input id="oc-volume" type="range" min="10" max="200" step="5" value="60" data-volume />
+      <span class="small muted" data-out-workload>5 × 60M = 300M tokens/month team workload</span>
     </div>
 
     <div class="calc-field">
@@ -62,7 +83,9 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
     <p class="calc-assumptions small muted">
       Workload split from the certified v2 cohort: 98.2% prompt tokens at a {cacheHitPct}%
       certified KV cache hit, 1.8% completion tokens, and 10% of uncached prompt tokens billed as
-      5-minute-TTL cache writes. Local power: {powerW} W × 200 h/mo at ${ratePerKwh}/kWh = ${localMonthly.toFixed(2)}/mo.
+      5-minute-TTL cache writes. Local power scales with the offloaded team workload: {calcConfig.powerW} W
+      metered against it ({calcConfig.baseHours} h/mo at {calcConfig.baselineVolumeM}M tokens, capped at 24/7)
+      at ${calcConfig.ratePerKwh}/kWh.
     </p>
   </div>
 
@@ -88,15 +111,17 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
     <div class="calc-rows">
       <div class="calc-row"><span>Cloud-only monthly API spend</span><span class="tabular-nums" data-out-cloud-row>$0</span></div>
       <div class="calc-row"><span>Hybrid monthly spend (cloud + local power)</span><span class="tabular-nums" data-out-hybrid-row>$0</span></div>
-      <div class="calc-row"><span>Local power / month</span><span class="tabular-nums">${localMonthly.toFixed(2)}</span></div>
+      <div class="calc-row"><span>Local power / month</span><span class="tabular-nums" data-out-power>${localMonthly.toFixed(2)}</span></div>
       <div class="calc-row"><span>Annual savings</span><span class="tabular-nums" data-out-annual>$0</span></div>
-      <div class="calc-row"><span>Workstation payback (${fmt(hardware)} budget)</span><span class="tabular-nums" data-out-payback>—</span></div>
+      <div class="calc-row"><span>Workstation payback (${fmt(calcConfig.hardwareUsd)} budget)</span><span class="tabular-nums" data-out-payback>—</span></div>
     </div>
 
     <p class="calc-foot">
       Cloud pricing uses real Dec 2026 list tiers: peer coding $2 / $0.20 / $10, flagship architect
       $4 / $0.20 / $20, heavy flagship $8 / $0.40 / $40 per 1M tokens. Local cost is metered
-      electricity at {powerW} W; payback amortizes the ${fmt(hardware)} RTX 3090 workstation.
+      electricity at {calcConfig.powerW} W scaled to team workload; payback amortizes the
+      ${fmt(calcConfig.hardwareUsd)} RTX 3090 workstation. Share this configuration with
+      <span class="mono">?tier=&seats=&vol=&offload=</span> in the URL.
     </p>
   </div>
 </div>
@@ -106,6 +131,7 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
     const root = document.querySelector<HTMLElement>('[data-offload-calc]');
     if (!root) return;
 
+    const cfg = JSON.parse(root.dataset.config || '{}');
     const seats = root.querySelector<HTMLInputElement>('[data-seat]')!;
     const volume = root.querySelector<HTMLInputElement>('[data-volume]')!;
     const offload = root.querySelector<HTMLInputElement>('[data-offload]')!;
@@ -114,6 +140,8 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
     const seatsOut = root.querySelector<HTMLOutputElement>('#oc-seats-out')!;
     const volumeOut = root.querySelector<HTMLOutputElement>('#oc-volume-out')!;
     const offloadOut = root.querySelector<HTMLOutputElement>('#oc-offload-out')!;
+    const workloadEl = root.querySelector<HTMLElement>('[data-out-workload]')!;
+    const powerEl = root.querySelector<HTMLElement>('[data-out-power]')!;
     const saveEl = root.querySelector<HTMLElement>('[data-out-save]')!;
     const cloudEl = root.querySelector<HTMLElement>('[data-out-cloud]')!;
     const hybridEl = root.querySelector<HTMLElement>('[data-out-hybrid]')!;
@@ -124,58 +152,68 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
     const barCloud = root.querySelector<HTMLElement>('[data-bar-cloud]')!;
     const barHybrid = root.querySelector<HTMLElement>('[data-bar-hybrid]')!;
 
-    const HARDWARE_USD = 1800;
-    const POWER_WATTS = Number(root.dataset.powerW) || 250;
-    const RATE = Number(root.dataset.rate) || 0.18;
-    const HOURS = 200;
-    const PROMPT_SHARE = 0.982;
-    const CACHE_HIT = Number(root.dataset.cacheHit) / 100 || 0.984;
-    const WRITE_SHARE = 0.1;
+    // Every constant comes from the single data-config source of truth.
+    const HARDWARE_USD = Number(cfg.hardwareUsd) || 1800;
+    const POWER_WATTS = Number(cfg.powerW) || 250;
+    const RATE = Number(cfg.ratePerKwh) || 0.18;
+    const BASE_HOURS = Number(cfg.baseHours) || 200;
+    const BASELINE_VOLUME_M = Number(cfg.baselineVolumeM) || 300;
+    const MAX_HOURS = Number(cfg.maxHours) || 720;
+    const PROMPT_SHARE = Number(cfg.promptShare) || 0.982;
+    const WRITE_SHARE = Number(cfg.writeShare ?? 0.1);
+    const CACHE_HIT = (Number(cfg.cacheHitPct) || 98.4) / 100;
 
-    const localMonthly = (POWER_WATTS / 1000) * HOURS * RATE;
+    const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+    const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+    const fmtVolume = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}B` : `${m}M`);
 
-    const usd = (n: number) =>
-      '$' + Math.round(n).toLocaleString('en-US');
-
-    function selectedTier() {
-      const btn = segBtns.find((b) => b.getAttribute('aria-checked') === 'true') || segBtns[0];
-      return {
-        inRate: Number(btn.dataset.in),
-        readRate: Number(btn.dataset.read),
-        writeRate: Number(btn.dataset.write),
-        outRate: Number(btn.dataset.out),
-      };
+    /** Local GPU hours scale with the offloaded team workload, capped at 24/7. */
+    function localHours(totalVolumeM: number) {
+      return clamp(Math.round((BASE_HOURS * totalVolumeM) / BASELINE_VOLUME_M), 24, MAX_HOURS);
     }
 
-    function compute() {
+    function setTier(index: number) {
+      segBtns.forEach((b, bi) => b.setAttribute('aria-checked', String(bi === index)));
+    }
+
+    function compute(syncUrl: boolean) {
       const nSeats = Number(seats.value);
-      const volumeM = Number(volume.value);
+      const perSeatM = Number(volume.value);
+      const totalM = nSeats * perSeatM;
       const offloadPct = Number(offload.value);
       const offloadFrac = offloadPct / 100;
-      const { inRate, readRate, writeRate, outRate } = selectedTier();
+      const btn =
+        segBtns.find((b) => b.getAttribute('aria-checked') === 'true') || segBtns[0];
+      const inRate = Number(btn.dataset.in);
+      const readRate = Number(btn.dataset.read);
+      const writeRate = Number(btn.dataset.write);
+      const outRate = Number(btn.dataset.out);
 
       // Token split mirrors the ledger workload shape.
-      const promptTokens = volumeM * PROMPT_SHARE;
-      const completionTokens = volumeM * (1 - PROMPT_SHARE);
+      const promptTokens = totalM * PROMPT_SHARE;
+      const completionTokens = totalM * (1 - PROMPT_SHARE);
       const cached = promptTokens * CACHE_HIT;
       const uncached = promptTokens - cached;
       const writes = uncached * WRITE_SHARE;
 
       const cloud =
-        (uncached * inRate) +
-        (cached * readRate) +
-        (writes * writeRate) +
-        (completionTokens * outRate);
+        uncached * inRate +
+        cached * readRate +
+        writes * writeRate +
+        completionTokens * outRate;
 
-      const hybrid = cloud * (1 - offloadFrac) + localMonthly;
+      const hours = localHours(totalM);
+      const localPower = (POWER_WATTS / 1000) * hours * RATE;
+      const hybrid = cloud * (1 - offloadFrac) + localPower;
       const monthlySavings = cloud - hybrid;
       const annual = monthlySavings * 12;
-      const payback =
-        monthlySavings > 0 ? HARDWARE_USD / monthlySavings : null;
+      const payback = monthlySavings > 0 ? HARDWARE_USD / monthlySavings : null;
 
       seatsOut.textContent = String(nSeats);
-      volumeOut.textContent = volumeM >= 1000 ? `${(volumeM / 1000).toFixed(1)}B` : `${volumeM}M`;
+      volumeOut.textContent = `${perSeatM}M`;
       offloadOut.textContent = `${offloadPct}%`;
+      workloadEl.textContent = `${nSeats} × ${perSeatM}M = ${fmtVolume(totalM)} tokens/month team workload`;
+      powerEl.textContent = `$${localPower.toFixed(2)}`;
 
       saveEl.textContent = usd(Math.max(0, monthlySavings));
       cloudEl.textContent = usd(cloud);
@@ -193,13 +231,48 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
       const max = Math.max(cloud, hybrid, 1);
       barCloud.style.width = `${Math.max(2, (cloud / max) * 100).toFixed(1)}%`;
       barHybrid.style.width = `${Math.max(2, (hybrid / max) * 100).toFixed(1)}%`;
+
+      if (syncUrl) syncUrlToParams(btn);
+    }
+
+    /** Shareable state: ?tier=&seats=&vol=&offload= via history.replaceState. */
+    function syncUrlToParams(btn: HTMLButtonElement) {
+      const params = new URLSearchParams(window.location.search);
+      params.set('tier', btn.dataset.tierId || 'peer-coding');
+      params.set('seats', seats.value);
+      params.set('vol', volume.value);
+      params.set('offload', offload.value);
+      const qs = params.toString();
+      const url = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', url);
+    }
+
+    /** Restore shareable state on load, clamped to each control's range. */
+    function restoreFromParams() {
+      const params = new URLSearchParams(window.location.search);
+      const tierId = params.get('tier');
+      if (tierId) {
+        const idx = segBtns.findIndex((b) => b.dataset.tierId === tierId);
+        if (idx >= 0) setTier(idx);
+      }
+      const apply = (
+        input: HTMLInputElement,
+        raw: string | null,
+      ) => {
+        if (raw === null) return;
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return;
+        input.value = String(clamp(Math.round(n), Number(input.min), Number(input.max)));
+      };
+      apply(seats, params.get('seats'));
+      apply(volume, params.get('vol'));
+      apply(offload, params.get('offload'));
     }
 
     segBtns.forEach((btn, i) => {
       btn.addEventListener('click', () => {
-        segBtns.forEach((b, bi) => b.setAttribute('aria-checked', String(bi === i)));
-        compute();
-        (window as any).castorTrack?.('offload_calc_tier', { tier: btn.dataset.tier });
+        setTier(i);
+        compute(true);
       });
       btn.addEventListener('keydown', (e) => {
         const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
@@ -211,7 +284,11 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
       });
     });
 
-    [seats, volume, offload].forEach((el) => el.addEventListener('input', compute));
-    compute();
+    [seats, volume, offload].forEach((el) =>
+      el.addEventListener('input', () => compute(true)),
+    );
+
+    restoreFromParams();
+    compute(false);
   })();
 </script>

@@ -221,7 +221,7 @@ function buildV2EngineCohort() {
 
   return {
     cutoff: V2_ENGINE_CUTOFF,
-    engine: 'llamAmpere / Seppia (engine-timed)',
+    engine: 'llamAmpere (engine-timed; internal benchmark cohort)',
     sessions: agg.sessions,
     turns: agg.turns,
     totalTokens: agg.promptTokens + agg.completionTokens,

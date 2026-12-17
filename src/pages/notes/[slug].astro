@@ -69,6 +69,9 @@ const breadcrumbs = {
   description={note.summary}
   canonicalPath={`/notes/${note.slug}/`}
   jsonLd={[article, breadcrumbs]}
+  ogType="article"
+  publishedTime={note.date}
+  modifiedTime={note.date}
 >
   <section class="section section--tight page-hero">
     <div class="wrap narrow">

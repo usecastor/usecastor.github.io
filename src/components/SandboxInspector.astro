@@ -147,8 +147,6 @@ const LAYERS: Layer[] = [
         const id = tab.dataset.sbTab;
         if (!id) return;
         activate(id);
-        (window as unknown as { castorTrack?: (n: string, p?: Record<string, string>) => void })
-          .castorTrack?.('sandbox_inspector', { layer: id });
       });
       tab.addEventListener('keydown', (e) => {
         let next = -1;
@@ -161,8 +159,6 @@ const LAYERS: Layer[] = [
         const id = tabs[next].dataset.sbTab;
         if (id) {
           activate(id, true);
-          (window as unknown as { castorTrack?: (n: string, p?: Record<string, string>) => void })
-            .castorTrack?.('sandbox_inspector', { layer: id });
         }
       });
     });
