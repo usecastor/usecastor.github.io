@@ -1,6 +1,7 @@
 ---
+import { SITE } from '../data/site';
 /**
- * SandboxInspector — machined policy panel for the five enforcement layers.
+ * SandboxInspector - machined policy panel for the five enforcement layers.
  * Pure HTML/CSS/vanilla JS: real probes, real verdicts, no cartoon artwork.
  */
 interface Probe {
@@ -77,7 +78,7 @@ const LAYERS: Layer[] = [
 
 <div class="sandbox" data-sandbox>
   <div class="sandbox-head">
-    <strong>Castor v2.1.0 · Sandbox Policy</strong>
+    <strong>Castor v{SITE.version} · Sandbox Policy</strong>
     <span class="sandbox-summary mono">5 enforcement layers · Fail-closed</span>
   </div>
 

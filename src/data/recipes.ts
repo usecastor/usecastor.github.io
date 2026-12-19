@@ -1,3 +1,5 @@
+import { SITE, CANONICAL_STACK } from './site';
+
 export type Evidence = 'measured' | 'independent' | 'upstream' | 'community';
 export type Workload = 'coding' | 'chat' | 'rag' | 'long-context';
 
@@ -34,21 +36,20 @@ export const RECIPES: Recipe[] = [
     model: 'Qwen4-35B-A3B',
     params: '35B MoE · ~3B active · open weights',
     engine: 'llamAmpere (MTP speculative decode, sjkvarn4 KV, QSA CLOCK host KV paging); llamAmpere, llama.cpp, Strata, vLLM, SGLang, Ollama, or any OpenAI API behind one wire contract',
-    quant: 'ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar (21.21 GiB VRAM)',
+    quant: `${CANONICAL_STACK.quant} + engram-q8_0 PLE sidecar (${CANONICAL_STACK.vram} VRAM)`,
     gpu: '1× RTX 3090 24 GB, native Windows',
     vram: 24,
     ram: '32 GB+',
-    context: '500,224 daily (500K daily) · 1,048,576 specialty (internal benchmark)',
+    context: `${CANONICAL_STACK.dailyContext} daily (${CANONICAL_STACK.dailyContextLabel}) · 1,048,576 specialty (internal benchmark)`,
     contextMax: 1_048_576,
-    speed: '174.7 tok/s @ 14K · 175.9 tok/s @ 92K · 103.3 tok/s @ 209K · 3,185 tok/s prefill @ 92K',
+    speed: `${CANONICAL_STACK.throughput[0].tps} tok/s @ ${CANONICAL_STACK.throughput[0].ctx} · ${CANONICAL_STACK.throughput[2].tps} tok/s @ ${CANONICAL_STACK.throughput[2].ctx} · ${CANONICAL_STACK.throughput[3].tps} tok/s @ ${CANONICAL_STACK.throughput[3].ctx} · ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at}`,
     workloads: ['coding', 'long-context'],
     evidence: 'measured',
-    evidenceLabel: 'Canonical v2.1.0 stack, measured',
+    evidenceLabel: `Canonical v${SITE.version} stack, measured`,
     source: 'Castor telemetry ledger',
     sourceUrl: '/proof/',
-    bestFor: 'Canonical single-developer coding stack: Qwen4-35B-A3B on llamAmpere with a 500,224 (500K daily) context and TaskGate N=1.',
-    capacityNote:
-      '4/4 needle recall and 100% valid tool JSON; 2.25s warm-cache turn-1 TTFT with 2.79 GiB headroom.',
+    bestFor: `Canonical single-developer coding stack: ${CANONICAL_STACK.model} on ${CANONICAL_STACK.engine} with a ${CANONICAL_STACK.dailyContext} (${CANONICAL_STACK.dailyContextLabel}) context and TaskGate N=1.`,
+    capacityNote: `${CANONICAL_STACK.multiNeedle.score} needle recall and ${CANONICAL_STACK.toolJson}; ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT with 2.79 GiB headroom.`,
     score: 100,
     costTier: 1,
   },

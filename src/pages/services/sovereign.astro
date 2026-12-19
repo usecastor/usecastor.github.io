@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageArt from '../../components/PageArt.astro';
+import { CANONICAL_STACK } from '../../data/site';
 
 const faq = [
   {
@@ -21,7 +22,7 @@ const faq = [
   },
   {
     q: 'Will the local model be good enough?',
-    a: 'Qwen4-35B-A3B at 4.6bpw + engram Q8_0 passes 4/4 needle recall with 100% valid tool JSON and holds 103.3–175.9 tok/s across 14K–209K tokens on one RTX 3090, which covers the execution loop while the plan stays with a human or a local planner. The pilot includes a 30-task quality check on your repository.',
+    a: `${CANONICAL_STACK.model} at 4.6bpw + engram Q8_0 passes ${CANONICAL_STACK.multiNeedle.score} needle recall with ${CANONICAL_STACK.toolJson} and holds ${CANONICAL_STACK.throughput[3].tps}-${CANONICAL_STACK.throughput[2].tps} tok/s across ${CANONICAL_STACK.throughput[0].ctx}-${CANONICAL_STACK.throughput[3].ctx} tokens on one RTX 3090, which covers the execution loop while the plan stays with a human or a local planner. The pilot includes a 30-task quality check on your repository.`,
   },
 ];
 

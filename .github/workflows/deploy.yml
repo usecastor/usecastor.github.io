@@ -45,6 +45,9 @@ jobs:
       - name: Validate telemetry ledger
         run: pnpm run sync:ledger
 
+      - name: Verify data freshness and derived artifacts
+        run: pnpm run verify:data
+
       - name: Type-check Astro site
         run: pnpm exec astro check
 

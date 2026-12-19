@@ -1,4 +1,4 @@
-import { LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, TOOL_DISTRIBUTION, SWE_REBENCH } from './site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, TOOL_DISTRIBUTION, SWE_REBENCH } from './site';
 
 export type NoteCategory = 'Economics' | 'Security' | 'Architecture' | 'Inference' | 'Benchmarks';
 
@@ -9,6 +9,13 @@ const TOOL_BASH_SHARE = toolShare('bash');
 const TOOL_READ_SHARE = Number(
   (toolShare('read_file') + toolShare('search_code')).toFixed(1),
 );
+
+// Break-even model for the self-hosting note: monthly floor / blended cloud rate.
+const BLENDED_CLOUD_PER_MILLION = (LEDGER.cloudCounterfactualUsd / LEDGER.totalTokens) * 1e6;
+const BLENDED_CLOUD_LABEL = BLENDED_CLOUD_PER_MILLION.toFixed(3);
+const BREAKEVEN_3090_M = Math.round(261 / BLENDED_CLOUD_PER_MILLION);
+const BREAKEVEN_48_B = (661 / (BLENDED_CLOUD_PER_MILLION * 1000)).toFixed(2);
+const BREAKEVEN_80_B = (1155 / (BLENDED_CLOUD_PER_MILLION * 1000)).toFixed(2);
 
 export interface Note {
   slug: string;
@@ -40,7 +47,7 @@ export const NOTES: Note[] = [
 <p>Castor v2.1.0 is the release where the engine story and the agent story decoupled. The worker speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
 
 <h2>One contract, every backend</h2>
-<p>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API: the agent side cannot tell them apart. Swapping engines is a config change, and every Deployment X-ray benchmarks candidates behind the same contract. The canonical v2.1.0 stack is <strong>Qwen4-35B-A3B at ${CANONICAL_STACK.quant} on ${CANONICAL_STACK.engine}</strong>, holding a <strong>500,224-token (500K daily) context</strong>, TaskGate <code>N=1</code>, and <strong>21.21 GiB</strong> of VRAM (21,723 MiB, 2.79 GiB headroom) on one RTX 3090. The same weights were measured at a <strong>1,048,576-token</strong> specialty context on an internal benchmark rig — a non-client configuration, published for transparency.</p>
+<p>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API: the agent side cannot tell them apart. Swapping engines is a config change, and every Deployment X-ray benchmarks candidates behind the same contract. The canonical v${SITE.version} stack is <strong>${CANONICAL_STACK.model} at ${CANONICAL_STACK.quant} on ${CANONICAL_STACK.engine}</strong>, holding a <strong>500,224-token (500K daily) context</strong>, TaskGate <code>N=1</code>, and <strong>21.21 GiB</strong> of VRAM (21,723 MiB, 2.79 GiB headroom) on one RTX 3090. The same weights were measured at a <strong>1,048,576-token</strong> specialty context on an internal benchmark rig — a non-client configuration, published for transparency.</p>
 
 <h2>Three MCP tools, ten coworker tools</h2>
 <p>The runtime exposes three MCP tools over stdio: <code>castor_coworker</code> (dispatch), <code>castor_task</code> (status/cancel/list/stats/lease, including <code>castor_task(action="wait")</code>), and <code>castor_server</code> (engine lifecycle). Inside a dispatched coworker loop, ten tools cover the work: <code>bash</code>, <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>search_code</code>, <code>list_dir</code>, <code>job</code>, <code>web</code>, <code>execute</code>, and <code>finish</code>.</p>
@@ -52,7 +59,7 @@ export const NOTES: Note[] = [
 <p>Configuration is a single flat <code>config.json</code> parsed with <code>deny_unknown_fields</code>: a typo fails loudly at startup instead of silently defaulting. Per-request extras ride on <code>extra_body</code> and go nowhere the contract does not expect. There is no nested profiles tree and no engine_type switch to keep in sync.</p>
 
 <h2>Native Windows and POSIX, zero WSL</h2>
-<p>v2.1.0 runs natively on Windows and POSIX hosts. Process teardown uses a <strong>Job Object</strong> on Windows and a POSIX process-group tree kill on Linux and macOS, followed by a <strong>2s drain</strong> so child engines flush before the slot is released. Commands that try to escape the tree (<code>nohup</code>, <code>setsid</code>, <code>disown</code>) are refused by the shell scanner. The whole ledger on this site was collected on native Windows; WSL2 is not in the loop anywhere.</p>
+<p>v${SITE.version} runs natively on Windows and POSIX hosts. Process teardown uses a <strong>Job Object</strong> on Windows and a POSIX process-group tree kill on Linux and macOS, followed by a <strong>2s drain</strong> so child engines flush before the slot is released. Commands that try to escape the tree (<code>nohup</code>, <code>setsid</code>, <code>disown</code>) are refused by the shell scanner. The whole ledger on this site was collected on native Windows; WSL2 is not in the loop anywhere.</p>
 
 <h2>Four-stage OS confinement</h2>
 <p>Confinement adapts per platform: <strong>Landlock v7 plus seccomp</strong> on Linux, <strong>restricted tokens plus Job Objects</strong> on Windows, <strong>Seatbelt</strong> on macOS, and environment scrubbing everywhere. A lexical shell scanner sits in front of every spawned command, and a 27-grammar tree-sitter AST gate checks modified regions before writes reach disk. The full layer list lives in the <a href="/notes/inside-castor-sandbox/">sandbox note</a>.</p>
@@ -159,7 +166,7 @@ export const NOTES: Note[] = [
   <li><strong>${TOOL_READ_SHARE}%</strong> were file reads and targeted code searches.</li>
   <li><strong>${LEDGER.reasoningSharePct}%</strong> of output tokens went to explicit model reasoning before emitting final patches or answers.</li>
 </ul>
-<p>Every tool call appends a short result to a shared multi-turn prompt whose base (system prompt, tool schemas, project map, and opened files) remains byte-identical turn after turn. Out of ${LEDGER.promptTokensDisplay} prompt tokens, <strong>${LEDGER.cachedTokensDisplay} (${LEDGER.cacheHitPct}% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>${fmt(LEDGER.ingestionTps)} tok/s</strong>. On the v2.1.0 stack, cached prefill turns in <strong>${CANONICAL_STACK.cachedPrefill.ttft} TTFT at ${CANONICAL_STACK.cachedPrefill.tps} tok/s</strong> under streaming bounded salvage.</p>
+<p>Every tool call appends a short result to a shared multi-turn prompt whose base (system prompt, tool schemas, project map, and opened files) remains byte-identical turn after turn. Out of ${LEDGER.promptTokensDisplay} prompt tokens, <strong>${LEDGER.cachedTokensDisplay} (${LEDGER.cacheHitPct}% of cache-eligible tokens)</strong> were served directly as engine-reported KV cache hits, yielding an effective ingestion rate of <strong>${fmt(LEDGER.ingestionTps)} tok/s</strong>. On the v${SITE.version} stack, cached prefill turns in <strong>${CANONICAL_STACK.cachedPrefill.ttft} TTFT at ${CANONICAL_STACK.cachedPrefill.tps} tok/s</strong> under streaming bounded salvage.</p>
 
 <h2>Why naive prompts break prefix reuse</h2>
 <p>Even small formatting mistakes destroy prefix caching. Injecting a changing wall-clock timestamp at the top of a system prompt, reordering tool definitions dynamically, or summarizing older messages early invalidates every downstream KV block. Keeping immutable system instructions and workspace structure pinned at the start of the conversation lets vLLM PagedAttention and SGLang RadixAttention skip redundant matrix multiplications across turns.</p>
@@ -558,10 +565,10 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     date: '2026-12-14',
     dateLabel: '14 December 2026',
     summary:
-      'At $0.365 per 1M blended tokens, a single-3090 build breaks even near 715M tokens a month. The arithmetic, with every input stated.',
+      `At $${BLENDED_CLOUD_LABEL} per 1M blended tokens, a single-3090 build breaks even near ${BREAKEVEN_3090_M}M tokens a month. The arithmetic, with every input stated.`,
     reading: '7 min',
     body: `
-<p><strong>A single-RTX-3090 build pays for itself at roughly 715 million tokens a month at current list prices. A 48 GB team node needs about 1.8 billion. An 80 GB server needs about 3.2 billion. Below those volumes the API is cheaper, and pretending otherwise is how self-hosting projects get cancelled in month four.</strong></p>
+<p><strong>A single-RTX-3090 build pays for itself at roughly ${BREAKEVEN_3090_M} million tokens a month at current list prices. A 48 GB team node needs about ${Number(BREAKEVEN_48_B).toFixed(1)} billion. An 80 GB server needs about ${Number(BREAKEVEN_80_B).toFixed(1)} billion. Below those volumes the API is cheaper, and pretending otherwise is how self-hosting projects get cancelled in month four.</strong></p>
 
 <h2>The formula</h2>
 <pre><code>break-even tokens/month = (capex/36 + energy + ops) / blended cloud rate</code></pre>
@@ -591,7 +598,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     <tr><td>Energy (300 h)</td><td>$14</td><td>$19</td><td>$22</td></tr>
     <tr><td>Ops</td><td>$150</td><td>$225</td><td>$300</td></tr>
     <tr><td><strong>Monthly floor</strong></td><td><strong>$261</strong></td><td><strong>$661</strong></td><td><strong>$1,155</strong></td></tr>
-    <tr><td><strong>Break-even at $${((LEDGER.cloudCounterfactualUsd / LEDGER.totalTokens) * 1e6).toFixed(3)}/1M</strong></td><td><strong>~715M tokens</strong></td><td><strong>~1.81B tokens</strong></td><td><strong>~3.17B tokens</strong></td></tr>
+    <tr><td><strong>Break-even at $${((LEDGER.cloudCounterfactualUsd / LEDGER.totalTokens) * 1e6).toFixed(3)}/1M</strong></td><td><strong>~${BREAKEVEN_3090_M}M tokens</strong></td><td><strong>~${BREAKEVEN_48_B}B tokens</strong></td><td><strong>~${BREAKEVEN_80_B}B tokens</strong></td></tr>
   </tbody>
 </table>
 </div>

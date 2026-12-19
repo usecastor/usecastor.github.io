@@ -12,7 +12,16 @@ const root = path.dirname(fileURLToPath(import.meta.url));
  * calculator page reads its constants from ledger.json, so it moves with it.
  * /install/ is not ledger-driven; it resolves through the git source mapping
  * in lastmodFor below. */
-const LEDGER_PAGES = new Set(['/', '/proof/', '/deployments/', '/pricing/', '/calculator/']);
+const LEDGER_PAGES = new Set([
+  '/',
+  '/proof/',
+  '/deployments/',
+  '/pricing/',
+  '/calculator/',
+  '/about/',
+  '/services/hybrid/',
+  '/notes/',
+]);
 
 const ledgerPath = path.join(root, 'src', 'data', 'ledger.json');
 const ledgerUpdated = /** @type {{ updated?: string }} */ (
@@ -95,7 +104,13 @@ function lastmodFor(url) {
   if (LEDGER_PAGES.has(pathname)) return ledgerUpdated;
   const noteMatch = pathname.match(/^\/notes\/([^/]+)\/$/);
   if (noteMatch) {
-    return noteLastmod.get(noteMatch[1]) ?? gitLastmod(sourceFileFor(pathname));
+    // Note pages interpolate live ledger figures into titles, summaries and
+    // bodies, so their effective lastmod is the newer of the note date and
+    // the ledger update.
+    const base = noteLastmod.get(noteMatch[1]) ?? gitLastmod(sourceFileFor(pathname));
+    if (!base) return ledgerUpdated;
+    if (!ledgerUpdated) return base;
+    return base > ledgerUpdated ? base : ledgerUpdated;
   }
   return gitLastmod(sourceFileFor(pathname));
 }

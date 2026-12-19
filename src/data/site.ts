@@ -9,7 +9,12 @@
 
 import ledgerData from './ledger.json';
 
+/** Product version synced from the sibling Castor checkout by sync-ledger.mjs. */
+export const PRODUCT_VERSION =
+  (ledgerData as { productVersion?: string }).productVersion ?? '2.1.11';
+
 export const SITE = {
+  version: PRODUCT_VERSION,
   /** Product name — the runtime people install. Never used alone as the company entity. */
   name: 'Castor',
   /**
@@ -257,6 +262,7 @@ export const CANONICAL_STACK = {
  */
 export const REPO_BENCHMARKS = [
   {
+    measuredAt: '2026-12-05',
     suite: 'DeepSWE v1.1',
     harness: 'Alibaba launch figures',
     detail: '113 contamination-free tasks across 91 repos (Rust, Python, TS, Go, JS)',
@@ -270,6 +276,7 @@ export const REPO_BENCHMARKS = [
     ],
   },
   {
+    measuredAt: '2026-12-05',
     suite: 'NL2Repo',
     harness: 'Alibaba launch figures',
     detail: 'Natural language → multi-file repository implementation and bug fixes',
@@ -283,6 +290,7 @@ export const REPO_BENCHMARKS = [
     ],
   },
   {
+    measuredAt: '2026-12-05',
     suite: 'APEX-Agents v1.1',
     harness: 'Independent',
     detail: 'Agentic multi-step task suite',
@@ -299,6 +307,7 @@ export const REPO_BENCHMARKS = [
  * to a cloud architect, and Castor alone on the local model.
  */
 export const SWE_REBENCH = {
+  measuredAt: '2026-12-17',
   suite: 'SWE-rebench 2026_03',
   harness: 'nebius/SWE-rebench-leaderboard',
   subset: '10-task stratified subset',
@@ -492,7 +501,7 @@ export const CLAIMS = [
     claim: `castor-delegation: ${SWE_REBENCH.delegation.castorScore}/10 on ${SWE_REBENCH.suite}, matching ${SWE_REBENCH.delegation.baseline} with ${SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens`,
     source: `${SWE_REBENCH.harness}, ${SWE_REBENCH.subset}, seed ${SWE_REBENCH.seed}`,
     method: `castor-local scores ${SWE_REBENCH.local.castorScore}/10 vs ${SWE_REBENCH.local.baselineScore}/10 for ${SWE_REBENCH.local.baseline} on the identical local model, with ${SWE_REBENCH.local.localPromptTokens.reductionPct}% fewer local prompt tokens. ${SWE_REBENCH.delegation.localSharePct}% of total prompt volume executed locally (${SWE_REBENCH.delegation.localPromptVolume} local prompt tokens at a ${SWE_REBENCH.delegation.localPrefixCacheHitPct}% prefix-cache hit rate).`,
-    measuredAt: SITE.updated,
+    measuredAt: SWE_REBENCH.measuredAt,
     confidence: 'Measured locally',
   },
   {
@@ -500,7 +509,7 @@ export const CLAIMS = [
     claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[0].qwen4}% on DeepSWE v1.1 (Alibaba launch figure)`,
     source: 'Alibaba launch figures',
     method: '113 contamination-free tasks across 91 repos (Rust, Python, TS, Go, JS)',
-    measuredAt: SITE.updated,
+    measuredAt: REPO_BENCHMARKS[0].measuredAt,
     confidence: 'Launch figure',
   },
   {
@@ -508,14 +517,14 @@ export const CLAIMS = [
     claim: `Qwen4-35B-A3B: ${REPO_BENCHMARKS[1].qwen4}% on NL2Repo (Alibaba launch figure), above Claude Opus 4.6 (${REPO_BENCHMARKS[1].comparators[0].score}%)`,
     source: 'Alibaba launch figures',
     method: 'Natural language → multi-file repository implementation and bug fixes',
-    measuredAt: SITE.updated,
+    measuredAt: REPO_BENCHMARKS[1].measuredAt,
     confidence: 'Launch figure',
   },
   {
     id: 'cost',
     claim: `$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} cloud list price vs $${LEDGER.electricityUsd.toFixed(2)} local electricity`,
     source: 'castor stats',
-    method: 'Claude Sonnet 5 list ($2.00 in / $0.20 cache read / $2.50 5-min cache write / $10.00 out), session wall clock at 250 W × $0.18/kWh',
+    method: `${COUNTERFACTUAL_TIERS[0]?.model ?? 'Claude Sonnet 5'} list ($${COUNTERFACTUAL_TIERS[0]?.inPerMillion.toFixed(2)} in / $${COUNTERFACTUAL_TIERS[0]?.readPerMillion.toFixed(2)} cache read / $${COUNTERFACTUAL_TIERS[0]?.writePerMillion.toFixed(2)} 5-min cache write / $${COUNTERFACTUAL_TIERS[0]?.outPerMillion.toFixed(2)} out), session wall clock at ${LEDGER.powerWatts} W x $${LEDGER.electricityRateUsdPerKwh}/kWh`,
     measuredAt: SITE.updated,
     confidence: 'Derived; assumptions published',
   },
@@ -528,7 +537,7 @@ export const FAQ = [
   },
   {
     q: 'What hardware do I need?',
-    a: 'For a single developer workstation, 24 GB of VRAM is enough: Qwen4-35B-A3B at ATX-24GB-4.6bpw with an engram-q8_0 PLE sidecar uses 21.21 GiB on an RTX 3090 with a 500,224-token (500K daily) context on llamAmpere. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during our Deployment Review.',
+    a: `For a single developer workstation, 24 GB of VRAM is enough: ${CANONICAL_STACK.model} at ${CANONICAL_STACK.quant} with an engram-q8_0 PLE sidecar uses ${CANONICAL_STACK.vram} on an RTX 3090 with a ${CANONICAL_STACK.dailyContext}-token (${CANONICAL_STACK.dailyContextLabel}) context on ${CANONICAL_STACK.engine}. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during our Deployment Review.`,
   },
   {
     q: 'Which agents work today?',
@@ -536,7 +545,7 @@ export const FAQ = [
   },
   {
     q: 'How does local quality compare to frontier models?',
-    a: 'Qwen4-35B-A3B holds 103.3–175.9 tok/s across 14K–209K context with 3,185 tok/s prefill at 92K, and passes 4/4 needle recall with 100% valid tool JSON, which is good enough for the execution loop while frontier models keep high-level planning in hybrid mode.',
+    a: `${CANONICAL_STACK.model} holds ${CANONICAL_STACK.throughput[3].tps}-${CANONICAL_STACK.throughput[2].tps} tok/s across ${CANONICAL_STACK.throughput[0].ctx}-${CANONICAL_STACK.throughput[3].ctx} context with ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill at ${CANONICAL_STACK.prefill.at}, and passes ${CANONICAL_STACK.multiNeedle.score} needle recall with ${CANONICAL_STACK.toolJson}, which is good enough for the execution loop while frontier models keep high-level planning in hybrid mode.`,
   },
   {
     q: 'What does sovereign mean here?',

@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -139,7 +140,7 @@ function medianSorted(sorted) {
   return percentileSorted(sorted, 0.5);
 }
 
-function buildV2EngineCohort() {
+function buildV2EngineCohort(stats) {
   const sessionsDir = path.join(os.homedir(), '.castor', 'sessions');
   let dirEntries = [];
   try {
@@ -214,31 +215,68 @@ function buildV2EngineCohort() {
     }
   }
 
-  if (agg.sessions === 0) return null;
+  const scanCohort =
+    agg.sessions === 0
+      ? null
+      : (() => {
+          decodeRates.sort((a, b) => a - b);
+          ttfts.sort((a, b) => a - b);
+          return {
+            cutoff: V2_ENGINE_CUTOFF,
+            engine: 'llamAmpere (engine-timed; internal benchmark cohort)',
+            sessions: agg.sessions,
+            turns: agg.turns,
+            totalTokens: agg.promptTokens + agg.completionTokens,
+            promptTokens: agg.promptTokens,
+            cachedTokens: agg.cachedTokens,
+            cacheHitPct: Number(((agg.cachedTokens / Math.max(1, agg.promptTokens)) * 100).toFixed(1)),
+            completionTokens: agg.completionTokens,
+            reasoningSharePct: Number(((agg.reasoningTokens / Math.max(1, agg.completionTokens)) * 100).toFixed(1)),
+            decodeTps: Number((agg.engineDecodeTokens / (agg.engineDecodeMs / 1000)).toFixed(1)),
+            prefillTps: Math.round(agg.enginePromptTokens / (agg.enginePromptMs / 1000)),
+            ingestionTps: Math.round(agg.promptTokens / (agg.enginePromptMs / 1000)),
+            p95DecodeTps: decodeRates.length
+              ? Number(percentileSorted(decodeRates, 0.95).toFixed(1))
+              : null,
+            peakDecodeTps: decodeRates.length ? Number(decodeRates[decodeRates.length - 1].toFixed(1)) : null,
+            decodeSampleTurns: decodeRates.length,
+            medianTtftMs: ttfts.length ? Number(medianSorted(ttfts).toFixed(1)) : null,
+          };
+        })();
 
-  decodeRates.sort((a, b) => a - b);
-  ttfts.sort((a, b) => a - b);
-
+  // stats.json's `v2_cohort` is what `castor stats` prints and includes the
+  // archived baseline; prefer it for the headline cohort figures so the site
+  // reconciles with `castor stats` exactly. The session-event scan supplies
+  // the fields stats.json does not publish.
+  const sc = stats?.v2_cohort;
+  if (!sc) return scanCohort;
+  const totalTokens = sc.tokens ?? scanCohort?.totalTokens ?? 0;
+  const promptTokens = sc.prompt_tokens ?? scanCohort?.promptTokens ?? 0;
+  const cachedTokens = sc.cached_tokens ?? scanCohort?.cachedTokens ?? 0;
+  const completionTokens =
+    scanCohort && scanCohort.sessions === (sc.sessions ?? 0)
+      ? scanCohort.completionTokens
+      : Math.max(0, totalTokens - promptTokens);
   return {
     cutoff: V2_ENGINE_CUTOFF,
     engine: 'llamAmpere (engine-timed; internal benchmark cohort)',
-    sessions: agg.sessions,
-    turns: agg.turns,
-    totalTokens: agg.promptTokens + agg.completionTokens,
-    promptTokens: agg.promptTokens,
-    cachedTokens: agg.cachedTokens,
-    cacheHitPct: Number(((agg.cachedTokens / Math.max(1, agg.promptTokens)) * 100).toFixed(1)),
-    completionTokens: agg.completionTokens,
-    reasoningSharePct: Number(((agg.reasoningTokens / Math.max(1, agg.completionTokens)) * 100).toFixed(1)),
-    decodeTps: Number((agg.engineDecodeTokens / (agg.engineDecodeMs / 1000)).toFixed(1)),
-    prefillTps: Math.round(agg.enginePromptTokens / (agg.enginePromptMs / 1000)),
-    ingestionTps: Math.round(agg.promptTokens / (agg.enginePromptMs / 1000)),
-    p95DecodeTps: decodeRates.length
-      ? Number(percentileSorted(decodeRates, 0.95).toFixed(1))
-      : null,
-    peakDecodeTps: decodeRates.length ? Number(decodeRates[decodeRates.length - 1].toFixed(1)) : null,
-    decodeSampleTurns: decodeRates.length,
-    medianTtftMs: ttfts.length ? Number(medianSorted(ttfts).toFixed(1)) : null,
+    sessions: sc.sessions ?? scanCohort?.sessions ?? 0,
+    turns: sc.turns ?? scanCohort?.turns ?? 0,
+    totalTokens,
+    promptTokens,
+    cachedTokens,
+    cacheHitPct:
+      sc.cache_hit_pct ??
+      Number(((cachedTokens / Math.max(1, promptTokens)) * 100).toFixed(1)),
+    completionTokens,
+    reasoningSharePct: scanCohort?.reasoningSharePct ?? 0,
+    decodeTps: sc.decode_tps ?? scanCohort?.decodeTps ?? 0,
+    prefillTps: Math.round(sc.prefill_tps ?? scanCohort?.prefillTps ?? 0),
+    ingestionTps: Math.round(sc.effective_prefill_tps ?? scanCohort?.ingestionTps ?? 0),
+    p95DecodeTps: sc.decode_p95_tps ?? scanCohort?.p95DecodeTps ?? null,
+    peakDecodeTps: sc.decode_peak_tps ?? scanCohort?.peakDecodeTps ?? null,
+    decodeSampleTurns: scanCohort?.decodeSampleTurns ?? 0,
+    medianTtftMs: sc.median_ttft_ms ?? scanCohort?.medianTtftMs ?? null,
   };
 }
 
@@ -526,6 +564,8 @@ function buildFromLocalTelemetry() {
     decodeTps,
     prefillTps,
     ingestionTps,
+    cacheReadTokens,
+    cacheWriteTokens,
     cloudCounterfactualUsd,
     electricityUsd,
     electricityKwh,
@@ -546,14 +586,51 @@ function buildFromLocalTelemetry() {
     updated: new Date(lastMs).toISOString().slice(0, 10),
     updatedLabel: formatFullDateLabel(lastMs),
     source: '~/.castor/telemetry (disk ledger + archived baseline)',
+    productVersion: readProductVersion(),
     ledger,
-    v2EngineCohort: buildV2EngineCohort(),
+    v2EngineCohort: buildV2EngineCohort(stats),
     counterfactualTiers,
     toolDistribution,
   };
 
   payload.sha256 = crypto.createHash('sha256').update(JSON.stringify(ledger)).digest('hex').slice(0, 16);
   return payload;
+}
+
+/** Product version: read the sibling Castor checkout when present locally,
+ * otherwise preserve the committed value (CI only checks out this repo). */
+function readProductVersion() {
+  const prev = readJsonIfExists(outPath);
+  const fallback = prev?.productVersion || '2.1.11';
+  const cargoPath = path.resolve(repoRoot, '..', 'castor', 'Cargo.toml');
+  try {
+    if (fs.existsSync(cargoPath)) {
+      const m = fs.readFileSync(cargoPath, 'utf8').match(/^\s*version\s*=\s*"([^"]+)"/m);
+      if (m) return m[1];
+    }
+  } catch (err) {
+    console.warn(`[sync:ledger] Could not read product version: ${err.message}`);
+  }
+  return fallback;
+}
+
+/** Regenerate the OG card from ledger.json when Pillow is available locally.
+ * The PNG and its sidecar metadata are committed; CI validates the sidecar. */
+function regenerateOgCard() {
+  const script = path.join(repoRoot, 'scripts', 'og-card.py');
+  if (!fs.existsSync(script)) return;
+  for (const bin of ['python', 'python3']) {
+    try {
+      execFileSync(bin, [script], { cwd: repoRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+      console.log('[sync:ledger] Regenerated public/assets/og-card.png from ledger.json');
+      return;
+    } catch (err) {
+      if (err?.code !== 'ENOENT') {
+        console.warn(`[sync:ledger] OG card generation skipped (${bin}): ${err.message.split('\n')[0]}`);
+        return;
+      }
+    }
+  }
 }
 
 function main() {
@@ -567,6 +644,7 @@ function main() {
     }
     fs.writeFileSync(outPath, JSON.stringify(custom, null, 2) + '\n', 'utf8');
     console.log(`[sync:ledger] Wrote custom ledger to ${outPath}`);
+    regenerateOgCard();
     return;
   }
 
@@ -576,6 +654,7 @@ function main() {
     console.log(
       `[sync:ledger] Synced ${synced.ledger.days}-day ledger (${synced.ledger.totalTokensDisplay} tokens, ${synced.ledger.turns} turns, ${synced.ledger.decodeTps} tok/s) -> ${path.relative(repoRoot, outPath)}`,
     );
+    regenerateOgCard();
     return;
   }
 

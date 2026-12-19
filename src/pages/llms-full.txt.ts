@@ -13,7 +13,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('Castor is an agent runtime written in Rust. It exposes three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease, including `castor_task(action="wait")`), and `castor_server` (engine lifecycle). The coworker loop exposes ten tools: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute, finish. Filesystem, shell, AST, and web tools are internal to the worker loop. Every completion is a receipt: a deterministic workspace diff plus command-completion records. Headless operation runs through `castor run`; `castor gc` reclaims state. Session hygiene: `reasoning_effort="high"` with KV-warm sessions keeps prefix-cache hit rates high.');
   lines.push('');
-  lines.push('Architecture at v2.1.0: an OpenAI-compatible wire contract (llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server) for local serving on a single 24 GB GPU, a flat `config.json` parsed with `deny_unknown_fields` plus per-request `extra_body`, native Windows and POSIX support (zero WSL), a FIFO `TaskGate` (`N=1` default), Job Object / POSIX process-tree kill with a 2s drain, refusal of `nohup` / `setsid` / `disown` escapes, and streaming bounded salvage (KV-invariant). State lives under `~/.castor`.');
+  lines.push('Architecture at v' + SITE.version + ': an OpenAI-compatible wire contract (llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server) for local serving on a single 24 GB GPU, a flat `config.json` parsed with `deny_unknown_fields` plus per-request `extra_body`, native Windows and POSIX support (zero WSL), a FIFO `TaskGate` (`N=1` default), Job Object / POSIX process-tree kill with a 2s drain, refusal of `nohup` / `setsid` / `disown` escapes, and streaming bounded salvage (KV-invariant). State lives under `~/.castor`.');
   lines.push('');
   lines.push(`## 2. Ledger (${LEDGER.days} days)`);
   lines.push('');
@@ -30,7 +30,7 @@ export const GET: APIRoute = () => {
   lines.push(`- Local electricity: $${LEDGER.electricityUsd.toFixed(2)} (${LEDGER.electricityKwh} kWh @ $${LEDGER.electricityRateUsdPerKwh}/kWh, ${LEDGER.powerWatts} W, session wall clock)`);
   lines.push(`- Net: $${LEDGER.netSavingsUsd.toFixed(2)} (${LEDGER.netSavingsPct}%)`);
   lines.push(`- Marginal cost: $${LEDGER.cloudPerMillionUsd.toFixed(3)}/1M cloud vs $${LEDGER.localPerMillionUsd.toFixed(4)}/1M local (${LEDGER.localMultiple}x lower)`);
-  lines.push('- Offload savings ladder (same workload, three Dec 2026 API tiers):');
+  lines.push(`- Offload savings ladder (same workload, three Dec 2026 API tiers; updated ${SITE.updatedLabel}):`);
   for (const t of COUNTERFACTUAL_TIERS) {
     lines.push(`  - ${t.name} (${t.model}): $${t.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} — $${t.inPerMillion.toFixed(2)}/$${t.readPerMillion.toFixed(2)}/$${t.writePerMillion.toFixed(2)}/$${t.outPerMillion.toFixed(2)} per 1M in/read/write/out`);
   }
@@ -53,7 +53,7 @@ export const GET: APIRoute = () => {
     lines.push(`- ${row.model} (${row.benchmark}): ${row.score.toFixed(1)}% at $${row.cost.toFixed(2)}/test`);
   }
   lines.push('');
-  lines.push(`${CANONICAL_STACK.model} on ${CANONICAL_STACK.engine} (measured, ${SITE.updatedLabel}):`);
+  lines.push(`${CANONICAL_STACK.model} on ${CANONICAL_STACK.engine} (measured, ${CANONICAL_STACK.measuredAtLabel}):`);
   for (const row of CANONICAL_STACK.throughput) {
     lines.push(`- Decode @ ${row.ctx}: ${row.tps} tok/s`);
   }

@@ -111,6 +111,6 @@ using the `wrangler.jsonc` static-assets config (custom domain `usecastor.dev`,
 - The contact form does not post to a server. It builds a `mailto:` draft in the
   visitor's client, so there is no stored form data and no backend to maintain.
 - The calculator includes GPU amortisation, power, and a cache-aware cloud
-  counterfactual. It defaults to Sonnet 5.5, not the most expensive model.
+  counterfactual. It defaults to the peer-coding tier (Claude Sonnet 5 / GPT-6.2-Sol), not the most expensive model.
 - The deployment finder filters a curated list; it does not invent a recipe. If
   no recipe matches, it says so and offers a review.

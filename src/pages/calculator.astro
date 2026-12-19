@@ -7,6 +7,18 @@ const cacheHitPct = V2_ENGINE_COHORT?.cacheHitPct ?? LEDGER.cacheHitPct;
 const cohortLabel = V2_ENGINE_COHORT
   ? `${V2_ENGINE_COHORT.sessions} certified v2 sessions`
   : 'the cumulative ledger';
+const promptSharePct = (
+  (V2_ENGINE_COHORT
+    ? V2_ENGINE_COHORT.promptTokens / Math.max(1, V2_ENGINE_COHORT.totalTokens)
+    : LEDGER.promptTokens / Math.max(1, LEDGER.totalTokens)) * 100
+).toFixed(1);
+const writeSharePct = (
+  ((typeof (LEDGER as { cacheWriteTokens?: number }).cacheWriteTokens === 'number'
+    ? (LEDGER as { cacheWriteTokens: number }).cacheWriteTokens /
+      Math.max(1, LEDGER.promptTokens - LEDGER.cachedTokens)
+    : 0.1) *
+    100)
+).toFixed(1);
 ---
 
 <Layout
@@ -53,8 +65,8 @@ const cohortLabel = V2_ENGINE_COHORT
         <div class="stack">
           <h3>Workload shape</h3>
           <p class="small muted">
-            {cohortLabel}: 98.2% of tokens are prompt tokens, {cacheHitPct}% land in the KV cache,
-            and 10% of the uncached prompt is billed as a 5-minute-TTL cache write. Completion
+            {cohortLabel}: {promptSharePct}% of tokens are prompt tokens, {cacheHitPct}% land in the KV cache,
+            and {writeSharePct}% of the uncached prompt is billed as a 5-minute-TTL cache write. Completion
             tokens are the remainder. This is the split agent coding sessions actually produce.
           </p>
 

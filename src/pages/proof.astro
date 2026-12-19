@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
 import LedgerTabs from '../components/LedgerTabs.astro';
-import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, QWEN_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, SWE_REBENCH, CLAIMS } from '../data/site';
+import { LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, QWEN_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, SWE_REBENCH, CLAIMS, COUNTERFACTUAL_TIERS } from '../data/site';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 const v2 = V2_ENGINE_COHORT;
@@ -101,8 +101,8 @@ const stats = [
             </table>
           </div>
           <p class="small muted">
-            Claude Sonnet 5 list rates ($2.00/M in, $0.20/M cache read, $2.50/M cache write,
-            $10.00/M out) at a {LEDGER.powerWatts} W session basis, ${LEDGER.electricityRateUsdPerKwh}/kWh.
+            Cloud list rates (${COUNTERFACTUAL_TIERS[0]?.inPerMillion.toFixed(2)}/M in, ${COUNTERFACTUAL_TIERS[0]?.readPerMillion.toFixed(2)}/M cache read, ${COUNTERFACTUAL_TIERS[0]?.writePerMillion.toFixed(2)}/M cache write,
+            ${COUNTERFACTUAL_TIERS[0]?.outPerMillion.toFixed(2)}/M out) at a {LEDGER.powerWatts} W session basis, ${LEDGER.electricityRateUsdPerKwh}/kWh.
           </p>
         </div>
         <div class="instrument">
@@ -216,7 +216,7 @@ const stats = [
               </tbody>
             </table>
           </div>
-          <p class="small muted mt-1">Engine-reported, {SITE.updatedLabel}. Streaming bounded salvage (KV-invariant).</p>
+          <p class="small muted mt-1">Engine-reported, {CANONICAL_STACK.measuredAtLabel}. Streaming bounded salvage (KV-invariant).</p>
         </div>
         <div>
           <h3>One wire contract, every backend</h3>
