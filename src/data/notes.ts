@@ -1,4 +1,4 @@
-import { SITE, LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, TOOL_DISTRIBUTION, SWE_REBENCH } from './site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, TOOL_DISTRIBUTION, SWE_REBENCH, GLIMMER_VS_QWEN4_H2H } from './site';
 
 export type NoteCategory = 'Economics' | 'Security' | 'Architecture' | 'Inference' | 'Benchmarks';
 
@@ -754,6 +754,90 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>Every figure above comes from the same ${LEDGER.days}-day production ledger that backs the rest of this site; the method is published on <a href="/proof/">/proof/</a>, and the prefix-cache mechanics behind the reuse numbers are in <a href="/notes/prefix-caching-multiplier/">why KV cache, not model size, decides your token bill</a>.</p>
 `,
   },
+  {
+    slug: 'glimmer-1-5-vs-qwen4-rtx-3090',
+    title: `${GLIMMER_VS_QWEN4_H2H.glimmer.model} vs ${GLIMMER_VS_QWEN4_H2H.qwen4.model} on ${GLIMMER_VS_QWEN4_H2H.gpu}: ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} vs ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal}`,
+    category: 'Benchmarks',
+    date: '2026-12-20',
+    dateLabel: '20 December 2026',
+    summary: `${GLIMMER_VS_QWEN4_H2H.glimmer.model} passed ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} hidden tests in ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s. ${GLIMMER_VS_QWEN4_H2H.qwen4.model} passed ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal} in ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds}s. One controlled run (${GLIMMER_VS_QWEN4_H2H.runs}) on a single ${GLIMMER_VS_QWEN4_H2H.gpu}, inside Castor.`,
+    reading: '2 min',
+    body: `
+<p><strong>${GLIMMER_VS_QWEN4_H2H.glimmer.model} passed ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} hidden tests (${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPct}%) in ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s, and ${GLIMMER_VS_QWEN4_H2H.qwen4.model} passed ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal} (${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPct}%) in ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds}s. Both ran inside Castor on a single ${GLIMMER_VS_QWEN4_H2H.gpu}. The run below records what each model got wrong. It is not a ranking of the two models in general.</strong></p>
+
+<h2>Setup</h2>
+<p>One ${GLIMMER_VS_QWEN4_H2H.gpu} at a ${GLIMMER_VS_QWEN4_H2H.powerCapWatts} W cap, ${GLIMMER_VS_QWEN4_H2H.os}, Castor v${GLIMMER_VS_QWEN4_H2H.castorVersion} with <code>reasoning_effort: "${GLIMMER_VS_QWEN4_H2H.reasoningEffort}"</code>. The harness used a ${GLIMMER_VS_QWEN4_H2H.isolation}. Sampling was ${GLIMMER_VS_QWEN4_H2H.samplingNote}. The Qwen4 run below uses ${GLIMMER_VS_QWEN4_H2H.qwen4.engine} ${GLIMMER_VS_QWEN4_H2H.qwen4.engineVersion}. It is not the canonical llamAmpere stack used for the production ledger.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th></th><th>${GLIMMER_VS_QWEN4_H2H.glimmer.model}</th><th>${GLIMMER_VS_QWEN4_H2H.qwen4.model}</th></tr></thead>
+  <tbody>
+    <tr><td>Weights</td><td>${GLIMMER_VS_QWEN4_H2H.glimmer.params}</td><td>${GLIMMER_VS_QWEN4_H2H.qwen4.params}</td></tr>
+    <tr><td>Quantisation</td><td>${GLIMMER_VS_QWEN4_H2H.glimmer.quant}</td><td>${GLIMMER_VS_QWEN4_H2H.qwen4.quant}</td></tr>
+    <tr><td>Engine</td><td>${GLIMMER_VS_QWEN4_H2H.glimmer.engine} ${GLIMMER_VS_QWEN4_H2H.glimmer.engineVersion}</td><td>${GLIMMER_VS_QWEN4_H2H.qwen4.engine} ${GLIMMER_VS_QWEN4_H2H.qwen4.engineVersion}</td></tr>
+    <tr><td>Context</td><td>${fmt(GLIMMER_VS_QWEN4_H2H.glimmer.context)}</td><td>${fmt(GLIMMER_VS_QWEN4_H2H.qwen4.context)}</td></tr>
+    <tr><td>KV cache</td><td>${GLIMMER_VS_QWEN4_H2H.glimmer.kv}</td><td>${GLIMMER_VS_QWEN4_H2H.qwen4.kv}</td></tr>
+    <tr><td>Sampling</td><td>T=${GLIMMER_VS_QWEN4_H2H.glimmer.sampling.temperature} / top_p=${GLIMMER_VS_QWEN4_H2H.glimmer.sampling.topP} / top_k=${GLIMMER_VS_QWEN4_H2H.glimmer.sampling.topK} / min_p=${GLIMMER_VS_QWEN4_H2H.glimmer.sampling.minP}</td><td>T=${GLIMMER_VS_QWEN4_H2H.qwen4.sampling.temperature} / top_p=${GLIMMER_VS_QWEN4_H2H.qwen4.sampling.topP} / top_k=${GLIMMER_VS_QWEN4_H2H.qwen4.sampling.topK} / min_p=${GLIMMER_VS_QWEN4_H2H.qwen4.sampling.minP}</td></tr>
+  </tbody>
+</table>
+</div>
+<p>An exploratory first run showed the same direction. The numbers below come from the controlled rerun after we tightened workspace isolation.</p>
+
+<h2>Tasks</h2>
+<p>Two tasks with hidden tests. Task 1: ${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[0].name}, ${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[0].hiddenTests} hidden tests. Task 2: ${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[1].name}, ${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[1].hiddenTests} hidden tests. Each model ran both tasks on the same harness.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Task</th><th>Model</th><th class="num">Passed</th><th class="num">Time</th><th class="num">Turns</th><th class="num">Tool errors</th></tr></thead>
+  <tbody>
+    <tr><td>${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[0].name}</td><td>${GLIMMER_VS_QWEN4_H2H.glimmer.model}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[0].passed}/${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[0].hiddenTests}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[0].seconds}s</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[0].turns}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[0].toolErrors}/${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[0].toolCalls}</td></tr>
+    <tr><td>${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[0].name}</td><td>${GLIMMER_VS_QWEN4_H2H.qwen4.model}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[0].passed}/${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[0].hiddenTests}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[0].seconds}s</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[0].turns}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[0].toolErrors}/${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[0].toolCalls}</td></tr>
+    <tr><td>${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[1].name}</td><td>${GLIMMER_VS_QWEN4_H2H.glimmer.model}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[1].passed}/${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[1].hiddenTests}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[1].seconds}s</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[1].turns}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[1].toolErrors}/${GLIMMER_VS_QWEN4_H2H.glimmer.tasks[1].toolCalls}</td></tr>
+    <tr><td>${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[1].name}</td><td>${GLIMMER_VS_QWEN4_H2H.qwen4.model}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[1].passed}/${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[1].hiddenTests}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[1].seconds}s</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[1].turns}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[1].toolErrors}/${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[1].toolCalls}</td></tr>
+  </tbody>
+</table>
+</div>
+<p>${GLIMMER_VS_QWEN4_H2H.qwen4.model} failed Task 2 on ${GLIMMER_VS_QWEN4_H2H.qwen4.tasks[1].failureDetail ?? ''}.</p>
+
+<h2>Combined</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Combined</th><th class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.model}</th><th class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.model}</th></tr></thead>
+  <tbody>
+    <tr><td>Hidden tests</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} (${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPct}%)</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal} (${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPct}%)</td></tr>
+    <tr><td>Wall clock</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds}s</td></tr>
+    <tr><td>Turns</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.combined.turns}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.combined.turns}</td></tr>
+    <tr><td>Tool errors</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.combined.toolErrors}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.toolCalls} (${GLIMMER_VS_QWEN4_H2H.glimmer.combined.toolErrorPct}%)</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.combined.toolErrors}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.toolCalls} (${GLIMMER_VS_QWEN4_H2H.qwen4.combined.toolErrorPct}%)</td></tr>
+    <tr><td>Prompt tokens</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.combined.promptTokensDisplay}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.combined.promptTokensDisplay}</td></tr>
+    <tr><td>Completion tokens</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.combined.completionTokensDisplay}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.combined.completionTokensDisplay}</td></tr>
+    <tr><td>Peak context</td><td class="num">${fmt(GLIMMER_VS_QWEN4_H2H.glimmer.combined.peakContext)}</td><td class="num">${fmt(GLIMMER_VS_QWEN4_H2H.qwen4.combined.peakContext)}</td></tr>
+    <tr><td>Median TTFT</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.combined.medianTtftMs} ms</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.combined.medianTtftMs} ms</td></tr>
+    <tr><td>Blind judge</td><td class="num">${GLIMMER_VS_QWEN4_H2H.glimmer.combined.blindJudgeScore}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.judgeScale}</td><td class="num">${GLIMMER_VS_QWEN4_H2H.qwen4.combined.blindJudgeScore}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.judgeScale}</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Throughput has two numbers here, and they answer different questions. Per-turn median decode: ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.medianPerTurnTps} tok/s for ${GLIMMER_VS_QWEN4_H2H.glimmer.model}, ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.medianPerTurnTps} tok/s for ${GLIMMER_VS_QWEN4_H2H.qwen4.model}. That describes a typical turn. Aggregate decode, token-weighted across the whole run: ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.aggregateDecodeTps} tok/s against ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.aggregateDecodeTps} tok/s. The aggregate weights long turns more heavily, so a run with many short turns can show a higher per-turn median and a lower aggregate at the same time.</p>
+<p>${GLIMMER_VS_QWEN4_H2H.glimmer.model} finished ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds - GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s sooner despite slower median TTFT (${GLIMMER_VS_QWEN4_H2H.glimmer.combined.medianTtftMs} ms vs ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.medianTtftMs} ms) and lower aggregate decode. The completion-token gap accounts for most of it. ${GLIMMER_VS_QWEN4_H2H.glimmer.model} generated ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.completionTokensDisplay} completion tokens against ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.completionTokensDisplay} for ${GLIMMER_VS_QWEN4_H2H.qwen4.model}, a ${(GLIMMER_VS_QWEN4_H2H.qwen4.combined.completionTokens / GLIMMER_VS_QWEN4_H2H.glimmer.combined.completionTokens).toFixed(2)}× gap, in ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.turns} turns against ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.turns}. ${GLIMMER_VS_QWEN4_H2H.glimmer.model} recorded ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.toolErrors} tool errors. ${GLIMMER_VS_QWEN4_H2H.qwen4.model} had ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.toolErrors}, and one ${GLIMMER_VS_QWEN4_H2H.qwen4.emptyReasoningStallSeconds ?? 0}s empty reasoning stall.</p>
+<p>An extra torture set, separate from the ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} hidden tests, gave ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.torture.pass} pass / ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.torture.fail} fail / ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.torture.timeout ?? 0} timeout for ${GLIMMER_VS_QWEN4_H2H.glimmer.model} (${GLIMMER_VS_QWEN4_H2H.glimmer.combined.torture.timeoutDetail ?? ''}), and ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.torture.pass} pass / ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.torture.fail} fail for ${GLIMMER_VS_QWEN4_H2H.qwen4.model} (${GLIMMER_VS_QWEN4_H2H.qwen4.combined.torture.detail ?? ''}).</p>
+
+<h2>What failed</h2>
+<p>${GLIMMER_VS_QWEN4_H2H.glimmer.model}:</p>
+<ul>
+  <li>${GLIMMER_VS_QWEN4_H2H.glimmer.defects[0]}</li>
+  <li>${GLIMMER_VS_QWEN4_H2H.glimmer.defects[1]}</li>
+</ul>
+<p>${GLIMMER_VS_QWEN4_H2H.qwen4.model}:</p>
+<ul>
+  <li>${GLIMMER_VS_QWEN4_H2H.qwen4.defects[0]}</li>
+  <li>${GLIMMER_VS_QWEN4_H2H.qwen4.defects[1]}</li>
+  <li>${GLIMMER_VS_QWEN4_H2H.qwen4.defects[2]}</li>
+  <li>${GLIMMER_VS_QWEN4_H2H.qwen4.defects[3]}</li>
+  <li>${GLIMMER_VS_QWEN4_H2H.qwen4.defects[4]}</li>
+</ul>
+<p>Neither model passed everything. The ${GLIMMER_VS_QWEN4_H2H.glimmer.model} defects are performance and atomicity. The ${GLIMMER_VS_QWEN4_H2H.qwen4.model} defects are correctness in the SSI and DAG logic.</p>
+
+<h2>Scope</h2>
+<p>This was a ${GLIMMER_VS_QWEN4_H2H.runs} controlled run on ${GLIMMER_VS_QWEN4_H2H.measuredAtLabel}, two tasks, one card. The sampling, quantisation, and KV settings differ per model by design, because each used its author-recommended settings. Treat the result as a datapoint on these two tasks, not a general ranking. The ledger and benchmark method live on <a href="/proof/">/proof/</a>. The run data and harness are at <a href="${GLIMMER_VS_QWEN4_H2H.sourceUrl}">${GLIMMER_VS_QWEN4_H2H.sourceUrl}</a>.</p>
+`,
+  },
 ];
 
 export function getNote(slug: string): Note | undefined {
@@ -863,6 +947,7 @@ export const CLUSTER_OF: Record<string, ClusterSlug> = {
   'air-gapped-reference-architecture': 'sovereign',
   'swe-rebench-hybrid-delegation': 'cost',
   'benchmarking-real-agent-workloads': 'engines',
+  'glimmer-1-5-vs-qwen4-rtx-3090': 'agents',
 };
 
 export const clusterOf = (slug: string): ClusterSlug => CLUSTER_OF[slug] ?? 'engines';

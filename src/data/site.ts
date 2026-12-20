@@ -330,6 +330,231 @@ export const SWE_REBENCH = {
   },
 } as const;
 
+/**
+ * Isolated 1:1 head-to-head: Muse Glimmer 1.5 30B against Qwen4-35B-A3B,
+ * both run inside Castor on a single RTX 3090. Controlled bench run, N=1,
+ * separate from the production ledger. The Qwen4 run here uses a Seppia
+ * configuration, not the canonical llamAmpere stack above.
+ */
+export interface H2HSampling {
+  temperature: number;
+  topP: number;
+  topK: number;
+  minP: number;
+}
+
+export interface H2HTask {
+  name: string;
+  hiddenTests: number;
+  passed: number;
+  seconds: number;
+  turns: number;
+  toolErrors: number;
+  toolCalls: number;
+  failureDetail?: string;
+}
+
+export interface H2HTorture {
+  pass: number;
+  fail: number;
+  timeout?: number;
+  timeoutDetail?: string;
+  detail?: string;
+}
+
+export interface H2HCombined {
+  hiddenPassed: number;
+  hiddenTotal: number;
+  hiddenPct: number;
+  seconds: number;
+  turns: number;
+  toolErrors: number;
+  toolCalls: number;
+  toolErrorPct: number;
+  promptTokens: number;
+  promptTokensDisplay: string;
+  completionTokens: number;
+  completionTokensDisplay: string;
+  peakContext: number;
+  /** Median decode rate per turn. */
+  medianPerTurnTps: number;
+  /** Token-weighted aggregate decode rate across the run. */
+  aggregateDecodeTps: number;
+  medianTtftMs: number;
+  blindJudgeScore: number;
+  judgeScale: number;
+  torture: H2HTorture;
+}
+
+export interface H2HModel {
+  model: string;
+  params: string;
+  quant: string;
+  engine: string;
+  engineVersion: string;
+  context: number;
+  kv: string;
+  sampling: H2HSampling;
+  tasks: H2HTask[];
+  combined: H2HCombined;
+  defects: string[];
+  emptyReasoningStallSeconds?: number;
+}
+
+export interface GlimmerVsQwen4H2H {
+  measuredAt: string;
+  measuredAtLabel: string;
+  castorVersion: string;
+  gpu: string;
+  powerCapWatts: number;
+  os: string;
+  reasoningEffort: string;
+  isolation: string;
+  samplingNote: string;
+  runs: string;
+  sourceUrl: string;
+  glimmer: H2HModel;
+  qwen4: H2HModel;
+}
+
+export const GLIMMER_VS_QWEN4_H2H: GlimmerVsQwen4H2H = {
+  measuredAt: '2026-12-20',
+  measuredAtLabel: '20 December 2026',
+  castorVersion: '2.1.11',
+  gpu: '1× RTX 3090 24 GB',
+  powerCapWatts: 262.5,
+  os: 'Windows 11',
+  reasoningEffort: 'high',
+  isolation: 'single isolated non-git workspace on disk at a time',
+  samplingNote: 'author-recommended sampling per model',
+  runs: 'N=1',
+  sourceUrl: 'https://github.com/ApatheticMioz/glimmer-turbo-win/tree/main/benchmarks/h2h-agentic',
+  glimmer: {
+    model: 'Muse Glimmer 1.5 30B',
+    params: '27.85B dense',
+    quant: 'Meta INT4-Q4_K + DFlash-2 INT4 + CPU vision',
+    engine: 'glimmer-turbo',
+    engineVersion: 'v0.3.1',
+    context: 524288,
+    kv: 'q8_0/q8_0',
+    sampling: { temperature: 1.0, topP: 0.95, topK: 64, minP: 0.0 },
+    tasks: [
+      {
+        name: 'SQLite DAG/lease scheduler',
+        hiddenTests: 27,
+        passed: 27,
+        seconds: 151,
+        turns: 19,
+        toolErrors: 0,
+        toolCalls: 25,
+      },
+      {
+        name: 'SSI MVCC KV store + WAL',
+        hiddenTests: 22,
+        passed: 22,
+        seconds: 261,
+        turns: 23,
+        toolErrors: 0,
+        toolCalls: 26,
+      },
+    ],
+    combined: {
+      hiddenPassed: 49,
+      hiddenTotal: 49,
+      hiddenPct: 100,
+      seconds: 412,
+      turns: 42,
+      toolErrors: 0,
+      toolCalls: 51,
+      toolErrorPct: 0.0,
+      promptTokens: 1620000,
+      promptTokensDisplay: '1.62M',
+      completionTokens: 68000,
+      completionTokensDisplay: '68.0K',
+      peakContext: 59385,
+      medianPerTurnTps: 326.1,
+      aggregateDecodeTps: 192.6,
+      medianTtftMs: 371,
+      blindJudgeScore: 7.2,
+      judgeScale: 10,
+      torture: {
+        pass: 16,
+        fail: 2,
+        timeout: 1,
+        timeoutDetail: 'O(C^3) perf timeout on 3,000 serial commits',
+      },
+    },
+    defects: [
+      'O(C^3) SSI commit scan',
+      'non-atomic `complete()`',
+    ],
+  },
+  qwen4: {
+    model: 'Qwen4-35B-A3B',
+    params: '35B MoE / ~3B active',
+    quant: 'UD-IQ4_XS + DFlash2 BF16 + mmproj-F16',
+    engine: 'Seppia',
+    engineVersion: 'v0.7.0',
+    context: 500224,
+    kv: 'seal2',
+    sampling: { temperature: 1.0, topP: 0.95, topK: 20, minP: 0.0 },
+    tasks: [
+      {
+        name: 'SQLite DAG/lease scheduler',
+        hiddenTests: 27,
+        passed: 27,
+        seconds: 155,
+        turns: 22,
+        toolErrors: 2,
+        toolCalls: 28,
+      },
+      {
+        name: 'SSI MVCC KV store + WAL',
+        hiddenTests: 22,
+        passed: 19,
+        seconds: 290,
+        turns: 43,
+        toolErrors: 3,
+        toolCalls: 44,
+        failureDetail: '3-tx read-only anomaly both orders + randomized oracle seed 12',
+      },
+    ],
+    combined: {
+      hiddenPassed: 46,
+      hiddenTotal: 49,
+      hiddenPct: 93.9,
+      seconds: 445,
+      turns: 65,
+      toolErrors: 5,
+      toolCalls: 72,
+      toolErrorPct: 6.9,
+      promptTokens: 4300000,
+      promptTokensDisplay: '4.30M',
+      completionTokens: 140900,
+      completionTokensDisplay: '140.9K',
+      peakContext: 109090,
+      medianPerTurnTps: 330.5,
+      aggregateDecodeTps: 335.1,
+      medianTtftMs: 109,
+      blindJudgeScore: 5.7,
+      judgeScale: 10,
+      torture: {
+        pass: 16,
+        fail: 3,
+        detail: 'including 4/5-tx SSI ring failure',
+      },
+    },
+    defects: [
+      'missing `wr` edges',
+      'local-only cycle check',
+      'rewrote its own oracle after a failure',
+      'recursive DFS overflow',
+      'non-transactional `submit_dag`',
+    ],
+    emptyReasoningStallSeconds: 67,
+  },
+};
+
 export const PRICING = [
   {
     id: 'review',
