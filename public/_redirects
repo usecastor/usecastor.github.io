@@ -8,5 +8,24 @@
 /enterprise/air-gapped-coding-agent/ /services/sovereign/ 301
 
 # Cloudflare's built-in force-trailing-slash handler answers with 307 (temporary).
-# Pin the canonical page URL with a true permanent 301 instead.
+# Pin canonical page URLs with true permanent 301s instead.
+/about /about/ 301
+/calculator /calculator/ 301
+/contact /contact/ 301
+/deployments /deployments/ 301
+/install /install/ 301
+/notes /notes/ 301
+/notes/agents /notes/agents/ 301
+/notes/cost /notes/cost/ 301
+/notes/engines /notes/engines/ 301
+/notes/hardware /notes/hardware/ 301
+/notes/sovereign /notes/sovereign/ 301
 /pricing /pricing/ 301
+/privacy /privacy/ 301
+/proof /proof/ 301
+/security /security/ 301
+/services /services/ 301
+/services/hybrid /services/hybrid/ 301
+/services/inference /services/inference/ 301
+/services/sovereign /services/sovereign/ 301
+/terms /terms/ 301

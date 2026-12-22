@@ -1,47 +1,47 @@
 {
-  "updated": "2026-12-20",
-  "updatedLabel": "20 December 2026",
+  "updated": "2026-12-22",
+  "updatedLabel": "22 December 2026",
   "source": "~/.castor/telemetry (disk ledger + archived baseline)",
   "productVersion": "2.1.11",
   "ledger": {
     "windowStart": "4 Sep 2026",
-    "windowEnd": "20 Dec 2026",
-    "days": 107,
-    "turns": 117257,
-    "sessions": 2097,
+    "windowEnd": "22 Dec 2026",
+    "days": 109,
+    "turns": 119337,
+    "sessions": 2127,
     "historicalSessions": 432,
-    "tasks": 1281,
-    "toolCalls": 153006,
-    "toolErrors": 3869,
+    "tasks": 1315,
+    "toolCalls": 155682,
+    "toolErrors": 3919,
     "toolSuccessPct": 97.5,
-    "totalTokens": 9938546324,
-    "totalTokensDisplay": "9.94B",
-    "promptTokens": 9841435520,
-    "promptTokensDisplay": "9.84B",
-    "cachedTokens": 9514017556,
-    "cachedTokensDisplay": "9.51B",
-    "cacheEligibleTokens": 9808124076,
+    "totalTokens": 10182200235,
+    "totalTokensDisplay": "10.18B",
+    "promptTokens": 10083771321,
+    "promptTokensDisplay": "10.08B",
+    "cachedTokens": 9753055230,
+    "cachedTokensDisplay": "9.75B",
+    "cacheEligibleTokens": 10050459877,
     "cacheHitPct": 97,
-    "completionTokens": 97110804,
-    "completionTokensDisplay": "97.11M",
+    "completionTokens": 98428914,
+    "completionTokensDisplay": "98.43M",
     "reasoningTokens": 67495115,
     "reasoningTokensDisplay": "67.50M",
-    "reasoningSharePct": 69.5,
-    "decodeTps": 307.3,
+    "reasoningSharePct": 68.6,
+    "decodeTps": 267.2,
     "prefillTps": 914,
-    "ingestionTps": 53704,
-    "cacheReadTokens": 9480132306,
-    "cacheWriteTokens": 33885250,
-    "cloudCounterfactualUsd": 3606.68,
-    "electricityUsd": 14.63,
-    "electricityKwh": 81.3,
+    "ingestionTps": 54057,
+    "cacheReadTokens": 9718426119,
+    "cacheWriteTokens": 34629111,
+    "cloudCounterfactualUsd": 3675.98,
+    "electricityUsd": 14.88,
+    "electricityKwh": 82.66,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 3592.05,
-    "netSavingsPct": 99.59,
-    "cloudPerMillionUsd": 0.363,
+    "netSavingsUsd": 3661.1,
+    "netSavingsPct": 99.6,
+    "cloudPerMillionUsd": 0.361,
     "localPerMillionUsd": 0.0015,
-    "localMultiple": 242,
+    "localMultiple": 241,
     "gpu": "RTX 3090 24 GB (native Windows)",
     "engine": "llamAmpere",
     "model": "Qwen4-35B-A3B · 4.6bpw + engram Q8_0",
@@ -50,21 +50,21 @@
   "v2EngineCohort": {
     "cutoff": "2026-12-05T00:00:00Z",
     "engine": "llamAmpere (engine-timed; internal benchmark cohort)",
-    "sessions": 388,
-    "turns": 37720,
-    "totalTokens": 4692106420,
-    "promptTokens": 4677556898,
-    "cachedTokens": 4621065346,
+    "sessions": 416,
+    "turns": 39800,
+    "totalTokens": 4935760331,
+    "promptTokens": 4919892699,
+    "cachedTokens": 4860103020,
     "cacheHitPct": 98.8,
-    "completionTokens": 14549522,
-    "reasoningSharePct": 34.4,
-    "decodeTps": 307.3,
-    "prefillTps": 3566,
-    "ingestionTps": 563284,
-    "p95DecodeTps": 548.8,
-    "peakDecodeTps": 706.2,
-    "decodeSampleTurns": 18443,
-    "medianTtftMs": 206.9
+    "completionTokens": 15867632,
+    "reasoningSharePct": 30.1,
+    "decodeTps": 267.2,
+    "prefillTps": 275494,
+    "ingestionTps": 253288,
+    "p95DecodeTps": 544.7,
+    "peakDecodeTps": 708.3,
+    "decodeSampleTurns": 20399,
+    "medianTtftMs": 218.1
   },
   "counterfactualTiers": [
     {
@@ -76,7 +76,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 2.5,
       "outPerMillion": 10,
-      "totalUsd": 3606.68
+      "totalUsd": 3675.98
     },
     {
       "id": "flagship-architect",
@@ -87,7 +87,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 5,
       "outPerMillion": 20,
-      "totalUsd": 5317.34
+      "totalUsd": 5408.27
     },
     {
       "id": "heavy-flagship",
@@ -98,45 +98,45 @@
       "readPerMillion": 0.4,
       "writePerMillion": 10,
       "outPerMillion": 40,
-      "totalUsd": 10634.68
+      "totalUsd": 10816.55
     }
   ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 78538,
-      "share": 51.3,
-      "errors": 329
+      "calls": 79240,
+      "share": 50.9,
+      "errors": 339
     },
     {
       "name": "read_file",
-      "calls": 31401,
-      "share": 20.5,
-      "errors": 972
+      "calls": 32189,
+      "share": 20.7,
+      "errors": 977
     },
     {
       "name": "edit_file",
-      "calls": 16949,
+      "calls": 17279,
       "share": 11.1,
-      "errors": 1508
+      "errors": 1534
     },
     {
       "name": "search_code",
-      "calls": 7684,
+      "calls": 7852,
       "share": 5,
       "errors": 80
     },
     {
       "name": "write_file",
-      "calls": 3684,
+      "calls": 3722,
       "share": 2.4,
-      "errors": 111
+      "errors": 113
     },
     {
       "name": "list_dir",
-      "calls": 3418,
+      "calls": 3446,
       "share": 2.2,
-      "errors": 73
+      "errors": 75
     },
     {
       "name": "web_search",
@@ -152,10 +152,10 @@
     },
     {
       "name": "other",
-      "calls": 5500,
-      "share": 3.6,
-      "errors": 144
+      "calls": 6122,
+      "share": 3.9,
+      "errors": 149
     }
   ],
-  "sha256": "9a672f2c38ed1727"
+  "sha256": "99b3dd2cbd6d9f12"
 }
