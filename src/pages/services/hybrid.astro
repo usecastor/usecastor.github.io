@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageArt from '../../components/PageArt.astro';
-import { SITE, LEDGER } from '../../data/site';
+import { SITE, LEDGER, CURRENT_BENCH } from '../../data/site';
 
 const faq = [
   {
@@ -45,7 +45,7 @@ const service = {
 ---
 
 <Layout
-  title="Hybrid rollout: frontier brain, local hands | Castor"
+  title="Hybrid rollout: frontier planning, local execution | Castor"
   description="Keep Claude Code, Antigravity, Cursor, or Codex as the architect. Run the file, shell, search, and test loop on your own GPU. Rollout from $12,000."
   canonicalPath="/services/hybrid/"
   jsonLd={[service, faqPage]}
@@ -71,11 +71,12 @@ const service = {
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">How it works</span>
-          <h2>One dispatch across two machines, one loop.</h2>
+          <h2>One dispatch across two machines.</h2>
         </div>
         <p class="section-lede">
-          The frontier model writes a scoped task. Castor holds a slot, runs the worker against
-          your local engine, and returns the short result. The cloud never sees the raw tool churn.
+          The frontier model writes a scoped task, Castor runs it against your local engine and
+          returns the short result. Raw file reads, grep output and test logs stay on the machine,
+          while the plan and the returned result go back to the cloud model.
         </p>
       </div>
 
@@ -90,7 +91,7 @@ const service = {
         </div>
         <div class="flow-row">
           <span class="flow-key">Loopback</span>
-          <div class="flow-val"><strong>Engine</strong>llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, or any OpenAI-compatible <code>/v1</code>: one wire contract over <code>127.0.0.1</code>.</div>
+          <div class="flow-val"><strong>Engine</strong>Glimmer Forge, glimmer-turbo-win, llama.cpp, vLLM, SGLang, llamAmpere, LM Studio, Ollama, Strata, or any OpenAI-compatible <code>/v1</code>: one wire contract over <code>127.0.0.1</code>.</div>
         </div>
         <div class="flow-row">
           <span class="flow-key">Local</span>
@@ -99,8 +100,8 @@ const service = {
       </div>
 
       <div class="callout mt-3">
-        The cloud model still sees the plan and the short result. If a diff cannot leave, the
-        sovereign deployment is the right shape.
+        If the returned diff cannot leave the network, the sovereign deployment keeps the
+        orchestrator local as well.
       </div>
     </div>
   </section>
@@ -113,8 +114,8 @@ const service = {
           <h2>What the rollout wires for you.</h2>
         </div>
         <p class="section-lede">
-          Five to ten days, up to 10 seats. The goal is a working setup your team can use on Monday,
-          with the telemetry to prove it is doing what you think.
+          Five to ten days for up to 10 seats. The rollout leaves a working setup and telemetry
+          you can inspect.
         </p>
       </div>
 
@@ -194,9 +195,9 @@ const service = {
           If your engine is not on the default loopback port, set <code>CASTOR_BASE_URL</code>.
         </p>
         <ul class="checklist">
-          <li>24 GB VRAM for Qwen4-35B-A3B at 4.6bpw + engram Q8_0 (21.21 GiB on an RTX 3090)</li>
+          <li>24 GB VRAM for the current bench: ${CURRENT_BENCH.model} on ${CURRENT_BENCH.engine} (${CURRENT_BENCH.vram}) or Qwen4-35B-A3B on llamAmpere (21.21 GiB)</li>
           <li>Node 22+ for the npm shim; native Rust binary underneath</li>
-          <li>llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, or any OpenAI-compatible <code>/v1</code></li>
+          <li>Glimmer Forge, glimmer-turbo-win, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, or any OpenAI-compatible <code>/v1</code></li>
         </ul>
         <p class="small muted">
           Every client and every flag: <a href="/install/">the install guide</a>.
@@ -248,8 +249,8 @@ const service = {
       <h2>Put the loop on your card.</h2>
       <p class="lede">Start with the free review, or install it yourself and bring us the numbers.</p>
       <p class="small muted">
-        Background reading: <a href="/notes/agents/">how we build agent loops</a> and
-        <a href="/notes/hardware/">which hardware fits which workload</a>.
+        Background reading: <a href="/notes/claude-code-local-model/">how we build agent loops</a> and
+        <a href="/stacks/">which hardware fits which workload</a>.
       </p>
     </div>
     <div class="btn-row">

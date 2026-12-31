@@ -5,7 +5,7 @@ import { LEDGER, V2_ENGINE_COHORT, COUNTERFACTUAL_TIERS } from '../data/site';
 
 const cacheHitPct = V2_ENGINE_COHORT?.cacheHitPct ?? LEDGER.cacheHitPct;
 const cohortLabel = V2_ENGINE_COHORT
-  ? `${V2_ENGINE_COHORT.sessions} certified v2 sessions`
+  ? `${V2_ENGINE_COHORT.sessions} engine-timed sessions`
   : 'the cumulative ledger';
 const promptSharePct = (
   (V2_ENGINE_COHORT
@@ -51,13 +51,12 @@ const writeSharePct = (
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">Method</span>
-          <h2>Where every number comes from.</h2>
+          <h2>Inputs and rates.</h2>
         </div>
         <p class="section-lede">
-          The calculator reads the same <code>ledger.json</code> the proof page publishes. Window:
-          {LEDGER.windowStart} to {LEDGER.windowEnd} — {LEDGER.days} days,
-          {LEDGER.totalTokensDisplay} tokens across {LEDGER.turns.toLocaleString('en-US')} turns.
-          Nothing here is a marketing assumption.
+          The calculator reads the same <code>ledger.json</code> as the proof page:
+          {LEDGER.windowStart} to {LEDGER.windowEnd}, {LEDGER.days} days, {LEDGER.totalTokensDisplay}
+          tokens across {LEDGER.turns.toLocaleString('en-US')} turns.
         </p>
       </div>
 

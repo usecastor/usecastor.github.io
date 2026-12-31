@@ -10,7 +10,7 @@ const faq = [
   },
   {
     q: 'Which engines do you tune?',
-    a: 'llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server, all behind one OpenAI-compatible wire contract, with custom quantization, prefix caching, continuous batching, and speculative decoding matched to your GPU fleet and workload.',
+    a: 'Glimmer Forge, glimmer-turbo-win, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server. We tune quantisation, prefix caching, continuous batching and speculative decoding to your GPU fleet and workload.',
   },
   {
     q: 'How do you measure quality at the new settings?',
@@ -50,7 +50,7 @@ const service = {
 ---
 
 <Layout
-  title="Inference tuning: measured GPU audits | usecastor"
+  title="Inference tuning: measured GPU audits | Castor"
   description="A fixed-scope X-ray: three candidate stacks benchmarked on your hardware, a 30-task quality check, and a working launch config. From $3,500."
   canonicalPath="/services/inference/"
   jsonLd={[service, faqPage]}
@@ -58,12 +58,12 @@ const service = {
   <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Migration and inference tuning</span>
-      <h1 class="mt-2">Size the hardware. Saturate every GPU.</h1>
+      <h1 class="mt-2">Inference tuning on your hardware.</h1>
       <p class="lede mt-2">
-        Whether you are migrating off bloated Azure, Bedrock, or Claude bills, rescuing 2024 dense
-        models on owned A100, H100, L40S, or workstation fleets, or optimizing an existing GPU
-        cluster, we benchmark three candidate stacks on your prompts, verify task quality, and hand
-        over the winning production config.
+        We tune private LLM serving on the cards you already own, whether you are moving off cloud
+        APIs or rescuing an underused A100, H100, L40S or workstation fleet. The X-ray benchmarks
+        three candidate stacks on your prompts, checks output quality on 30 tasks and hands over the
+        winning launch config.
       </p>
       <div class="btn-row mt-3">
         <a class="btn btn--primary" href="/contact/?offer=xray">Book the X-ray from $3,500</a>
@@ -78,11 +78,11 @@ const service = {
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">What moves throughput</span>
-          <h2>Three levers decide production latency.</h2>
+          <h2>What changes production throughput.</h2>
         </div>
         <p class="section-lede">
-          Real agent and analyst workloads behave differently from synthetic single-prompt tests.
-          We tune across hardware, context pool, and concurrency together.
+          Agent workloads behave differently from single-prompt benchmarks, so the card, KV pool and
+          concurrency have to be tuned together.
         </p>
       </div>
 
@@ -120,11 +120,11 @@ const service = {
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">The offer</span>
-          <h2>X-ray, sprint, retainer.</h2>
+          <h2>X-ray, sprint and retainer.</h2>
         </div>
         <p class="section-lede">
-          Start small. The X-ray measures your baseline. The sprint implements the migration.
-          The retainer keeps the stack current as models and drivers move.
+          The X-ray measures your baseline and picks a stack. The sprint implements the migration,
+          and the retainer keeps the stack current as models and drivers change.
         </p>
       </div>
       <ServiceCards ids={['xray', 'sprint', 'retainer']} />
@@ -135,9 +135,10 @@ const service = {
     <div class="wrap split">
       <div class="split-copy">
         <span class="section-index">What you get</span>
-        <h2>The deliverable is a working dossier.</h2>
+        <h2>What the X-ray delivers.</h2>
         <p class="section-lede">
-          The X-ray report is written to be handed to the engineer who has to run it on Monday.
+          The report gives your engineer a launch config and the measurements behind it, including
+          the baseline and every candidate on the same harness.
         </p>
         <ul class="checklist">
           <li>Baseline: TTFT p50/p95, decode tok/s at C=1/4/16, VRAM, power, cost per 1M</li>
@@ -176,8 +177,8 @@ const service = {
           <div class="instrument-head"><strong>What we need from you</strong><span>to start</span></div>
           <div class="instrument-body stack stack--sm">
             <p class="small" style="color:var(--instrument-muted);">
-              A GPU we can reach (or a script you run), a 30-task sample, and 30 minutes to agree
-              the metric. That is the whole prerequisite.
+              A reachable GPU (or a script you run), a 30-task sample, and 30 minutes to agree the
+              metric.
             </p>
             <div class="btn-row">
               <a class="btn btn--primary" href="/contact/?offer=xray">Book the X-ray</a>
@@ -191,7 +192,7 @@ const service = {
   <section class="section" id="sprint">
     <div class="wrap narrow">
       <span class="section-index">FAQ</span>
-      <h2 class="mt-2">The questions we actually get.</h2>
+      <h2 class="mt-2">FAQ.</h2>
       <div class="stack mt-3">
         {faq.map((item) => (
           <div>
@@ -206,7 +207,7 @@ const service = {
   <section class="wrap cta-band">
     <div class="stack stack--sm">
       <span class="section-index">Next</span>
-      <h2>Bring the card; we'll bring the harness.</h2>
+      <h2>Book the X-ray</h2>
       <p class="lede">
         A 30-minute review is free. If the workload does not justify a paid X-ray, we will tell you
         before you spend anything.
@@ -216,7 +217,7 @@ const service = {
       </p>
       <p class="small muted">
         Background reading: <a href="/notes/cost/">what self-hosted inference actually costs</a> and
-        <a href="/notes/engines/">how we pick and measure engines</a>.
+        <a href="/engines/">the engines we build and tune</a>.
       </p>
     </div>
     <div class="btn-row">

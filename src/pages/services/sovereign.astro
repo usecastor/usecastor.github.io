@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageArt from '../../components/PageArt.astro';
-import { CANONICAL_STACK } from '../../data/site';
+import { CURRENT_BENCH } from '../../data/site';
 
 const faq = [
   {
@@ -22,7 +22,7 @@ const faq = [
   },
   {
     q: 'Will the local model be good enough?',
-    a: `${CANONICAL_STACK.model} at 4.6bpw + engram Q8_0 passes ${CANONICAL_STACK.multiNeedle.score} needle recall with ${CANONICAL_STACK.toolJson} and holds ${CANONICAL_STACK.throughput[3].tps}-${CANONICAL_STACK.throughput[2].tps} tok/s across ${CANONICAL_STACK.throughput[0].ctx}-${CANONICAL_STACK.throughput[3].ctx} tokens on one RTX 3090, which covers the execution loop while the plan stays with a human or a local planner. The pilot includes a 30-task quality check on your repository.`,
+    a: `${CURRENT_BENCH.model} (${CURRENT_BENCH.quant}) on ${CURRENT_BENCH.engine} scores ${CURRENT_BENCH.multiNeedle.score} RULER recall, passes ${CURRENT_BENCH.toolJson} and holds ${CURRENT_BENCH.throughput[0].tps} tok/s narrative decode on one RTX 3090, which covers the execution loop while planning stays with a human or local orchestrator. The pilot includes a 30-task quality check on your repository.`,
   },
 ];
 
@@ -74,18 +74,17 @@ const service = {
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">Scope</span>
-          <h2>What “sovereign” actually means here.</h2>
+          <h2>What stays inside the boundary.</h2>
         </div>
         <p class="section-lede">
-          Every part of the loop stays inside the boundary: the model, the orchestrator, the tools,
-          the ledger, and the update path. The only thing that crosses the boundary is a human
-          decision.
+          The model, orchestrator, tools, ledger and update path all stay inside your network. Human
+          decisions are the only thing that crosses the boundary.
         </p>
       </div>
 
       <div class="grid-2">
         <ul class="checklist">
-          <li>Local model served by llamAmpere, vLLM, or llama.cpp on your GPU</li>
+          <li>Local model served by Glimmer Forge, vLLM, SGLang or llama.cpp on your GPU</li>
           <li>Local orchestrator: opencode, goose, aider, or your host</li>
           <li>Castor worker over stdio; loopback-only OpenAI wire contract endpoints</li>
           <li>Build profile with outbound web tools excluded</li>
@@ -108,8 +107,7 @@ const service = {
           <h2>What ships today. What the pilot delivers.</h2>
         </div>
         <p class="section-lede">
-          We separate the binary from the engagement. An auditor should never have to guess which
-          one a sentence means.
+          The table separates shipped software from work delivered during the pilot.
         </p>
       </div>
 
@@ -180,9 +178,9 @@ const service = {
     <div class="wrap split">
       <div class="split-copy">
         <span class="section-index">Proof</span>
-        <h2>How we prove the boundary.</h2>
+        <h2>Attestation commands.</h2>
         <p class="section-lede">
-          The attestation is a set of commands your team can rerun, not a PDF that says “trust us.”
+          The attestation is a set of commands your team can rerun on the deployment.
         </p>
         <ul class="checklist">
           <li>Build the sovereign profile with the web feature excluded</li>
@@ -198,7 +196,7 @@ const service = {
           <div>
             <div class="inst-label">Linux</div>
             <pre class="mono" style="margin:6px 0 0; white-space:pre-wrap; color:var(--instrument-ink);">ss -ltnp | grep -E '1802[0-2]'
-# 127.0.0.1:18020  llamampere
+# 127.0.0.1:18020  engine (Glimmer Forge)
 # 127.0.0.1:18021  castor</pre>
           </div>
           <div>
@@ -229,7 +227,7 @@ const service = {
   <section class="wrap cta-band">
     <div class="stack stack--sm">
       <span class="section-index">Next</span>
-      <h2>Bring your boundary; we'll bring the evidence.</h2>
+      <h2>Scope the pilot.</h2>
       <p class="lede">
         A 30-minute review, an NDA if you need one, and a scope that names every deliverable before
         work starts.

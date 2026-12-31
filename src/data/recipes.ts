@@ -1,4 +1,4 @@
-import { SITE, CANONICAL_STACK } from './site';
+import { CURRENT_BENCH } from './site';
 
 export type Evidence = 'measured' | 'independent' | 'upstream' | 'community';
 export type Workload = 'coding' | 'chat' | 'rag' | 'long-context';
@@ -32,24 +32,24 @@ export interface Recipe {
  */
 export const RECIPES: Recipe[] = [
   {
-    slug: 'qwen4-35b-strata-workstation',
-    model: 'Qwen4-35B-A3B',
-    params: '35B MoE · ~3B active · open weights',
-    engine: 'llamAmpere (MTP speculative decode, sjkvarn4 KV, QSA CLOCK host KV paging); llamAmpere, llama.cpp, Strata, vLLM, SGLang, Ollama, or any OpenAI API behind one wire contract',
-    quant: `${CANONICAL_STACK.quant} + engram-q8_0 PLE sidecar (${CANONICAL_STACK.vram} VRAM)`,
+    slug: 'muse-glimmer-forge-workstation',
+    model: CURRENT_BENCH.model,
+    params: '27.85B dense · 52 layers · DFlash-2 drafter · ViT-G/14 vision',
+    engine: `${CURRENT_BENCH.engine} ${CURRENT_BENCH.engineBuild.replace('Glimmer Forge ', '')}; llama.cpp, vLLM, SGLang, llamAmpere, or any OpenAI API behind one wire contract`,
+    quant: `${CURRENT_BENCH.quant} (${CURRENT_BENCH.vram} VRAM)`,
     gpu: '1× RTX 3090 24 GB, native Windows',
     vram: 24,
     ram: '32 GB+',
-    context: `${CANONICAL_STACK.dailyContext} daily (${CANONICAL_STACK.dailyContextLabel}) · 1,048,576 specialty (internal benchmark)`,
+    context: `${CURRENT_BENCH.dailyContext} daily (${CURRENT_BENCH.dailyContextLabel}) · 2,097,152 P2 MixedIq`,
     contextMax: 1_048_576,
-    speed: `${CANONICAL_STACK.throughput[0].tps} tok/s @ ${CANONICAL_STACK.throughput[0].ctx} · ${CANONICAL_STACK.throughput[2].tps} tok/s @ ${CANONICAL_STACK.throughput[2].ctx} · ${CANONICAL_STACK.throughput[3].tps} tok/s @ ${CANONICAL_STACK.throughput[3].ctx} · ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at}`,
+    speed: `${CURRENT_BENCH.throughput[0].tps} tok/s @ ${CURRENT_BENCH.throughput[0].ctx} · ${CURRENT_BENCH.throughput[1].tps} tok/s @ ${CURRENT_BENCH.throughput[1].ctx} · ${CURRENT_BENCH.throughput[3].tps} tok/s @ ${CURRENT_BENCH.throughput[3].ctx} · ${CURRENT_BENCH.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CURRENT_BENCH.prefill.at}`,
     workloads: ['coding', 'long-context'],
     evidence: 'measured',
-    evidenceLabel: `Canonical v${SITE.version} stack, measured`,
-    source: 'Castor telemetry ledger',
-    sourceUrl: '/proof/',
-    bestFor: `Canonical single-developer coding stack: ${CANONICAL_STACK.model} on ${CANONICAL_STACK.engine} with a ${CANONICAL_STACK.dailyContext} (${CANONICAL_STACK.dailyContextLabel}) context and TaskGate N=1.`,
-    capacityNote: `${CANONICAL_STACK.multiNeedle.score} needle recall and ${CANONICAL_STACK.toolJson}; ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT with 2.79 GiB headroom.`,
+    evidenceLabel: 'Current bench, measured',
+    source: 'Glimmer Forge v0.3.10 receipts',
+    sourceUrl: '/glimmer-forge/',
+    bestFor: `${CURRENT_BENCH.model} on ${CURRENT_BENCH.engine} with ${CURRENT_BENCH.dailyContext} (${CURRENT_BENCH.dailyContextLabel}) context and 8 KV slots.`,
+    capacityNote: `${CURRENT_BENCH.multiNeedle.score} needle recall; ${CURRENT_BENCH.cachedPrefill.ttft} warm-cache turn-1 TTFT; ${CURRENT_BENCH.vramDetail}.`,
     score: 100,
     costTier: 1,
   },

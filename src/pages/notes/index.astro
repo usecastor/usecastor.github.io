@@ -10,7 +10,7 @@ const siteUrl = 'https://usecastor.dev';
 const notesCollection = {
   '@type': 'CollectionPage',
   '@id': `${siteUrl}/notes/#collection`,
-  name: 'Field notes: measured private LLM engineering',
+  name: 'Research: measured inference stacks, ledgers and engine notes',
   url: `${siteUrl}/notes/`,
   description:
     'Measured notes on private LLM economics, GPU fit, local coding agents, air-gapped deployment, and inference engines.',
@@ -32,28 +32,29 @@ const notesBreadcrumbs = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
-    { '@type': 'ListItem', position: 2, name: 'Field notes', item: `${siteUrl}/notes/` },
+    { '@type': 'ListItem', position: 2, name: 'Research', item: `${siteUrl}/notes/` },
   ],
 };
 ---
 
 <Layout
-  title="Field notes: measured private LLM engineering | usecastor"
-  description="Measured notes on private LLM economics, GPU fit, local coding agents, air-gapped deployment, and inference engines. Hardware, quant and context published."
+  title="Research: measured stacks, ledgers and engine notes | Castor"
+  description="Bench reports, engine notes and production ledgers for private LLM serving. Cards, quantisation, engine builds and commands are linked."
   canonicalPath="/notes/"
   jsonLd={[notesCollection, notesBreadcrumbs]}
 >
   <section class="section section--tight page-hero">
     <div class="wrap">
-      <span class="kicker">Field notes &amp; research</span>
-      <h1 class="mt-2">Notes from the bench.</h1>
+      <span class="kicker">Research</span>
+      <h1 class="mt-2">Bench reports and ledgers.</h1>
       <p class="lede mt-2">
-        Measured reports, lab notes and engine teardowns. Configs, hardware and sources are linked.
+        {NOTES.length} reports and engine notes come from the RTX 3090 bench, and each one links the
+        card, quantisation, engine build and command behind its numbers.
       </p>
       <div class="hero-note mt-3">
-        <span>{NOTES.length} articles</span>
-        <span>Measured {LEDGER.days}-day telemetry</span>
-        <span>Late-2026 hardware &amp; models</span>
+        <span>{NOTES.length} notes</span>
+        <span>{LEDGER.days}-day production ledger</span>
+        <span>Qwen4 · Muse Glimmer 1.5 · Glimmer Forge</span>
       </div>
     </div>
     <PageArt variant="notes" />
@@ -71,7 +72,7 @@ const notesBreadcrumbs = {
         </div>
         <div class="stack stack--sm">
           <p class="small" style="color:var(--ink-2); line-height:1.65;">{featured.summary}</p>
-          <span class="small" style="color:var(--accent); font-weight:600;">Read featured article →</span>
+          <span class="small" style="color:var(--accent); font-weight:600;">Read note →</span>
         </div>
       </a>
     </div>
@@ -90,7 +91,7 @@ const notesBreadcrumbs = {
                   <a href={`/notes/${cluster.slug}/`} style="text-decoration:none;">{cluster.h1}</a>
                 </h2>
               </div>
-              <a class="offer-link" href={`/notes/${cluster.slug}/`}>Open cluster →</a>
+              <a class="offer-link" href={`/notes/${cluster.slug}/`}>Open topic →</a>
             </div>
             <p class="section-lede">{cluster.lede}</p>
             <div class="blog-grid">
@@ -102,7 +103,7 @@ const notesBreadcrumbs = {
                   </div>
                   <h3 class="card-title">{note.title}</h3>
                   <p class="small muted">{note.summary}</p>
-                  <span class="blog-card-read">Read article →</span>
+                  <span class="blog-card-read">Read note →</span>
                 </a>
               ))}
             </div>

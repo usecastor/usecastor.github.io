@@ -1,18 +1,18 @@
 ---
 import Logo from './Logo.astro';
-import { SITE, LEDGER, V2_ENGINE_COHORT } from '../data/site';
+import { SITE, LEDGER, CURRENT_BENCH } from '../data/site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const cols = [
   {
-    title: 'Deploy',
+    title: 'Platform',
     links: [
-      { href: '/deployments/', label: 'Deployment atlas' },
-      { href: '/services/inference/', label: 'Migration & tuning' },
-      { href: '/services/hybrid/', label: 'Castor Hybrid' },
-      { href: '/services/sovereign/', label: 'Castor Sovereign' },
+      { href: '/stacks/', label: 'Measured stacks' },
+      { href: '/engines/', label: 'Engines' },
+      { href: '/glimmer-forge/', label: 'Glimmer Forge' },
       { href: '/install/', label: 'Install Castor' },
+      { href: '/security/', label: 'Security model' },
     ],
   },
   {
@@ -21,27 +21,28 @@ const cols = [
       { href: '/proof/', label: `${LEDGER.days}-day ledger` },
       { href: '/proof/#benchmarks', label: 'Benchmarks' },
       { href: '/proof/#method', label: 'Methodology' },
-      { href: '/security/', label: 'Security model' },
-    ],
-  },
-  {
-    title: 'Castor',
-    links: [
-      { href: '/about/', label: 'About' },
-      { href: '/notes/', label: 'Field notes' },
-      { href: '/pricing/', label: 'Pricing' },
       { href: '/calculator/', label: 'Savings calculator' },
-      { href: '/contact/', label: 'Contact' },
+      { href: '/pricing/', label: 'Pricing' },
     ],
   },
   {
-    title: 'Topics',
+    title: 'Research',
     links: [
-      { href: '/notes/cost/', label: 'Cost & pricing' },
-      { href: '/notes/hardware/', label: 'Hardware' },
-      { href: '/notes/agents/', label: 'Agents' },
-      { href: '/notes/sovereign/', label: 'Sovereign & air-gapped' },
-      { href: '/notes/engines/', label: 'Engines' },
+      { href: '/notes/', label: 'Notes & reports' },
+      { href: '/notes/cost/', label: 'Cost' },
+      { href: '/notes/sovereign/', label: 'Architecture' },
+      { href: '/deployments/', label: 'Deployment atlas' },
+      { href: '/about/', label: 'About' },
+    ],
+  },
+  {
+    title: 'Work with us',
+    links: [
+      { href: '/services/', label: 'Services' },
+      { href: '/services/inference/', label: 'Inference tuning' },
+      { href: '/services/hybrid/', label: 'Hybrid rollout' },
+      { href: '/services/sovereign/', label: 'Sovereign pilot' },
+      { href: '/contact/', label: 'Contact' },
     ],
   },
 ];
@@ -49,8 +50,8 @@ const cols = [
 
 <footer class="site-footer">
   <div class="wrap footer-cta">
-    <h2>Put your local GPUs to work.</h2>
-    <a class="btn btn--primary" href="/contact/">Book a deployment review</a>
+    <h2>Bring the GPU and the workload.</h2>
+    <a class="btn btn--primary" href="/contact/">Book a stack review</a>
   </div>
 
   <div class="footer-scenic">
@@ -61,10 +62,13 @@ const cols = [
           <span class="brand-name">Castor</span>
         </a>
         <p>
-          Private LLM infrastructure, inference tuning, hybrid coding loops, and air-gapped developer systems.
+          Inference engineering on owned hardware. Open-source Castor MCP runtime, MIT Glimmer
+          engines, and measured stacks from 16 GB cards to multi-GPU nodes.
         </p>
         <div class="footer-links-inline">
-          <a href={SITE.github}>GitHub</a>
+          <a href={SITE.github}>Castor GitHub</a>
+          <a href={SITE.forge}>Glimmer Forge</a>
+          <a href={SITE.turbo}>glimmer-turbo-win</a>
           <a href={SITE.npm}>npm</a>
           <a href={`mailto:${SITE.email}`}>Email</a>
           <a href="/privacy/">Privacy</a>
@@ -108,11 +112,9 @@ const cols = [
         Ledger {SITE.updatedLabel}: {LEDGER.totalTokensDisplay} tokens · {LEDGER.days} days
       </span>
       <span>
-        {V2_ENGINE_COHORT
-          ? `Qwen4 · llamAmpere: ${V2_ENGINE_COHORT.decodeTps} tok/s decode · ${(V2_ENGINE_COHORT.ingestionTps / 1000).toFixed(1)}k tok/s effective prefill · ${V2_ENGINE_COHORT.cacheHitPct}% KV hit`
-          : `Qwen4 · llamAmpere: ${LEDGER.decodeTps} tok/s decode · ${(LEDGER.ingestionTps / 1000).toFixed(1)}k tok/s effective prefill · ${LEDGER.cacheHitPct}% KV hit`}
+        Current bench: {CURRENT_BENCH.model} on {CURRENT_BENCH.engine} {CURRENT_BENCH.engineBuild.replace('Glimmer Forge ', '')} · {CURRENT_BENCH.throughput[0].tps} tok/s narrative decode
       </span>
-      <span>AGPL-3.0 open source and commercial deployments</span>
+      <span>Castor AGPL-3.0 · Glimmer Forge and glimmer-turbo-win MIT</span>
       <span>© {new Date().getFullYear()} Muhammad Abdullah Ali (usecastor). All rights reserved.</span>
     </div>
     <div class="wrap footer-bottom">

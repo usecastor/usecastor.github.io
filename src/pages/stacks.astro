@@ -1,0 +1,199 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageArt from '../components/PageArt.astro';
+import { LEDGER, CURRENT_BENCH, STACK_HISTORY } from '../data/site';
+import { BENCH_STACKS } from '../data/stacks';
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const fmtTokens = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)}B` : `${(n / 1e6).toFixed(1)}M`);
+
+const itemList = {
+  '@type': 'ItemList',
+  name: 'Measured inference stacks',
+  numberOfItems: BENCH_STACKS.length,
+  itemListElement: BENCH_STACKS.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: `${s.model} on ${s.engine} ${s.engineVersion}`,
+    description: `${s.hardware}; ${s.headline}; ${s.date}`,
+    url: `https://usecastor.dev/stacks/#${s.id}`,
+  })),
+};
+
+const statusLabel: Record<string, string> = {
+  current: 'Current bench',
+  measured: 'Measured',
+  archived: 'Archived',
+};
+---
+
+<Layout
+  title="Measured stacks: models, engines, GPUs, receipts | Castor"
+  description="Model-by-model benchmark and production ledger entries: engine, quantisation, GPU class, context, throughput and source receipt."
+  canonicalPath="/stacks/"
+  jsonLd={itemList}
+>
+  <section class="section section--tight page-hero">
+    <div class="wrap">
+      <span class="kicker">Stacks</span>
+      <h1 class="mt-2">Measured stacks.</h1>
+      <p class="lede mt-2">
+        Models change every month, so each stack we run gets a dated row with its engine,
+        quantisation, GPU, context and source receipt, while older rows stay in place.
+      </p>
+      <div class="hero-note mt-3">
+        <span>{BENCH_STACKS.length} bench entries</span>
+        <span>{STACK_HISTORY.length} ledger eras</span>
+        <span>RTX 3090 24 GB floor → A6000/A40 48 GB profiles</span>
+      </div>
+    </div>
+    <PageArt variant="deployments" />
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Current bench · 30 Dec 2026</span>
+          <h2>{CURRENT_BENCH.model} on {CURRENT_BENCH.engine} {CURRENT_BENCH.engineBuild.replace('Glimmer Forge ', '')}.</h2>
+        </div>
+        <p class="section-lede">
+          This bench runs {CURRENT_BENCH.model} at {CURRENT_BENCH.quant} on {CURRENT_BENCH.gpu} with
+          a {CURRENT_BENCH.dailyContext}-token ({CURRENT_BENCH.dailyContextLabel}) P1 context and a
+          262.5 W power cap.
+        </p>
+      </div>
+      <div class="band-grid">
+        <div class="band-cell">
+          <div class="band-val">{CURRENT_BENCH.throughput[0].tps}</div>
+          <div class="band-label">tok/s narrative decode · {CURRENT_BENCH.throughput[0].ctx} (Meta T=1.0)</div>
+        </div>
+        <div class="band-cell">
+          <div class="band-val band-val--accent">{CURRENT_BENCH.throughput[3].tps}</div>
+          <div class="band-label">tok/s N=8 peak 2s · wall 103.39 s · 988.8 tok/s e2e combined</div>
+        </div>
+        <div class="band-cell">
+          <div class="band-val">{CURRENT_BENCH.vram}</div>
+          <div class="band-label">{CURRENT_BENCH.vramDetail}</div>
+        </div>
+      </div>
+      <p class="band-take">
+        <a class="offer-link" href="/glimmer-forge/">Glimmer Forge engine details →</a>
+        {' · '}
+        <a class="offer-link" href="/proof/">Ledger and method →</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="history">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Production ledger · {LEDGER.days} days</span>
+          <h2>Where the {LEDGER.totalTokensDisplay} tokens ran.</h2>
+        </div>
+        <p class="section-lede">
+          Each session after 13 Dec carries its engine and model in <code>engine_provenance</code>.
+          Earlier sessions are grouped as the pre-provenance Qwen4 residual. Full numbers in
+          <code>/ledger.json</code>.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Era</th>
+              <th>Engine / model</th>
+              <th>Quant</th>
+              <th>Window</th>
+              <th class="num">Sessions</th>
+              <th class="num">Turns</th>
+              <th class="num">Tokens</th>
+              <th class="num">KV hit</th>
+              <th class="num">Decode</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STACK_HISTORY.map((row) => (
+              <tr>
+                <td data-label="Era">{row.provenance === 'residual' ? 'Pre-provenance residual' : row.id}</td>
+                <td data-label="Engine / model">{row.engine} · {row.model}</td>
+                <td data-label="Quant">{row.quant}</td>
+                <td data-label="Window">{row.windowStart} → {row.windowEnd}</td>
+                <td class="num" data-label="Sessions">{fmt(row.sessions)}</td>
+                <td class="num" data-label="Turns">{fmt(row.turns)}</td>
+                <td class="num" data-label="Tokens">{fmtTokens(row.tokens)}</td>
+                <td class="num" data-label="KV hit">{row.cacheHitPct}%</td>
+                <td class="num" data-label="Decode">{row.decodeTps != null ? `${row.decodeTps} tok/s` : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {STACK_HISTORY.filter((r) => r.variants?.length).map((row) => (
+        <p class="small muted mt-2">
+          {row.model} on {row.engine}: {row.variants!.map((v) => `${v.version} ${v.quant} (${v.sessions} sessions)`).join(' · ')}.
+        </p>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="bench">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Bench entries</span>
+          <h2>Measured stacks, newest first.</h2>
+        </div>
+        <p class="section-lede">
+          Controlled bench runs and production eras recorded on this machine. Click through to the
+          repository or receipt for the full configuration.
+        </p>
+      </div>
+      <div class="grid-2">
+        {BENCH_STACKS.map((s) => (
+          <article class="card" id={s.id}>
+            <div class="row" style="justify-content:space-between; align-items:baseline; gap:1rem;">
+              <span class="card-kicker">{statusLabel[s.status]} · {s.date}</span>
+              <span class="mono small muted">{s.power}</span>
+            </div>
+            <h3 class="card-title mt-1">{s.model}</h3>
+            <p class="small muted">{s.params}</p>
+            <dl class="recipe-specs">
+              <div><dt>Engine</dt><dd>{s.engine} {s.engineVersion}</dd></div>
+              <div><dt>Quantisation</dt><dd>{s.quant}</dd></div>
+              <div><dt>Hardware</dt><dd>{s.hardware}</dd></div>
+              <div><dt>Context</dt><dd>{s.context}</dd></div>
+            </dl>
+            <p class="small"><strong>{s.headline}</strong></p>
+            <p class="small muted">{s.secondary}</p>
+            <div class="recipe-foot">
+              <span>{s.source}</span>
+              <a href={s.sourceUrl} target="_blank" rel="noreferrer">Source →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Run your stack</span>
+          <h2>Sizing for a different model or card starts with your workload.</h2>
+        </div>
+        <p class="section-lede">
+          The bench covers RTX 3090 24 GB end to end, with serving profiles for 16 GB to 48 GB cards.
+          A 5-day X-ray measures a candidate model on your prompts, card and concurrency.
+        </p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/services/inference/">Book a stack X-ray</a>
+        <a class="btn btn--ghost" href="/calculator/">Open the savings calculator</a>
+        <a class="btn btn--ghost" href="/proof/">Read the measurement method</a>
+      </div>
+    </div>
+  </section>
+</Layout>

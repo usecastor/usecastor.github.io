@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, SWE_REBENCH, COUNTERFACTUAL_TIERS, PRICING } from '../data/site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CURRENT_BENCH, STACK_HISTORY, REPO_BENCHMARKS, SWE_REBENCH, COUNTERFACTUAL_TIERS, PRICING } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -18,7 +18,7 @@ export const GET: APIRoute = () => {
   lines.push('## What Castor is');
   lines.push('');
   lines.push(
-    'Castor builds private LLM infrastructure without the cloud tax. The v' + SITE.version + ' runtime speaks an OpenAI-compatible wire contract (llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server) for local serving on a single 24 GB GPU, with a flat `config.json` (deny_unknown_fields, extra_body), native Windows and POSIX support (zero WSL), a FIFO TaskGate (N=1 default), Job Object / POSIX tree kill with 2s drain, and streaming bounded salvage (KV-invariant).',
+    'Castor builds inference engines and tunes private LLM serving on owned hardware. The v' + SITE.version + ' runtime speaks an OpenAI-compatible wire contract (Glimmer Forge, glimmer-turbo-win, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server), with a flat `config.json` (deny_unknown_fields, extra_body), native Windows and POSIX support, a FIFO TaskGate, Job Object / POSIX tree kill with 2s drain, and streaming bounded salvage (KV-invariant).',
   );
   lines.push('');
   lines.push(
@@ -32,11 +32,14 @@ export const GET: APIRoute = () => {
   lines.push('## Current ledger');
   lines.push('');
   lines.push(
-    `${LEDGER.windowStart} to ${LEDGER.windowEnd}: ${LEDGER.totalTokensDisplay} tokens processed (${LEDGER.promptTokensDisplay} prompt, ${LEDGER.completionTokensDisplay} generated; ${LEDGER.cachedTokensDisplay} of the prompt tokens were KV-cache reads), ${LEDGER.turns.toLocaleString('en-US')} turns across ${LEDGER.sessions.toLocaleString('en-US')} sessions, ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls (${LEDGER.toolSuccessPct}% success). Cumulative prefix-cache hit rate across all engines: ${LEDGER.cacheHitPct}%. Cumulative token-weighted decode: ${LEDGER.decodeTps} tok/s; fresh prefill ${LEDGER.prefillTps} tok/s. Single-stream steady state on the canonical stack: ${CANONICAL_STACK.throughput[0].tps} tok/s at ${CANONICAL_STACK.throughput[0].ctx} context.`,
+    `${LEDGER.windowStart} to ${LEDGER.windowEnd}: ${LEDGER.totalTokensDisplay} tokens processed (${LEDGER.promptTokensDisplay} prompt, ${LEDGER.completionTokensDisplay} generated; ${LEDGER.cachedTokensDisplay} of the prompt tokens were KV-cache reads), ${LEDGER.turns.toLocaleString('en-US')} turns across ${LEDGER.sessions.toLocaleString('en-US')} sessions, ${LEDGER.toolCalls.toLocaleString('en-US')} tool calls (${LEDGER.toolSuccessPct}% success). Cumulative prefix-cache hit rate across all engines: ${LEDGER.cacheHitPct}%. Cumulative token-weighted decode: ${LEDGER.decodeTps} tok/s; fresh prefill ${LEDGER.prefillTps} tok/s. Current bench: ${CURRENT_BENCH.model} on ${CURRENT_BENCH.engine} ${CURRENT_BENCH.engineBuild.replace('Glimmer Forge ', '')}, ${CURRENT_BENCH.throughput[0].tps} tok/s at ${CURRENT_BENCH.throughput[0].ctx}.`,
   );
   lines.push('');
   lines.push(
-    `Canonical stack: Qwen4-35B-A3B (ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar) on llamAmpere with MTP speculative decode, sjkvarn4 KV, and QSA CLOCK host KV paging, 500,224-token (500K daily) context, TaskGate N=1, 21.21 GiB VRAM on one RTX 3090 (native Windows); a 1,048,576-token specialty context was measured on an internal (non-client) benchmark rig. Throughput: ${CANONICAL_STACK.throughput.map((r) => `${r.tps} tok/s @ ${r.ctx}`).join(', ')}; ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at}; ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT; ${CANONICAL_STACK.multiNeedle.score} needle recall; ${CANONICAL_STACK.toolJson}.`,
+    `Current bench: ${CURRENT_BENCH.model} (${CURRENT_BENCH.quant}) on ${CURRENT_BENCH.engine} ${CURRENT_BENCH.engineBuild.replace('Glimmer Forge ', '')}, ${CURRENT_BENCH.dailyContext}-token (${CURRENT_BENCH.dailyContextLabel}) context, ${CURRENT_BENCH.vram} VRAM on one RTX 3090 (native Windows); P2 runs a ${CURRENT_BENCH.specialtyContext}. Throughput: ${CURRENT_BENCH.throughput.map((r) => `${r.tps} tok/s @ ${r.ctx}`).join(', ')}; ${CURRENT_BENCH.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CURRENT_BENCH.prefill.at}; ${CURRENT_BENCH.cachedPrefill.ttft} warm-cache turn-1 TTFT; ${CURRENT_BENCH.multiNeedle.score} recall; ${CURRENT_BENCH.toolJson}.`,
+  );
+  lines.push(
+    `Stack history: ${STACK_HISTORY.map((s) => `${s.engine} / ${s.model} (${s.windowStart}..${s.windowEnd}, ${s.sessions} sessions, ${s.tokens} tokens)`).join('; ')}.`,
   );
   lines.push(
     `Cloud counterfactual $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} vs $${LEDGER.electricityUsd.toFixed(2)} local electricity; ${LEDGER.netSavingsPct}% below list. Local marginal cost $${LEDGER.localPerMillionUsd.toFixed(4)} per 1M tokens.`,
@@ -57,7 +60,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('Cross-column comparison guidance: independent harness scores often land below model-card numbers for the same model. Do not blend vendor and independent columns; cite the harness.');
   lines.push('');
-  lines.push('Repo-level coding suites (contamination-free, original tasks):');
+  lines.push('Qwen4-35B-A3B launch figures (DeepSWE v1.1, NL2Repo):');
   for (const row of REPO_BENCHMARKS) {
     lines.push(`- ${row.suite} (${row.harness}): ${row.qwen4.toFixed(1)}% (${row.detail})`);
   }
@@ -90,7 +93,7 @@ export const GET: APIRoute = () => {
     lines.push(`- ${r.model} on ${r.gpu} (${r.engine}, ${r.quant}): ${r.speed}. Evidence: ${r.evidenceLabel}.`);
   }
   lines.push('');
-  lines.push('## Field notes');
+  lines.push('## Research');
   lines.push('');
   for (const n of NOTES) {
     lines.push(`- ${n.title} — /notes/${n.slug}/`);
@@ -110,7 +113,10 @@ export const GET: APIRoute = () => {
     ['/proof/', 'Ledger, benchmarks, method'],
     ['/security/', 'Security model'],
     ['/about/', 'About'],
-    ['/notes/', 'Field notes'],
+    ['/notes/', 'Research'],
+    ['/stacks/', 'Measured stacks and ledger eras'],
+    ['/engines/', 'Engines and runtimes'],
+    ['/glimmer-forge/', 'Glimmer Forge engine'],
     ['/contact/', 'Contact'],
   ];
   for (const [href, label] of pages) {

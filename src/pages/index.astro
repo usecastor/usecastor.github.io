@@ -1,21 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import InferenceStream from '../components/InferenceStream.astro';
-import { SITE, LEDGER, V2_ENGINE_COHORT, CANONICAL_STACK, PRICING, SWE_REBENCH } from '../data/site';
+import { SITE, LEDGER, CURRENT_BENCH, PRICING, SWE_REBENCH, STACK_HISTORY } from '../data/site';
+import { BENCH_STACKS, ENGINES } from '../data/stacks';
+import { NOTES } from '../data/notes';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const v2 = V2_ENGINE_COHORT;
 const swr = SWE_REBENCH;
-const decodeTps = v2 ? v2.decodeTps : LEDGER.decodeTps;
-const cacheHitPct = v2 ? v2.cacheHitPct : LEDGER.cacheHitPct;
 
-const engagements = ['review', 'xray', 'sovereign']
+const engagements = ['review', 'xray', 'sprint']
   .map((id) => PRICING.find((p) => p.id === id))
   .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
+const recentNotes = [...NOTES].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3);
+
 const services = {
   '@type': 'ItemList',
-  name: 'Castor private AI infrastructure services',
+  name: 'Castor inference engineering services',
   itemListElement: [
     { '@type': 'Service', name: 'Private AI X-ray', offers: { '@type': 'Offer', price: '3500', priceCurrency: 'USD' } },
     { '@type': 'Service', name: 'Migration & GPU Rescue Sprint', offers: { '@type': 'Offer', price: '12000', priceCurrency: 'USD' } },
@@ -27,54 +28,37 @@ const services = {
 ---
 
 <Layout
-  title="Private AI infrastructure without the cloud tax | usecastor"
-  description={`usecastor deploys private LLM stacks on your own GPUs: ${decodeTps} tok/s decode and ${cacheHitPct}% KV cache hits on one 24 GB card, with the cloud bill replaced.`}
+  title="Castor — inference engineering, engines and measured stacks"
+  description="Castor builds the open-source Castor MCP runtime and MIT inference engines, and tunes private LLM serving from 16 GB cards to multi-GPU nodes."
   jsonLd={[services]}
 >
   <section class="hero-stage">
     <div class="hero-horizon" aria-hidden="true">
-      <img
-        class="art-light"
-        src={`${base}/assets/alpine-hero-horizon.svg`}
-        alt=""
-        width="1376"
-        height="768"
-        loading="lazy"
-        decoding="async"
-      />
-      <img
-        class="art-dark"
-        src={`${base}/assets/alpine-hero-horizon-dark.svg`}
-        alt=""
-        width="1376"
-        height="768"
-        loading="lazy"
-        decoding="async"
-      />
+      <img class="art-light" src={`${base}/assets/alpine-hero-horizon.svg`} alt="" width="1376" height="768" loading="lazy" decoding="async" />
+      <img class="art-dark" src={`${base}/assets/alpine-hero-horizon-dark.svg`} alt="" width="1376" height="768" loading="lazy" decoding="async" />
     </div>
 
     <div class="wrap">
       <div class="hero-head">
-        <span class="kicker">Private AI Infrastructure · On-Prem &amp; VPC</span>
-        <h1>Private AI without the cloud tax.</h1>
+        <span class="kicker">Inference engineering · Open-source engines · Measured stacks</span>
+        <h1>Your GPUs are faster than your stack.</h1>
         <p class="lede">
-          We replace $10k–$50k/month cloud AI bills and legacy GPU stacks with tuned 2026 open
-          models and Castor, an agent-first harness exposed as MCP on a zero-trust Rust runtime
-          for coding agents, internal DB analysis, RAG, and document workflows. Proven on one 24 GB
-          card: {decodeTps} tok/s token-weighted decode,{' '}
-          {cacheHitPct}% KV-cache hits, and {LEDGER.cachedTokensDisplay} prompt tokens served straight
-          from cache across {LEDGER.days} days.
+          Castor builds inference engines and tunes private LLM serving across KV cache,
+          speculative decoding, MoE offload and OpenAI-compatible endpoints. Models change every
+          month, so the bench measures each stack as it arrives and keeps the earlier rows alongside
+          the new ones.
         </p>
         <div class="btn-row">
-          <a class="btn btn--primary" href="/contact/">Start a deployment</a>
-          <a class="btn btn--ghost" href="/proof/">Inspect the {LEDGER.days}-day ledger</a>
+          <a class="btn btn--primary" href="/contact/">Book a stack review</a>
+          <a class="btn btn--ghost" href="/stacks/">Browse measured stacks</a>
         </div>
         <button class="cli-copy" type="button" data-copy-cli={SITE.install} aria-label="Copy install command">
           <span>{SITE.install}</span>
           <span class="cli-copy-hint" data-copy-hint>Copy</span>
         </button>
         <p class="small muted mt-2">
-          One command, no config files. <a href="/install/">Read the install guide →</a>
+          Castor runtime v{SITE.version}. <a href="/install/">Install guide</a> ·
+          <a href={SITE.github} target="_blank" rel="noreferrer">GitHub</a>
         </p>
       </div>
 
@@ -86,7 +70,7 @@ const services = {
 
   <section class="section band">
     <div class="wrap">
-      <h2>{LEDGER.netSavingsPct}% of the cloud bill never left the building.</h2>
+      <h2>{LEDGER.days} days and {LEDGER.totalTokensDisplay} tokens on one RTX 3090.</h2>
       <div class="band-grid">
         <div class="band-cell">
           <div class="band-val">${LEDGER.electricityUsd.toFixed(2)}</div>
@@ -94,128 +78,167 @@ const services = {
         </div>
         <div class="band-cell">
           <div class="band-val band-val--accent">${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US')}</div>
-          <div class="band-label">Same workload priced at cloud API rates</div>
+          <div class="band-label">Same tokens at Claude Sonnet 5 list prices</div>
         </div>
         <div class="band-cell">
-          <div class="band-val">{LEDGER.totalTokensDisplay}</div>
-          <div class="band-label">Tokens across {LEDGER.days} days of production turns</div>
+          <div class="band-val">{LEDGER.cacheHitPct}%</div>
+          <div class="band-label">KV cache hit across {LEDGER.cachedTokensDisplay} cached prompt tokens</div>
         </div>
       </div>
       <p class="band-take">
-        {LEDGER.totalTokensDisplay} tokens processed · {LEDGER.cachedTokensDisplay} served from
-        cache · ${LEDGER.netSavingsUsd.toLocaleString('en-US')} net savings.
-        <a class="offer-link" href="/proof/">See the full ledger →</a>
+        The ledger covers {STACK_HISTORY.length} measured engine and model eras across Qwen4,
+        Seppia, llama.cpp and Glimmer Forge. <a class="offer-link" href="/proof/">Open the ledger →</a>
       </p>
     </div>
   </section>
 
   <section class="section band">
     <div class="wrap">
-      <h2>{CANONICAL_STACK.model} on {CANONICAL_STACK.engine}: our single-GPU floor.</h2>
-      <div class="ladder" role="list" aria-label="Throughput by context length">
-        {
-          CANONICAL_STACK.throughput.map((t) => (
-            <div class="ladder-step" role="listitem">
-              <span class="ladder-tps">{t.tps}</span>
-              <span class="ladder-ctx">tok/s @ {t.ctx}</span>
-            </div>
-          ))
-        }
-        <div class="ladder-step">
-          <span class="ladder-tps">{CANONICAL_STACK.cachedPrefill.ttft}</span>
-          <span class="ladder-ctx">cached prefill</span>
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Measured stacks</span>
+          <h2>A new model gets a new row.</h2>
         </div>
-        <div class="ladder-step">
-          <span class="ladder-tps">{CANONICAL_STACK.multiNeedle.score}</span>
-          <span class="ladder-ctx">needle recall @ 92K</span>
-        </div>
-        <div class="ladder-step">
-          <span class="ladder-tps">{CANONICAL_STACK.vram}</span>
-          <span class="ladder-ctx">VRAM footprint</span>
-        </div>
+        <p class="section-lede">
+          The current bench is {CURRENT_BENCH.model} on {CURRENT_BENCH.engine}
+          {' '}{CURRENT_BENCH.engineBuild.replace('Glimmer Forge ', '')}, measured
+          {' '}{CURRENT_BENCH.measuredAtLabel} on {CURRENT_BENCH.gpu}, while older stacks remain in
+          the catalog with their own dates and receipts.
+        </p>
       </div>
-      <p class="section-lede">
-        Benchmarked from a single 24 GB card up to multi-GPU VPC clusters. The 3090 floor proves the
-        craft; the same runtime, prompts, and caches scale to A100, H100, and L40S fleets.
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Model</th><th>Engine</th><th>GPU</th><th>Measured result</th><th>Date</th></tr></thead>
+          <tbody>
+            {BENCH_STACKS.slice(0, 5).map((s) => (
+              <tr>
+                <td data-label="Model"><a href={`/stacks/#${s.id}`}><strong>{s.model}</strong></a><div class="small muted">{s.quant}</div></td>
+                <td data-label="Engine">{s.engine} {s.engineVersion}</td>
+                <td data-label="GPU">{s.hardware}</td>
+                <td data-label="Measured result">{s.headline}</td>
+                <td data-label="Date">{s.date}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="band-take">
+        <a class="offer-link" href="/stacks/">All measured stacks and ledger history →</a>
       </p>
-      <p class="mono small muted">
-        Controlled bench: {CANONICAL_STACK.measuredAtLabel} · {CANONICAL_STACK.engineBuild} ·
-        {' '}{CANONICAL_STACK.model} {CANONICAL_STACK.quant} · 1× RTX 3090
-      </p>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Engines &amp; runtime</span>
+          <h2>Glimmer Forge, glimmer-turbo-win, and Castor.</h2>
+        </div>
+        <p class="section-lede">
+          Castor maintains two MIT inference engines for local GGUF serving and the AGPL MCP runtime
+          that drives any OpenAI-compatible endpoint.
+        </p>
+      </div>
       <div class="band-cards">
-        <a class="card band-card" href="/deployments/">
-          <span class="card-kicker">Deployment atlas</span>
-          <h3 class="card-title">Verified GPU recipes</h3>
-          <p class="small">Engines, quantisations, and measured throughput per card.</p>
-        </a>
-        <a class="card band-card" href="/proof/">
-          <span class="card-kicker">Proof</span>
-          <h3 class="card-title">Benchmarks & method</h3>
-          <p class="small">Independent suites, contamination-free task sets, raw logs.</p>
-        </a>
-        <a class="card band-card" href="/notes/castor-v2-architecture/">
-          <span class="card-kicker">Architecture</span>
-          <h3 class="card-title">How v2 is built</h3>
-          <p class="small">Paged KV residency, continuous batching, TaskGate serialization.</p>
+        {ENGINES.map((e) => (
+          <a class="card band-card" href={e.href || e.repo} target={e.href ? undefined : '_blank'} rel={e.href ? undefined : 'noreferrer'}>
+            <span class="card-kicker">{e.role} · {e.license}</span>
+            <h3 class="card-title">{e.name}</h3>
+            <p class="small">{e.summary}</p>
+            <p class="mono small muted">{e.status}</p>
+          </a>
+        ))}
+        <a class="card band-card" href="/install/">
+          <span class="card-kicker">Runtime · AGPL-3.0</span>
+          <h3 class="card-title">Castor MCP runtime</h3>
+          <p class="small">
+            Castor is a sandboxed coworker loop exposed over stdio MCP, with three MCP tools, ten
+            coworker tools, OS-level confinement and workspace-diff receipts. On the {swr.suite}
+            {' '}10-task subset, castor-delegation scored {swr.delegation.castorScore}/10 with
+            {' '}{swr.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens.
+          </p>
+          <p class="mono small muted">v{SITE.version} · npm mcp-castor</p>
         </a>
       </div>
-    </div>
-  </section>
-
-  <section class="section band">
-    <div class="wrap">
-      <h2>Agents run inside a measured perimeter.</h2>
-      <p class="section-lede">
-        The same runtime powers coding agents, internal DB and RAG analysts, SRE and log triage, and
-        confidential PDF and document workflows. Every tool call is sandboxed, scoped, and logged.
-      </p>
-      <p class="section-lede mt-2">
-        Delegation quality is published too. On {swr.suite} ({swr.harness}, {swr.subset}, seed
-        {swr.seed}), castor-delegation scores {swr.delegation.castorScore}/10 against cloud-only
-        {swr.delegation.baseline}, with {swr.delegation.cloudPromptTokens.reductionPct}% fewer cloud
-        prompt tokens. castor-local scores {swr.local.castorScore}/10 against
-        {swr.local.baseline} on the identical local model.
-      </p>
-      <div class="control-strip">
-        <div class="control-item">
-          <h3>Coding, DB/RAG, documents</h3>
-          <p class="small">Deterministic AST edits, SQL analysis over internal data, and confidential document workflows behind one sandbox.</p>
-        </div>
-        <div class="control-item">
-          <h3>Sandboxed shell</h3>
-          <p class="small">Multi-layer command policy with SSRF and egress blocking.</p>
-        </div>
-        <div class="control-item">
-          <h3>Castor Trace</h3>
-          <p class="small">Real-time telemetry on every tool call, token, and turn.</p>
-        </div>
-      </div>
-      <p class="band-take"><a class="offer-link" href="/security/">Read the security model →</a></p>
-      <p class="band-take small muted">
-        Deeper cuts live in five topic hubs: <a href="/notes/cost/">cost</a>,
-        <a href="/notes/hardware/">hardware</a>, <a href="/notes/agents/">agents</a>,
-        <a href="/notes/sovereign/">sovereign</a>, and <a href="/notes/engines/">engines</a> — or
-        <a href="/notes/">browse every note</a>.
+      <p class="band-take">
+        <a class="offer-link" href="/engines/">Compare engines and runtimes →</a>
+        {' · '}
+        <a class="offer-link" href="/glimmer-forge/">Glimmer Forge benchmarks →</a>
       </p>
     </div>
   </section>
 
   <section class="section band">
     <div class="wrap">
-      <span class="kicker">Clear engagements</span>
-      <h2>Start free, scale to sovereign.</h2>
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Inference tuning</span>
+          <h2>For the stack you already run.</h2>
+        </div>
+        <p class="section-lede">
+          Each engagement starts with a five-day X-ray that benchmarks your prompts on your own
+          cards and concurrency against three candidate stacks, with fixed scope and published
+          prices.
+        </p>
+      </div>
       <div class="band-cards">
-        {
-          engagements.map((p) => (
-            <a class="card band-card" href={p.href}>
-              <span class="card-kicker">{p.price} · {p.time}</span>
-              <h3 class="card-title">{p.name}</h3>
-              <p class="small">{p.summary}</p>
-            </a>
-          ))
-        }
+        {engagements.map((p) => (
+          <a class="card band-card" href={p.href}>
+            <span class="card-kicker">{p.price} · {p.time}</span>
+            <h3 class="card-title">{p.name}</h3>
+            <p class="small">{p.summary}</p>
+          </a>
+        ))}
       </div>
-      <p class="band-take"><a class="offer-link" href="/pricing/">All engagements & pricing →</a></p>
+      <p class="band-take">
+        <a class="offer-link" href="/services/">All services →</a>
+        {' · '}
+        <a class="offer-link" href="/pricing/">Price sheet →</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Research</span>
+          <h2>Bench reports and production ledgers.</h2>
+        </div>
+        <p class="section-lede">
+          Each note links the config, card, engine build and command behind its numbers.
+        </p>
+      </div>
+      <div class="band-cards">
+        {recentNotes.map((n) => (
+          <a class="card band-card" href={`/notes/${n.slug}/`}>
+            <span class="card-kicker">{n.dateLabel} · {n.category}</span>
+            <h3 class="card-title">{n.title}</h3>
+            <p class="small">{n.summary}</p>
+          </a>
+        ))}
+      </div>
+      <p class="band-take">
+        <a class="offer-link" href="/notes/">All research notes →</a>
+        {' · '}
+        <a class="offer-link" href="/deployments/">Deployment atlas →</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap cta-band">
+    <div class="stack stack--sm">
+      <span class="section-index">Next</span>
+      <h2>Bring the GPU and the workload.</h2>
+      <p class="lede">
+        Send the card, model, context and concurrency you are working with, and you will get a
+        measurement plan and a paid X-ray scope within two business days.
+      </p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/contact/">Book a stack review</a>
+      <a class="btn btn--ghost" href="/services/inference/">X-ray details</a>
     </div>
   </section>
 </Layout>

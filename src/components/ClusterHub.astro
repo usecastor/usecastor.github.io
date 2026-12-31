@@ -15,7 +15,7 @@ interface Props {
 const { cluster } = Astro.props;
 const meta = clusterMeta(cluster);
 const posts = notesIn(cluster);
-const others = ['cost', 'hardware', 'agents', 'sovereign', 'engines'].filter((c) => c !== cluster) as ClusterSlug[];
+const others = ['cost', 'sovereign'].filter((c) => c !== cluster) as ClusterSlug[];
 
 const siteUrl = 'https://usecastor.dev';
 const url = `${siteUrl}/notes/${cluster}/`;
@@ -24,7 +24,7 @@ const breadcrumbs = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
-    { '@type': 'ListItem', position: 2, name: 'Field notes', item: `${siteUrl}/notes/` },
+    { '@type': 'ListItem', position: 2, name: 'Research', item: `${siteUrl}/notes/` },
     { '@type': 'ListItem', position: 3, name: meta.title, item: url },
   ],
 };
@@ -57,9 +57,9 @@ const collection = {
   <section class="section section--tight page-hero">
     <div class="wrap">
       <p class="mono small muted" style="margin:0 0 .75rem;">
-        <a href="/notes/" style="text-decoration:none;">Field notes</a> / {meta.title}
+      <a href="/notes/">Research</a> / {meta.title}
       </p>
-      <span class="kicker">{posts.length} article{posts.length === 1 ? '' : 's'} · measured on real hardware</span>
+      <span class="kicker">{posts.length} note{posts.length === 1 ? '' : 's'}</span>
       <h1 class="mt-2">{meta.h1}</h1>
       <p class="lede mt-2">{meta.lede}</p>
     </div>
@@ -85,7 +85,7 @@ const collection = {
             </div>
             <h2 class="card-title">{post.title}</h2>
             <p class="small muted">{post.summary}</p>
-            <span class="blog-card-read">Read article →</span>
+            <span class="blog-card-read">Read note →</span>
           </a>
         ))}
       </div>
@@ -98,13 +98,13 @@ const collection = {
 
   <section class="section">
     <div class="wrap">
-      <span class="section-index">Other clusters</span>
+      <span class="section-index">Other topics</span>
       <div class="grid-2 mt-2">
         {others.map((slug) => {
           const o = clusterMeta(slug);
           return (
             <a class="card band-card" href={`/notes/${slug}/`}>
-              <span class="card-kicker">{notesIn(slug).length} articles</span>
+              <span class="card-kicker">{notesIn(slug).length} notes</span>
               <h3 class="card-title">{o.h1}</h3>
               <p class="small">{o.lede}</p>
             </a>

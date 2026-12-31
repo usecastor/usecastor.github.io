@@ -2,7 +2,7 @@
 import { LEDGER, V2_ENGINE_COHORT, COUNTERFACTUAL_TIERS } from '../data/site';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
-// Certified v2 Qwen4 · llamAmpere cache hit; the cumulative LEDGER blend is fallback only.
+// Engine-timed cohort cache hit; the cumulative LEDGER blend is fallback only.
 const cacheHitPct = V2_ENGINE_COHORT?.cacheHitPct ?? LEDGER.cacheHitPct;
 // Workload shape from the live v2 cohort (fallback: cumulative ledger).
 const promptShare = V2_ENGINE_COHORT
@@ -36,7 +36,7 @@ const calcConfig = {
   baselineVolumeM: 300,
   /** Hard cap: 24/7 operation. */
   maxHours: 720,
-  /** Workload shape from the certified v2 cohort. */
+  /** Workload shape from the engine-timed cohort. */
   promptShare: Number(promptShare.toFixed(4)),
   writeShare: Number(writeShare.toFixed(4)),
   cacheHitPct,
@@ -95,8 +95,8 @@ const defaultIdx = defaultTier >= 0 ? defaultTier : 0;
     </div>
 
     <p class="calc-assumptions small muted">
-      Workload split from the certified v2 cohort: {promptSharePct}% prompt tokens at a {cacheHitPct}%
-      certified KV cache hit, {completionSharePct}% completion tokens, and {writeSharePct}% of uncached
+      Workload split from the engine-timed cohort: {promptSharePct}% prompt tokens at a {cacheHitPct}%
+      engine-timed KV cache hit, {completionSharePct}% completion tokens, and {writeSharePct}% of uncached
       prompt tokens billed as 5-minute-TTL cache writes. Local power scales with the offloaded team
       workload: {calcConfig.powerW} W metered against it ({calcConfig.baseHours} h/mo at
       {calcConfig.baselineVolumeM}M tokens, capped at 24/7) at ${calcConfig.ratePerKwh}/kWh.

@@ -6,8 +6,8 @@ import { SITE, LEDGER } from '../data/site';
 ---
 
 <Layout
-  title="About: the deployment bench for coding agents | Castor"
-  description="Castor is an independent studio building an open-source execution layer and fixed-scope deployment services for coding agents, measured on your hardware."
+  title="About: inference engineering on owned hardware | Castor"
+  description="Castor is an independent studio behind AGPL Castor MCP runtime and MIT Glimmer engines. We measure LLM stacks on an RTX 3090 and tune them on client hardware."
   canonicalPath="/about/"
 >
   <section class="section section--tight page-hero">
@@ -16,10 +16,11 @@ import { SITE, LEDGER } from '../data/site';
         <Logo size={44} />
         <span class="kicker">About Castor</span>
       </div>
-      <h1 class="mt-2">Private AI systems engineered for real hardware.</h1>
+      <h1 class="mt-2">Inference engineering on owned hardware.</h1>
       <p class="lede mt-2">
-        Castor helps engineering and infrastructure teams cut cloud AI spend, saturate private
-        GPUs, and run auditable coding agents inside their own walls.
+        Castor is the studio behind the open-source Castor MCP runtime and the MIT Glimmer Forge
+        and glimmer-turbo-win inference engines. We measure every stack on our own RTX 3090, publish
+        the configuration, and tune private LLM serving for teams running their own cards.
       </p>
     </div>
     <PageArt variant="about" />
@@ -28,40 +29,46 @@ import { SITE, LEDGER } from '../data/site';
   <section class="section section--paper">
     <div class="wrap split">
       <div class="split-copy">
-        <span class="section-index">Why Castor exists</span>
-        <h2>Keep frontier reasoning where it counts.</h2>
+        <span class="section-index">How the bench works</span>
+        <h2>A ledger from real coding sessions.</h2>
         <p class="section-lede">
-          A cloud coding agent re-sends the same files and logs on every turn, and that traffic is
-          the bill.
+          Abdullah Ali runs the bench: one RTX 3090 workstation on native Windows. Over
+          {' '}{LEDGER.days} days the production ledger recorded {LEDGER.totalTokensDisplay} tokens,
+          {' '}{LEDGER.cacheHitPct}% KV cache hits and ${LEDGER.electricityUsd.toFixed(2)} in
+          electricity; the same traffic at Claude Sonnet 5 list prices comes to
+          {' '}${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })},
+          so the ledger is also the reference workload for sizing decisions.
         </p>
         <p class="small muted">
-          Castor keeps the frontier model for the plan and moves the file, shell, search, and test
-          loop to a local model. The {LEDGER.days}-day ledger is the result: {LEDGER.totalTokensDisplay}
-          tokens locally, {LEDGER.cacheHitPct}% cache hits, a ${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-          cloud counterfactual against ${LEDGER.electricityUsd.toFixed(2)} in electricity.
+          The stack changes as models and engines improve. Qwen4, Seppia, llama.cpp and Glimmer
+          Forge each have a dated window in <a href="/proof/">the ledger</a>; new models get a new
+          row in <a href="/stacks/">Measured stacks</a> rather than overwriting old results.
         </p>
         <p class="small muted">
-          Castor is an agent-first harness exposed as MCP: three stdio tools any MCP-speaking
-          agent can drive, on a zero-trust runtime that stays free under AGPL-3.0. The services
-          pick the engine, quantisation, and context recipe for your card, measured and handed
-          over as a config.
+          Castor is an MCP execution layer written in Rust. Three stdio tools expose a sandboxed
+          coworker loop with workspace-diff receipts and OS-level confinement, and the worker talks
+          to any OpenAI-compatible engine on a local or cloud endpoint. The runtime is AGPL-3.0
+          open source with a commercial licence for embedding; Glimmer Forge and glimmer-turbo-win
+          are MIT-licensed.
         </p>
       </div>
       <div class="stack">
         <div class="card">
-          <span class="card-kicker">Principle 01</span>
-          <h3 class="card-title">Every number carries its source.</h3>
-          <p class="small">Every headline number has a source, a method, and a date. Derived figures are labelled derived.</p>
+          <span class="card-kicker">Repositories</span>
+          <h3 class="card-title">Code and releases</h3>
+          <p class="small">
+            <a href={SITE.github}>usecastor/castor</a> is the MCP runtime. 
+            <a href={SITE.forge}>ApatheticMioz/glimmer-forge</a> is the native Rust + CUDA engine and
+            <a href={SITE.turbo}>glimmer-turbo-win</a> is the llama.cpp distribution.
+          </p>
         </div>
         <div class="card">
-          <span class="card-kicker">Principle 02</span>
-          <h3 class="card-title">Vendor and independent columns stay separate.</h3>
-          <p class="small">Model cards are marketing documents. Independent harnesses are evidence. We publish both, each in its own column.</p>
-        </div>
-        <div class="card">
-          <span class="card-kicker">Principle 03</span>
-          <h3 class="card-title">Every gap gets a plan.</h3>
-          <p class="small">A capability that is not built yet carries a label and a delivery plan. The pilot is where those gaps get closed.</p>
+          <span class="card-kicker">Client work</span>
+          <h3 class="card-title">Start with an X-ray</h3>
+          <p class="small">
+            Five days on your prompts and cards with three candidate stacks. If none beats your
+            baseline, the X-ray is free; if one does, the fee credits toward a sprint.
+          </p>
         </div>
       </div>
     </div>
@@ -75,15 +82,16 @@ import { SITE, LEDGER } from '../data/site';
           <h2>What we do.</h2>
         </div>
         <p class="section-lede">
-          An independent, remote-first studio. We write the benchmarks, run the deployments, and
-          hand over the runbook.
+          Most engagements start with a serving stack that is slower than the hardware underneath
+          it. We benchmark your workload, change the engine, quantisation, cache or deployment
+          wiring, and hand over the launch config and measurement report.
         </p>
       </div>
       <ul class="checklist">
-        <li>Deployment X-rays and performance sprints on your hardware</li>
-        <li>Hybrid rollouts of Castor with your existing agent</li>
-        <li>Sovereign pilots with a local orchestrator and an audit trail</li>
-        <li>Published recipes, benchmarks, and field notes</li>
+        <li>Inference X-rays and tuning sprints on your hardware and prompts</li>
+        <li>Hybrid rollouts that keep frontier planning while running the agent loop locally</li>
+        <li>Sovereign and air-gapped pilots with a local orchestrator and audit ledger</li>
+        <li>Open-source engines, benchmark ledger and configuration notes</li>
       </ul>
     </div>
   </section>
@@ -94,8 +102,8 @@ import { SITE, LEDGER } from '../data/site';
         <span class="section-index">Contact</span>
         <h2 id="abdullah">Talk to the person who runs the bench.</h2>
         <p class="section-lede">
-          {SITE.founder.name} built the sandbox, tuned the stack, and keeps the ledger. A 30-minute
-          call: your card, your model, your agent, your workload.
+          {SITE.founder.name} built the sandbox, tunes the stacks and keeps the ledger. A 30-minute
+          call covers your card, model, agent and workload.
         </p>
         <div class="btn-row">
           <a class="btn btn--primary" href="/contact/">Book a review</a>
@@ -106,8 +114,8 @@ import { SITE, LEDGER } from '../data/site';
         <div class="instrument-head"><strong>{SITE.orgName}</strong><span>independent · remote-first</span></div>
         <div class="instrument-body stack stack--sm">
           <p class="small" style="color:var(--instrument-muted);">
-            Open-source engine: AGPL-3.0. Commercial licence available for proprietary embedding
-            and regulated deployments. The benchmark ledger and the deployment atlas are public.
+            Castor runtime: AGPL-3.0, commercial licence available. Glimmer Forge and
+            glimmer-turbo-win: MIT. Ledger, measured stacks and deployment configs are public.
           </p>
           <div class="row">
             <a class="tag tag--dark" href={SITE.github}>GitHub</a>

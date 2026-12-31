@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, SWE_REBENCH, COUNTERFACTUAL_TIERS, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
+import { SITE, LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, CURRENT_BENCH, REPO_BENCHMARKS, SWE_REBENCH, COUNTERFACTUAL_TIERS, PRICING, CLAIMS, FAQ, TOOL_DISTRIBUTION } from '../data/site';
 import { RECIPES } from '../data/recipes';
 import { NOTES } from '../data/notes';
 
@@ -13,7 +13,7 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push('Castor is an agent runtime written in Rust. It exposes three MCP tools over stdio: `castor_coworker` (dispatch), `castor_task` (status/cancel/list/stats/lease, including `castor_task(action="wait")`), and `castor_server` (engine lifecycle). The coworker loop exposes ten tools: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute, finish. Filesystem, shell, AST, and web tools are internal to the worker loop. Every completion is a receipt: a deterministic workspace diff plus command-completion records. Headless operation runs through `castor run`; `castor gc` reclaims state. Session hygiene: `reasoning_effort="high"` with KV-warm sessions keeps prefix-cache hit rates high.');
   lines.push('');
-  lines.push('Architecture at v' + SITE.version + ': an OpenAI-compatible wire contract (llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server) for local serving on a single 24 GB GPU, a flat `config.json` parsed with `deny_unknown_fields` plus per-request `extra_body`, native Windows and POSIX support (zero WSL), a FIFO `TaskGate` (`N=1` default), Job Object / POSIX process-tree kill with a 2s drain, refusal of `nohup` / `setsid` / `disown` escapes, and streaming bounded salvage (KV-invariant). State lives under `~/.castor`.');
+  lines.push('Architecture at v' + SITE.version + ': an OpenAI-compatible wire contract (Glimmer Forge, glimmer-turbo-win, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server) for local serving on a single 24 GB GPU, a flat `config.json` parsed with `deny_unknown_fields` plus per-request `extra_body`, native Windows and POSIX support (zero WSL), a FIFO `TaskGate` (`N=1` default), Job Object / POSIX process-tree kill with a 2s drain, refusal of `nohup` / `setsid` / `disown` escapes, and streaming bounded salvage (KV-invariant). State lives under `~/.castor`.');
   lines.push('');
   lines.push(`## 2. Ledger (${LEDGER.days} days)`);
   lines.push('');
@@ -36,7 +36,7 @@ export const GET: APIRoute = () => {
   }
   lines.push('');
   if (V2_ENGINE_COHORT) {
-    lines.push(`v2 engine cohort (${V2_ENGINE_COHORT.sessions} finalized sessions with llama.cpp engine timing on the v2 stack, ${V2_ENGINE_COHORT.turns.toLocaleString('en-US')} turns, engine-reported only):`);
+    lines.push(`engine-timed cohort (${V2_ENGINE_COHORT.sessions} finalized sessions with llama.cpp-family engine timing, ${V2_ENGINE_COHORT.turns.toLocaleString('en-US')} turns, engine-reported only):`);
     lines.push(`- Tokens: ${V2_ENGINE_COHORT.totalTokens.toLocaleString('en-US')} (${V2_ENGINE_COHORT.promptTokens.toLocaleString('en-US')} prompt / ${V2_ENGINE_COHORT.completionTokens.toLocaleString('en-US')} completion); reasoning share ${V2_ENGINE_COHORT.reasoningSharePct}%`);
     lines.push(`- KV cache hit: ${V2_ENGINE_COHORT.cacheHitPct}% of prompt tokens`);
     lines.push(`- Weighted decode: ${V2_ENGINE_COHORT.decodeTps} tok/s (p95 ${V2_ENGINE_COHORT.p95DecodeTps}, peak ${V2_ENGINE_COHORT.peakDecodeTps} over ${V2_ENGINE_COHORT.decodeSampleTurns.toLocaleString('en-US')} turns with ≥64 decode tokens)`);
@@ -44,7 +44,7 @@ export const GET: APIRoute = () => {
     lines.push(`- Median TTFT: ${V2_ENGINE_COHORT.medianTtftMs} ms`);
     lines.push('');
   }
-  lines.push(`Hardware: RTX 3090 24 GB, ${CANONICAL_STACK.model} (${CANONICAL_STACK.quant}) on ${CANONICAL_STACK.engine} with ${CANONICAL_STACK.profiles}, ${CANONICAL_STACK.dailyContext}-token daily context, ${CANONICAL_STACK.vram} VRAM, native Windows.`);
+  lines.push(`Hardware: RTX 3090 24 GB, ${CURRENT_BENCH.model} (${CURRENT_BENCH.quant}) on ${CURRENT_BENCH.engine} with ${CURRENT_BENCH.profiles}, ${CURRENT_BENCH.dailyContext}-token daily context, ${CURRENT_BENCH.vram} VRAM, native Windows.`);
   lines.push('');
   lines.push('## 3. Benchmarks');
   lines.push('');
@@ -53,15 +53,15 @@ export const GET: APIRoute = () => {
     lines.push(`- ${row.model} (${row.benchmark}): ${row.score.toFixed(1)}% at $${row.cost.toFixed(2)}/test`);
   }
   lines.push('');
-  lines.push(`${CANONICAL_STACK.model} on ${CANONICAL_STACK.engine} (measured, ${CANONICAL_STACK.measuredAtLabel}):`);
-  for (const row of CANONICAL_STACK.throughput) {
+  lines.push(`${CURRENT_BENCH.model} on ${CURRENT_BENCH.engine} (measured, ${CURRENT_BENCH.measuredAtLabel}):`);
+  for (const row of CURRENT_BENCH.throughput) {
     lines.push(`- Decode @ ${row.ctx}: ${row.tps} tok/s`);
   }
-  lines.push(`- Cached TTFT: ${CANONICAL_STACK.cachedPrefill.ttft} at ${CANONICAL_STACK.cachedPrefill.tps} tok/s (${CANONICAL_STACK.cachedPrefill.growth}, streaming bounded salvage)`);
-  lines.push(`- Multi-needle recall: ${CANONICAL_STACK.multiNeedle.score} at ${CANONICAL_STACK.multiNeedle.at}`);
-  lines.push(`- Specialty context: ${CANONICAL_STACK.specialtyContext}`);
+  lines.push(`- Cached TTFT: ${CURRENT_BENCH.cachedPrefill.ttft} at ${CURRENT_BENCH.cachedPrefill.tps} tok/s (${CURRENT_BENCH.cachedPrefill.growth}, streaming bounded salvage)`);
+  lines.push(`- Multi-needle recall: ${CURRENT_BENCH.multiNeedle.score} at ${CURRENT_BENCH.multiNeedle.at}`);
+  lines.push(`- Specialty context: ${CURRENT_BENCH.specialtyContext}`);
   lines.push('');
-  lines.push('Repo-level coding suites (contamination-free, original tasks):');
+  lines.push('Qwen4-35B-A3B launch figures (DeepSWE v1.1, NL2Repo):');
   for (const row of REPO_BENCHMARKS) {
     lines.push(`- ${row.suite} (${row.harness}): ${row.qwen4.toFixed(1)}%. ${row.detail}${row.peerBand !== '—' ? `; peer band ${row.peerBand}% (${row.peers})` : ''}`);
     for (const c of row.comparators) lines.push(`  - ${c.model}: ${c.score.toFixed(1)}%`);
@@ -116,7 +116,7 @@ export const GET: APIRoute = () => {
     lines.push(`- ${t.name}: ${t.calls.toLocaleString('en-US')} calls (${t.share}%), ${t.errors} errors`);
   }
   lines.push('');
-  lines.push('## 10. Field notes');
+  lines.push('## 10. Research');
   lines.push('');
   for (const n of NOTES) {
     lines.push(`- [${n.title}](https://usecastor.dev/notes/${n.slug}/) — ${n.summary}`);

@@ -1,12 +1,12 @@
 ---
-import { V2_ENGINE_COHORT, CANONICAL_STACK } from '../data/site';
+import { V2_ENGINE_COHORT, CURRENT_BENCH } from '../data/site';
 
-// Measured median time to first token on finalized v2 llamAmpere sessions with
+// Measured median time to first token on finalized engine-timed sessions with
 // warm repository prefixes (engine-reported ttft_ms across the live cohort).
 const medianTtftMs = V2_ENGINE_COHORT?.medianTtftMs;
 const ttftHeadline = medianTtftMs
-  ? `${Math.round(medianTtftMs)}ms median time to first token on warm prefixes (${CANONICAL_STACK.cachedPrefill.ttft} cached TTFT on the canonical stack).`
-  : `Cached TTFT on warm repository prefixes: ${CANONICAL_STACK.cachedPrefill.ttft}.`;
+  ? `${Math.round(medianTtftMs)}ms median time to first token on warm prefixes (${CURRENT_BENCH.cachedPrefill.ttft} cached TTFT on the current bench).`
+  : `Cached TTFT on warm repository prefixes: ${CURRENT_BENCH.cachedPrefill.ttft}.`;
 
 interface TierData {
   id: string;
@@ -42,15 +42,15 @@ const TIERS: TierData[] = [
     title: 'Single-developer private workstation',
     evidence: 'measured',
     summary:
-      'Dedicated consumer and workstation GPUs run the canonical Qwen4-35B-A3B stack locally, keeping full repository reads and multi-turn edits inside Castor on native Windows or POSIX.',
+      `Dedicated consumer and workstation GPUs run the current bench: ${CURRENT_BENCH.model} on ${CURRENT_BENCH.engine} with ${CURRENT_BENCH.dailyContextLabel} context, keeping repository reads and edits inside Castor on native Windows or POSIX.`,
     specs: [
       { label: 'Target team', value: '1 active developer' },
       { label: 'GPU footprint', value: '1× RTX 3090 / 4090 / 5090' },
-      { label: 'Serving stack', value: 'llamAmpere · llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API' },
+      { label: 'Serving stack', value: 'Glimmer Forge / llama.cpp / vLLM / SGLang / any OpenAI API' },
       { label: 'Operating cost', value: 'Owned hardware or ~$180/mo equiv.' },
     ],
     models: [
-      { name: 'Qwen4-35B-A3B', slug: 'qwen4-35b-strata-workstation', note: `${CANONICAL_STACK.throughput[0].tps} tok/s @ ${CANONICAL_STACK.throughput[0].ctx} · ${CANONICAL_STACK.vram} · llamAmpere` },
+      { name: CURRENT_BENCH.model, slug: 'muse-glimmer-forge-workstation', note: `${CURRENT_BENCH.throughput[0].tps} tok/s @ ${CURRENT_BENCH.throughput[0].ctx} · ${CURRENT_BENCH.vram} · ${CURRENT_BENCH.engine}` },
       { name: 'Qwen3-14B / Phi-4', slug: 'qwen3-14b-compact', note: 'Fast compact tier · 12–16 GB VRAM' },
     ],
     highlights: [
@@ -62,15 +62,15 @@ const TIERS: TierData[] = [
       cardLabel: 'Single 24 GB workstation',
       reservoir: '1× RTX 3090 · 24.0 GiB',
       capacityGiB: 24.0,
-      weightsGiB: 18.2,
-      kvGiB: 2.26,
-      runtimeGiB: 0.75,
-      usedGiB: 21.21,
-      quant: 'ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar',
-      context: '500,224 daily (500K daily) · 1,048,576 specialty',
-      ttft: `${CANONICAL_STACK.cachedPrefill.ttft} ${CANONICAL_STACK.cachedPrefill.growth} TTFT`,
-      throughput: `${CANONICAL_STACK.throughput[0].tps} tok/s @ ${CANONICAL_STACK.throughput[0].ctx} · ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at}`,
-      readout: `2.79 GiB headroom above the working set (21,723 MiB used) · measured ${CANONICAL_STACK.measuredAtLabel} on ${CANONICAL_STACK.engineBuild}.`,
+      weightsGiB: 19.2,
+      kvGiB: 2.2,
+      runtimeGiB: 0.8,
+      usedGiB: 22.2,
+      quant: CURRENT_BENCH.quant,
+      context: `${CURRENT_BENCH.dailyContext} (${CURRENT_BENCH.dailyContextLabel}) daily · 2,097,152 P2`,
+      ttft: `${CURRENT_BENCH.cachedPrefill.ttft} ${CURRENT_BENCH.cachedPrefill.growth} TTFT`,
+      throughput: `${CURRENT_BENCH.throughput[0].tps} tok/s @ ${CURRENT_BENCH.throughput[0].ctx} · ${CURRENT_BENCH.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CURRENT_BENCH.prefill.at}`,
+      readout: `${CURRENT_BENCH.vramDetail} · measured ${CURRENT_BENCH.measuredAtLabel} on ${CURRENT_BENCH.engineBuild}.`,
     },
   },
   {

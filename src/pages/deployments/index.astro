@@ -34,15 +34,16 @@ const itemList = {
   <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Deployment atlas</span>
-      <h1 class="mt-2">The deployment bench.</h1>
+      <h1 class="mt-2">Hardware and model envelopes.</h1>
       <p class="lede mt-2">
-        Reference 2026 model and hardware envelopes from single-developer workstations up to
-        multi-node enterprise clusters.
+        Reference configurations for private LLM serving, from a 24 GB single-user workstation to
+        48–80 GB team nodes and multi-GPU clusters. The RTX 3090 row is measured end to end; larger
+        tiers are sized from weight, KV cache and runtime arithmetic.
       </p>
       <div class="hero-note mt-3">
-        <span>{RECIPES.length} reference tiers</span>
-        <span>1-dev workstation to cluster</span>
-        <span>Measured on your workload</span>
+        <span>{RECIPES.length} reference configurations</span>
+        <span>16 GB – multi-node</span>
+        <span>RTX 3090 measured end to end</span>
       </div>
     </div>
     <PageArt variant="deployments" />
@@ -59,11 +60,12 @@ const itemList = {
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">Reference configurations</span>
-          <h2>{RECIPES.length} reference tiers. One measured end to end.</h2>
+          <h2>{RECIPES.length} configurations across four hardware classes.</h2>
         </div>
         <p class="section-lede">
-          The RTX 3090 floor is measured on production traffic. Every tier above it is sized from
-          the same weight, KV and runtime maths, so the numbers scale with the card you put under it.
+          The RTX 3090 entry is measured on production traffic. Larger tiers use the same weight,
+          KV and runtime math scaled to the card; the 5-day X-ray measures your actual prompts on
+          the target hardware.
         </p>
       </div>
 
@@ -111,11 +113,11 @@ const itemList = {
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">Method</span>
-          <h2>How we validate a deployment.</h2>
+          <h2>What the X-ray measures.</h2>
         </div>
         <p class="section-lede">
-          The 5-day X-ray measures memory headroom, peak kernel speed, and replayed concurrency on
-          your actual prompts.
+          The 5-day X-ray runs your prompts on the target card: fit, single-stream speed, replayed
+          concurrency and a 30-task quality slice.
         </p>
       </div>
 
@@ -139,13 +141,15 @@ const itemList = {
       </div>
 
       <div class="callout mt-3">
-        A recipe that wins the peak test can lose the replay: batch composition, prefix-cache
-        state, and context length decide the number. We publish both.
+        A stack that wins at concurrency 1 can lose at concurrency 4 once the KV pool fills. The
+        X-ray replays your prompts at C=1/4/16; on this site only the RTX 3090 row is measured, and
+        the tiers above it are arithmetic.
       </div>
 
       <div class="btn-row mt-3">
-        <a class="btn btn--primary" href="/services/inference/">Book a deployment X-ray</a>
-        <a class="btn btn--ghost" href="/proof/">See the measurement method</a>
+        <a class="btn btn--primary" href="/services/inference/">Book a stack X-ray</a>
+        <a class="btn btn--ghost" href="/stacks/">Measured stacks</a>
+        <a class="btn btn--ghost" href="/proof/#method">Measurement method</a>
       </div>
     </div>
   </section>

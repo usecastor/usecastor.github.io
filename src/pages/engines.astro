@@ -1,0 +1,106 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageArt from '../components/PageArt.astro';
+import { SITE } from '../data/site';
+import { ENGINES, COMPATIBLE_RUNTIMES } from '../data/stacks';
+---
+
+<Layout
+  title="Engines: Glimmer Forge, glimmer-turbo-win, Castor | Castor"
+  description="Glimmer Forge and glimmer-turbo-win are MIT inference engines for local serving. Castor is an AGPL MCP runtime that drives any OpenAI-compatible endpoint."
+  canonicalPath="/engines/"
+>
+  <section class="section section--tight page-hero">
+    <div class="wrap">
+      <span class="kicker">Engines &amp; runtime</span>
+      <h1 class="mt-2">Inference engines we build and tune.</h1>
+      <p class="lede mt-2">
+        Castor maintains two MIT inference engines and the AGPL Castor MCP runtime, while client
+        stacks run on whichever engine fits the GPU and model: vLLM, SGLang, llama.cpp, llamAmpere
+        or Glimmer Forge.
+      </p>
+      <div class="hero-note mt-3">
+        <span>MIT engines</span>
+        <span>AGPL runtime + commercial licence</span>
+        <span>16 GB – 48 GB GPU profiles</span>
+      </div>
+    </div>
+    <PageArt variant="services" />
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="grid-2">
+        {ENGINES.map((e) => (
+          <article class="card">
+            <div class="row" style="justify-content:space-between; align-items:baseline; gap:1rem;">
+              <span class="card-kicker">{e.role} · {e.license}</span>
+              <span class="mono small muted">{e.status}</span>
+            </div>
+            <h2 class="card-title mt-1">{e.href ? <a href={e.href}>{e.name}</a> : e.name}</h2>
+            <p class="small muted">{e.stack}</p>
+            <p class="small mt-1">{e.summary}</p>
+            <ul class="checklist small">
+              {e.facts.map((f) => <li>{f}</li>)}
+            </ul>
+            <div class="recipe-foot">
+              <span>{e.license}</span>
+              <a href={e.href || e.repo}>{e.href ? 'Engine page →' : 'GitHub →'}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <article class="card card--dark mt-3">
+        <div class="row" style="justify-content:space-between; align-items:baseline; gap:1rem;">
+          <span class="card-kicker">Runtime · AGPL-3.0-only + commercial</span>
+          <span class="mono small">v{SITE.version}</span>
+        </div>
+        <h2 class="card-title mt-1"><a href="/install/">Castor MCP runtime</a></h2>
+        <p class="small mt-1">
+          Rust execution layer for coding agents. Three MCP tools expose a sandboxed coworker over
+          stdio; the worker points at any OpenAI-compatible endpoint, local or cloud. Landlock v7 +
+          seccomp on Linux, restricted tokens + Job Objects on Windows, Seatbelt on macOS. Completion
+          receipts record every workspace diff and command result.
+        </p>
+        <div class="btn-row mt-2">
+          <a class="btn btn--primary" href="/install/">Install Castor</a>
+          <a class="btn btn--ghost" href="/security/">Security model</a>
+          <a class="btn btn--ghost" href={SITE.github} target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Compatible runtimes</span>
+          <h2>One OpenAI wire contract; swap the engine.</h2>
+        </div>
+        <p class="section-lede">
+          Castor and the Glimmer engines speak the same <code>/v1</code> contract used by these
+          servers. Benchmarks on this site carry the exact engine build that produced them.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Runtime</th><th>Fit on this bench</th></tr></thead>
+          <tbody>
+            {COMPATIBLE_RUNTIMES.map((r) => (
+              <tr>
+                <td data-label="Runtime"><strong>{r.name}</strong></td>
+                <td data-label="Fit on this bench">{r.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="btn-row mt-3">
+        <a class="btn btn--primary" href="/services/inference/">Scope an engine tune</a>
+        <a class="btn btn--ghost" href="/stacks/">See measured stacks</a>
+      </div>
+    </div>
+  </section>
+</Layout>

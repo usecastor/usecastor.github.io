@@ -5,21 +5,22 @@ import PageArt from '../../components/PageArt.astro';
 ---
 
 <Layout
-  title="Deployment services: hybrid, sovereign, tuning | usecastor"
-  description="Three ways to deploy coding agents on your own GPUs: hybrid rollout, sovereign pilot, and inference tuning. Fixed scope, published prices."
+  title="Inference services: tuning, rollout, sovereign | Castor"
+  description="Fixed-scope services for private LLM serving: inference X-rays and tuning, hybrid rollouts and air-gapped pilots."
   canonicalPath="/services/"
 >
   <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Services</span>
-      <h1 class="mt-2">Deploy the stack and prove the numbers.</h1>
+      <h1 class="mt-2">Tune the stack, then hand over the config.</h1>
       <p class="lede mt-2">
-        Every engagement is fixed scope with published pricing: cloud-to-private sizing, inference
-        tuning, hybrid agent rollouts, and air-gapped sovereign pilots.
+        Every engagement fixes the scope and price up front. We start with an X-ray on your prompts
+        and cards, then implement the winning stack, roll out a hybrid coding agent, or build an
+        air-gapped deployment.
       </p>
       <div class="btn-row mt-3">
         <a class="btn btn--primary" href="/contact/">Book a free review</a>
-        <a class="btn btn--ghost" href="/pricing/">See the full price sheet</a>
+        <a class="btn btn--ghost" href="/pricing/">See the price sheet</a>
       </div>
     </div>
     <PageArt variant="services" />
@@ -32,8 +33,8 @@ import PageArt from '../../components/PageArt.astro';
           <span class="card-kicker">Service</span>
           <h2 class="card-title">Inference tuning</h2>
           <p class="small">
-            Keep your agent. We find the right engine, quantisation, and context recipe for your
-            GPU, then measure it on your workload. X-ray from $3,500, sprint from $12,000.
+            We benchmark three candidate stacks on your hardware and prompts, check quality on a
+            30-task slice, and hand over the launch config. X-ray from $3,500; sprint from $12,000.
           </p>
           <span class="small" style="color:var(--accent); font-weight:500;">Read the offer →</span>
         </a>
@@ -41,8 +42,8 @@ import PageArt from '../../components/PageArt.astro';
           <span class="card-kicker">Deployment</span>
           <h2 class="card-title">Hybrid rollout</h2>
           <p class="small">
-            Frontier brain, local hands. Castor, your engine, and your team wired together in five
-            days. From $12,000, up to 10 seats.
+            Your cloud agent keeps the planning role while file reads, edits and test runs execute on
+            your own GPU through Castor. Five to ten days, up to 10 seats, from $12,000.
           </p>
           <span class="small" style="color:var(--accent); font-weight:500;">Read the offer →</span>
         </a>
@@ -50,8 +51,8 @@ import PageArt from '../../components/PageArt.astro';
           <span class="card-kicker">Pilot</span>
           <h2 class="card-title">Sovereign deployment</h2>
           <p class="small">
-            Local-only for teams that cannot send code out. Air-gapped build, local orchestrator,
-            hash-chained ledger, egress attestation. From $25,000.
+            An air-gapped coding-agent deployment with a local orchestrator, hash-chained audit ledger,
+            egress attestation and SSO. Four-week pilot from $25,000.
           </p>
           <span class="small" style="color:var(--accent); font-weight:500;">Read the offer →</span>
         </a>
@@ -64,19 +65,19 @@ import PageArt from '../../components/PageArt.astro';
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">Start here</span>
-          <h2>The first paid step is the X-ray.</h2>
+          <h2>Start with the X-ray.</h2>
         </div>
         <p class="section-lede">
-          It is deliberately small: five days, three candidate stacks, one report, one working
-          config. If we cannot beat your baseline, you do not pay. If we can, the fee is credited
-          toward the sprint.
+          The X-ray costs $3,500 and runs for five days: baseline on your prompts, three candidate
+          stacks, a 30-task quality check and one launch config. If none of the candidates beats your
+          baseline, there is no invoice; if one does, the fee credits toward the sprint.
         </p>
       </div>
       <ServiceCards ids={['xray', 'sprint', 'retainer']} />
       <div class="callout mt-3">
-        Adjacent work we scope separately: repo-specific evaluation harnesses, retrieval over
-        internal documents, LoRA/QLoRA experiments, and custom agent workflow plumbing. If it is
-        not on the price sheet, it is a scoped quote.
+        Separate scopes include repository-specific evaluation harnesses, retrieval over internal
+        documents, LoRA/QLoRA experiments and custom agent workflow plumbing. Each is quoted after a
+        short scoping call.
       </div>
     </div>
   </section>

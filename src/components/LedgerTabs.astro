@@ -16,7 +16,7 @@ const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1
 
 <div class="ledger-explorer" data-ledger-explorer>
   <div class="tabs" role="tablist" aria-label="Ledger views">
-    <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="lxp-engine" id="lxt-engine" data-panel="engine">Certified v2 Engine</button>
+    <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="lxp-engine" id="lxt-engine" data-panel="engine">Engine-timed cohort</button>
     <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="lxp-ledger" id="lxt-ledger" data-panel="ledger" tabindex="-1">{LEDGER.days}-Day Cumulative Ledger</button>
     <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="lxp-tools" id="lxt-tools" data-panel="tools" tabindex="-1">Tool Mix</button>
     <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="lxp-ladder" id="lxt-ladder" data-panel="ladder" tabindex="-1">Counterfactual Ladder</button>
@@ -26,7 +26,7 @@ const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1
     <p class="small muted" style="margin-bottom:0.75rem;">
       Cumulative multi-engine history — {LEDGER.windowStart} → {LEDGER.windowEnd} across every
       engine in the window, backfill-calibrated. Current headline performance lives in the
-      Certified v2 Engine tab.
+      Engine-timed cohort tab.
     </p>
     <div class="split split--wide">
       <div class="stack">
@@ -80,7 +80,7 @@ const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1
     {cohort ? (
       <>
         <div class="inst-grid">
-          <div class="inst-stat"><div class="inst-label">Decode</div><div class="inst-num tabular-nums">{cohort.decodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">raw llamAmpere engine decode</div></div>
+          <div class="inst-stat"><div class="inst-label">Decode</div><div class="inst-num tabular-nums">{cohort.decodeTps}<span class="inst-unit"> tok/s</span></div><div class="inst-sub">raw engine-timed decode</div></div>
           <div class="inst-stat"><div class="inst-label">Effective prefill</div><div class="inst-num tabular-nums">{(cohort.ingestionTps / 1000).toFixed(1)}k<span class="inst-unit"> tok/s</span></div><div class="inst-sub">total prompt tokens / engine prefill time</div></div>
           <div class="inst-stat"><div class="inst-label">KV cache hit</div><div class="inst-num tabular-nums">{cohort.cacheHitPct}<span class="inst-unit">%</span></div><div class="inst-sub">{cohort.cachedTokens.toLocaleString('en-US')} cached prompt tokens</div></div>
           <div class="inst-stat"><div class="inst-label">Median TTFT</div><div class="inst-num tabular-nums">{Math.round(cohort.medianTtftMs ?? 0)}<span class="inst-unit"> ms</span></div><div class="inst-sub">warm prefix</div></div>
@@ -101,7 +101,7 @@ const maxTier = COUNTERFACTUAL_TIERS.reduce((m, t) => Math.max(m, t.totalUsd), 1
         </div>
         <p class="small muted mt-2">
           {fmt(cohort.sessions)} finalized sessions ({fmt(cohort.turns)} turns) spanning {fmt(cohort.totalTokens)}{' '}
-          tokens on the v2 llamAmpere stack. Reasoning share {cohort.reasoningSharePct}% of generation.
+          tokens in the engine-timed cohort. Reasoning share {cohort.reasoningSharePct}% of generation.
         </p>
       </>
     ) : (

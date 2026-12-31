@@ -4,14 +4,18 @@ import { SITE } from '../data/site';
 
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const links = [
-  { href: '/deployments/', label: 'Deployments' },
-  { href: '/services/', label: 'Services' },
+  { href: '/stacks/', label: 'Stacks' },
+  { href: '/engines/', label: 'Engines' },
   { href: '/proof/', label: 'Proof' },
-  { href: '/notes/', label: 'Notes' },
-  { href: '/pricing/', label: 'Pricing' },
+  { href: '/services/', label: 'Services' },
+  { href: '/notes/', label: 'Research' },
 ];
-const isActive = (href: string) =>
-  href === '/services/' ? path.startsWith('/services') : path === href.replace(/\/+$/, '');
+const isActive = (href: string) => {
+  if (href === '/services/') return path.startsWith('/services');
+  if (href === '/notes/') return path.startsWith('/notes');
+  if (href === '/engines/') return path.startsWith('/engines') || path.startsWith('/glimmer-forge');
+  return path === href.replace(/\/+$/, '');
+};
 ---
 
 <header class="site-header" data-header data-scrolled="false">

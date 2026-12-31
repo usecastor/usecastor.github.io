@@ -1,26 +1,43 @@
 # Legacy meta-refresh stubs -> true HTTP 301 redirects (Workers static assets).
-# Targets verified against the deleted stub pages' meta refresh + canonical URLs.
 /benchmarks/qwen3-8-27b-rtx-3090 /proof/ 301
 /benchmarks/qwen3-8-27b-rtx-3090/ /proof/ 301
 /claude-code-local-llm /services/hybrid/ 301
 /claude-code-local-llm/ /services/hybrid/ 301
 /enterprise/air-gapped-coding-agent /services/sovereign/ 301
 /enterprise/air-gapped-coding-agent/ /services/sovereign/ 301
+
+# Renamed and pruned notes.
 /notes/101-day-ledger /notes/one-gpu-ledger/ 301
 /notes/101-day-ledger/ /notes/one-gpu-ledger/ 301
+/notes/peak-vs-average /proof/ 301
+/notes/peak-vs-average/ /proof/ 301
+/notes/prefix-caching-multiplier /notes/one-gpu-ledger/ 301
+/notes/prefix-caching-multiplier/ /notes/one-gpu-ledger/ 301
+/notes/sparse-moe-memory-math /notes/24gb-sweet-spot/ 301
+/notes/sparse-moe-memory-math/ /notes/24gb-sweet-spot/ 301
+/notes/contamination-free-repo-benchmarks /proof/ 301
+/notes/contamination-free-repo-benchmarks/ /proof/ 301
+/notes/vendor-vs-independent /proof/ 301
+/notes/vendor-vs-independent/ /proof/ 301
+/notes/inference-engines-2026 /deployments/ 301
+/notes/inference-engines-2026/ /deployments/ 301
 
-# Cloudflare's built-in force-trailing-slash handler answers with 307 (temporary).
-# Pin canonical page URLs with true permanent 301s instead.
+# Removed cluster hubs -> Research index.
+/notes/agents /notes/ 301
+/notes/agents/ /notes/ 301
+/notes/hardware /notes/ 301
+/notes/hardware/ /notes/ 301
+/notes/engines /notes/ 301
+/notes/engines/ /notes/ 301
+
+# Canonical trailing-slash redirects.
 /about /about/ 301
 /calculator /calculator/ 301
 /contact /contact/ 301
 /deployments /deployments/ 301
 /install /install/ 301
 /notes /notes/ 301
-/notes/agents /notes/agents/ 301
 /notes/cost /notes/cost/ 301
-/notes/engines /notes/engines/ 301
-/notes/hardware /notes/hardware/ 301
 /notes/sovereign /notes/sovereign/ 301
 /pricing /pricing/ 301
 /privacy /privacy/ 301
@@ -31,3 +48,6 @@
 /services/inference /services/inference/ 301
 /services/sovereign /services/sovereign/ 301
 /terms /terms/ 301
+/stacks /stacks/ 301
+/engines /engines/ 301
+/glimmer-forge /glimmer-forge/ 301

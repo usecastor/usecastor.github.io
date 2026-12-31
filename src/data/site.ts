@@ -24,9 +24,9 @@ export const SITE = {
    * liquidation since Jul 2025) and Castor Technologies Inc (Canada).
    */
   orgName: 'usecastor',
-  tagline: 'Private LLM infrastructure without the cloud tax.',
+  tagline: 'Inference engineering on owned hardware.',
   description:
-    'We rescue $10k–$50k/month cloud AI bills, upgrade legacy GPU stacks (A100, H100, L40S, workstations), and deploy private AI agents for coding, internal knowledge retrieval, and document processing — measured on your real hardware.',
+    'Castor builds the open-source Castor MCP runtime and MIT Glimmer inference engines, and tunes private LLM serving from 16 GB cards to multi-GPU nodes.',
   /** Canonical entity + sales mailbox. Role address, not a person. */
   email: 'contact@usecastor.dev',
   /** Founder mailbox — bylines, about page, direct correspondence. */
@@ -39,6 +39,8 @@ export const SITE = {
     slug: 'abdullah',
   },
   github: 'https://github.com/usecastor/castor',
+  forge: 'https://github.com/ApatheticMioz/glimmer-forge',
+  turbo: 'https://github.com/ApatheticMioz/glimmer-turbo-win',
   npm: 'https://www.npmjs.com/package/mcp-castor',
   bookingUrl: 'https://cal.com/muhammad-abdullah-ali-castor/review',
   install: 'npx -y mcp-castor install',
@@ -47,6 +49,33 @@ export const SITE = {
 } as const;
 
 export const LEDGER = ledgerData.ledger;
+
+export interface StackHistoryEntry {
+  id: string;
+  engine: string;
+  model: string;
+  quant: string;
+  windowStart: string;
+  windowEnd: string;
+  sessions: number;
+  turns: number;
+  tokens: number;
+  promptTokens: number;
+  cachedTokens: number;
+  completionTokens: number;
+  cacheHitPct: number;
+  decodeTps: number | null;
+  toolCalls: number;
+  toolErrors: number;
+  provenance: 'recorded' | 'residual';
+  notes?: string;
+  latestVersion?: string | null;
+  variants?: Array<{ version: string; quant: string; sessions: number; turns: number; tokens: number }>;
+}
+
+/** Provenance-recorded stack eras from ledger.json (see scripts/sync-ledger.mjs). */
+export const STACK_HISTORY =
+  (ledgerData as { stackHistory?: StackHistoryEntry[] }).stackHistory ?? [];
 
 /**
  * Live v2 engine cohort: finalized sessions (~/.castor/sessions
@@ -222,25 +251,55 @@ export const QWEN_BENCH = {
 } as const;
 
 /**
- * Castor v2.1.0 canonical stack: Qwen4-35B-A3B (ATX-24GB-4.6bpw + engram-q8_0
- * PLE sidecar) on llamAmpere, one RTX 3090, native Windows. Throughput
- * measured with built-in MTP speculative decode, sjkvarn4 KV, QSA CLOCK host
- * KV paging; 500,224-token daily context, N=1.
+ * Current bench stack (30 Dec 2026): Muse Glimmer 1.5 30B on Glimmer Forge
+ * v0.3.10, one RTX 3090 24 GB, native Windows, 262.5 W cap. This is one
+ * measured stack, not a permanent canonical model; stackHistory in
+ * ledger.json and src/data/stacks.ts carry the rest.
  */
-export const CANONICAL_STACK = {
+export const CURRENT_BENCH = {
+  model: 'Muse Glimmer 1.5 30B',
+  quant: 'UD-Q4_K_XL + DFlash-2 INT4 + ViT-G/14',
+  engine: 'Glimmer Forge',
+  engineBuild: 'Glimmer Forge v0.3.10',
+  measuredAt: '2026-12-30',
+  measuredAtLabel: '30 December 2026',
+  profiles: 'P1 1M / DFlash-2 / SnapCache 4 GiB',
+  gpu: '1x RTX 3090 24 GB, native Windows',
+  dailyContext: '1,048,576',
+  dailyContextLabel: '1M',
+  vram: '22.2 GiB',
+  vramDetail: '1.86-1.95 GiB free; WDDM process_shared 100.0 MiB flat',
+  gate: '8 KV slots',
+  specialtyContext: '2,097,152-token P2 MixedIq profile (2M unified KV pool)',
+  throughput: [
+    { ctx: 'club-3090', tps: 185.5 },
+    { ctx: '480K warm', tps: 73.8 },
+    { ctx: '900K warm', tps: 59.9 },
+    { ctx: 'N=8 peak', tps: 811.0 },
+  ],
+  prefill: { tps: 1309, at: '480K cold' },
+  cachedPrefill: { ttft: '0.4-1.2s', tps: 1309, growth: 'warm-cache turn-1' },
+  multiNeedle: { score: '179.7K exact', at: 'RULER needle recall' },
+  toolJson: '8/8 Castor tasks, 298/298 tests',
+} as const;
+
+/**
+ * 7 December 2026 Qwen4 stack, frozen for dated reports. Values do not
+ * follow the live ledger; stackHistory records its ledger window.
+ */
+export const QWEN4_ARCHIVE_STACK = {
   model: 'Qwen4-35B-A3B',
-  quant: 'ATX-24GB-4.6bpw',
+  quant: 'ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar',
   engine: 'llamAmpere',
   engineBuild: 'llamAmpere v0.8.1.2-win-patched',
-  /** Controlled bench run. Separate from the ledger, which is production traffic. */
   measuredAt: '2026-12-07',
   measuredAtLabel: '7 December 2026',
   profiles: 'MTP speculative decode + engram-q8_0 PLE sidecar',
-  gpu: '1× RTX 3090 24 GB, native Windows',
+  gpu: '1x RTX 3090 24 GB, native Windows',
   dailyContext: '500,224',
   dailyContextLabel: '500K daily',
   vram: '21.21 GiB',
-  vramDetail: '21,723 MiB · 2.79 GiB headroom',
+  vramDetail: '21,723 MiB / 2.79 GiB headroom',
   gate: 'TaskGate N=1',
   specialtyContext: '1,048,576-token specialty (measured on an internal benchmark rig)',
   throughput: [
@@ -256,7 +315,7 @@ export const CANONICAL_STACK = {
 } as const;
 
 /**
- * Repository-level coding benchmarks for the canonical stack. DeepSWE and
+ * Repository-level coding benchmarks for the Qwen4 archive stack. DeepSWE and
  * NL2Repo scores are Alibaba launch figures for Qwen4-35B-A3B; the companion
  * tables list the published peer scores each figure is read against.
  */
@@ -334,7 +393,7 @@ export const SWE_REBENCH = {
  * Isolated 1:1 head-to-head: Muse Glimmer 1.5 30B against Qwen4-35B-A3B,
  * both run inside Castor on a single RTX 3090. Controlled bench run, N=1,
  * separate from the production ledger. The Qwen4 run here uses a Seppia
- * configuration, not the canonical llamAmpere stack above.
+ * configuration; ledger.json records the engine/model per session.
  */
 export interface H2HSampling {
   temperature: number;
@@ -690,19 +749,19 @@ export const CLAIMS = [
     confidence: 'Measured locally',
   },
   {
-    id: 'qwen4-decode-14k',
-    claim: `${CANONICAL_STACK.throughput[0].tps} tok/s decode at 14K context`,
-    source: 'castor bench',
-    method: `Qwen4-35B-A3B ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar on llamAmpere (MTP speculative decode, sjkvarn4 KV, QSA CLOCK host KV paging), 1× RTX 3090, native Windows, ${CANONICAL_STACK.vram} VRAM`,
-    measuredAt: CANONICAL_STACK.measuredAt,
+    id: 'forge-decode-club',
+    claim: `${CURRENT_BENCH.throughput[0].tps} tok/s narrative decode at ${CURRENT_BENCH.throughput[0].ctx} (Meta T=1.0)`,
+    source: 'Glimmer Forge v0.3.10 H2H receipts, 30 Dec 2026',
+    method: `${CURRENT_BENCH.model} (${CURRENT_BENCH.quant}) on ${CURRENT_BENCH.engine} ${CURRENT_BENCH.engineBuild.replace('Glimmer Forge ', '')}, 1x RTX 3090 24 GB at 262.5 W, native Windows. Current bench; Qwen4 archive stays in stackHistory.`,
+    measuredAt: CURRENT_BENCH.measuredAt,
     confidence: 'Measured locally',
   },
   {
-    id: 'qwen4-prefill-92k',
-    claim: `${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill @ ${CANONICAL_STACK.prefill.at} · ${CANONICAL_STACK.cachedPrefill.ttft} warm-cache turn-1 TTFT · ${CANONICAL_STACK.multiNeedle.score} needle recall · ${CANONICAL_STACK.toolJson}`,
-    source: 'castor bench',
-    method: 'Test-K harness on the canonical llamAmpere stack: prefill throughput, warm-cache turn-1 TTFT, needle recall, and tool-JSON validity at 92K context',
-    measuredAt: CANONICAL_STACK.measuredAt,
+    id: 'forge-long-context',
+    claim: `${CURRENT_BENCH.throughput[1].tps} tok/s at ${CURRENT_BENCH.throughput[1].ctx} · ${CURRENT_BENCH.throughput[2].tps} tok/s at ${CURRENT_BENCH.throughput[2].ctx} · ${CURRENT_BENCH.throughput[3].tps} tok/s ${CURRENT_BENCH.throughput[3].ctx} · ${CURRENT_BENCH.prefill.tps.toLocaleString('en-US')} tok/s prefill at ${CURRENT_BENCH.prefill.at}`,
+    source: 'Glimmer Forge v0.3.10 / f9d8c5c long-context + N=8 receipts',
+    method: '480K/900K warm decode retained from f9d8c5c; N=8 multi-project peak 2s on v0.3.10; 480K cold prefill from ecf3658. One RTX 3090 at 262.5 W, native Windows.',
+    measuredAt: CURRENT_BENCH.measuredAt,
     confidence: 'Measured locally',
   },
   {
@@ -762,7 +821,7 @@ export const FAQ = [
   },
   {
     q: 'What hardware do I need?',
-    a: `For a single developer workstation, 24 GB of VRAM is enough: ${CANONICAL_STACK.model} at ${CANONICAL_STACK.quant} with an engram-q8_0 PLE sidecar uses ${CANONICAL_STACK.vram} on an RTX 3090 with a ${CANONICAL_STACK.dailyContext}-token (${CANONICAL_STACK.dailyContextLabel}) context on ${CANONICAL_STACK.engine}. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during our Deployment Review.`,
+    a: `A single developer workstation starts at 24 GB: ${CURRENT_BENCH.model} (${CURRENT_BENCH.quant}) uses ${CURRENT_BENCH.vram} on an RTX 3090 with a ${CURRENT_BENCH.dailyContext}-token (${CURRENT_BENCH.dailyContextLabel}) context on ${CURRENT_BENCH.engine} ${CURRENT_BENCH.engineBuild.replace('Glimmer Forge ', '')}. Teams sharing concurrent sessions step up to 48 GB (L40S) or 80 GB+ (H100 / multi-GPU) servers sized during a Deployment Review.`,
   },
   {
     q: 'Which agents work today?',
@@ -770,7 +829,7 @@ export const FAQ = [
   },
   {
     q: 'How does local quality compare to frontier models?',
-    a: `${CANONICAL_STACK.model} holds ${CANONICAL_STACK.throughput[3].tps}-${CANONICAL_STACK.throughput[2].tps} tok/s across ${CANONICAL_STACK.throughput[0].ctx}-${CANONICAL_STACK.throughput[3].ctx} context with ${CANONICAL_STACK.prefill.tps.toLocaleString('en-US')} tok/s prefill at ${CANONICAL_STACK.prefill.at}, and passes ${CANONICAL_STACK.multiNeedle.score} needle recall with ${CANONICAL_STACK.toolJson}, which is good enough for the execution loop while frontier models keep high-level planning in hybrid mode.`,
+    a: `${CURRENT_BENCH.model} on ${CURRENT_BENCH.engine} reaches ${CURRENT_BENCH.throughput[0].tps} tok/s narrative decode, ${CURRENT_BENCH.throughput[1].tps} tok/s at ${CURRENT_BENCH.throughput[1].ctx} and ${CURRENT_BENCH.throughput[2].tps} tok/s at ${CURRENT_BENCH.throughput[2].ctx}, with ${CURRENT_BENCH.prefill.tps.toLocaleString('en-US')} tok/s prefill at ${CURRENT_BENCH.prefill.at}. P1 RULER recall is ${CURRENT_BENCH.multiNeedle.score}; for hard planning, hybrid mode keeps a frontier model in the loop.`,
   },
   {
     q: 'What does sovereign mean here?',

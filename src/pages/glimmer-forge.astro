@@ -1,0 +1,240 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageArt from '../components/PageArt.astro';
+import { FORGE_HARDWARE, FORGE_FIELD_REPORTS } from '../data/stacks';
+
+const forgeApp = {
+  '@type': 'SoftwareApplication',
+  '@id': 'https://usecastor.dev/glimmer-forge/#software',
+  name: 'Glimmer Forge',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Windows 11, Linux (build/field reports)',
+  softwareVersion: '0.3.10',
+  license: 'https://opensource.org/license/mit',
+  url: 'https://github.com/ApatheticMioz/glimmer-forge',
+  codeRepository: 'https://github.com/ApatheticMioz/glimmer-forge',
+  downloadUrl: 'https://github.com/ApatheticMioz/glimmer-forge/releases/latest',
+  description:
+    'Native Rust + CUDA inference server for Muse Glimmer 1.5 30B GGUF models. OpenAI and Anthropic HTTP/SSE APIs, 1M/2M unified KV pools, DFlash-2 speculative decoding, fused LoRA, ViT-G/14 vision, RAM/disk KV tiers.',
+  author: { '@id': 'https://usecastor.dev/#organization' },
+  featureList: [
+    'Single-binary Rust + CUDA/PTX engine for sm_86, sm_89 and sm_120',
+    'OpenAI /v1/chat/completions and Anthropic /v1/messages HTTP/SSE APIs',
+    '1M and 2M unified KV pools, 16-token copy-on-write radix cache',
+    'DFlash-2 speculative decoding, fused LoRA, ViT-G/14 vision',
+    'RAM and disk KV tiers with SnapCache',
+    'Production gate: 6/6 on P1, 445/445 local tests, v0.3.10 release archives',
+  ],
+};
+
+const h2h = [
+  ['club-3090 Narrative (greedy / T=0.6 / Meta T=1.0)', '166.4 / 211.7 / 185.5 tok/s', '161.8 / 153.4 / 141.1 tok/s'],
+  ['club-3090 Code (greedy / T=0.6 / Meta T=1.0)', '165.1 / 170.4 / 163.1 tok/s', '218.6 / 208.3 / 218.7 tok/s'],
+  ['Multi-turn Band B 12K–20K warm TTFT / prev-hit', '1,168.7 ms / 99.94%', '1,209.9 ms / 100.00%'],
+  ['N=8 multi-project wall / e2e combined', '103.39 s / 988.8 tok/s (8/8)', '109.95 s / 1,012.7 tok/s'],
+  ['N=8 steady / peak 2s', '586.5 / 811.0 tok/s', '742.1 / 764.7 tok/s'],
+  ['Free VRAM (club / 480K / 900K / N=8)', '1,892 / 1,948 / 1,863 / 1,931 MiB', '325 / 293 / 285 / 320 MiB'],
+  ['WDDM process_shared (480K / 900K / N=8)', '100.0 MiB flat', '5,124–7,748 MiB'],
+  ['Host RAM WorkingSet (post-N=8)', '2.45 GiB', '6.07–8.65 GiB'],
+];
+
+const gate = [
+  ['P1 production gate', '6/6', 'Asym TTFT 137.4 ms / TPOT 10.4 ms · c=8 573.4 tok/s · soak VRAM +67.0 MiB, RSS +0.11 MiB'],
+  ['P1 selftest', 'PASS', '16/16 exact graph parity · max logit diff 0.00000'],
+  ['Tests', '445/445', 'Local v0.3.10; 508/508 on PR head c8fb39e; CI 5/5 jobs'],
+  ['Release', 'v0.3.10', 'MIT · Windows x64 sm_86 zip 11,977,919 B + optional CUDA 13.1 runtime pack'],
+];
+
+const multiagent = [
+  ['P1 n=8 UD-Q4_K_XL', '680.0 tok/s', '96.32%', '4.38M / 240.0K', '8/8 tasks · 298/298 tests'],
+  ['P2 n=8 2M ISTA IQ3_XXS', '256–261 tok/s', '95.19%', '2.59M / 230.7K', '8/8 tasks · 296/296 tests'],
+  ['P1 n=16 q4_1 UD-Q4_K_XL', '889.4 tok/s peak', '96.05%', '8.15M / 396.6K', '16/16 tasks · 583/583 tests'],
+];
+---
+
+<Layout
+  title="Glimmer Forge: Rust + CUDA inference engine | Castor"
+  description="Glimmer Forge v0.3.10 is a native Rust + CUDA inference server with 1M/2M KV pools, DFlash-2, LoRA, vision, and OpenAI + Anthropic APIs on 16–48 GB GPUs."
+  canonicalPath="/glimmer-forge/"
+  jsonLd={forgeApp}
+>
+  <section class="section section--tight page-hero">
+    <div class="wrap">
+      <span class="kicker">Engine · MIT · v0.3.10</span>
+      <h1 class="mt-2">Glimmer Forge.</h1>
+      <p class="lede mt-2">
+        Glimmer Forge is a native Rust and CUDA inference server: one binary loads standard GGUF
+        weights, serves OpenAI and Anthropic HTTP/SSE APIs, and runs 1M or 2M unified KV pools with
+        DFlash-2 speculative decoding, fused LoRA and ViT-G/14 vision.
+      </p>
+      <div class="hero-note mt-3">
+        <span>sm_86 / sm_89 / sm_120</span>
+        <span>16 GB – 48 GB GPU profiles</span>
+        <span>OpenAI + Anthropic APIs</span>
+        <span>MIT licence</span>
+      </div>
+      <div class="btn-row mt-3">
+        <a class="btn btn--primary" href="https://github.com/ApatheticMioz/glimmer-forge/releases/latest" target="_blank" rel="noreferrer">Download v0.3.10</a>
+        <a class="btn btn--ghost" href="https://github.com/ApatheticMioz/glimmer-forge" target="_blank" rel="noreferrer">GitHub repository</a>
+        <a class="btn btn--ghost" href="/stacks/">Measured stacks</a>
+      </div>
+    </div>
+    <PageArt variant="deployments" />
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <h2>100.0 MiB WDDM shared memory while reaching 811.0 tok/s at N=8.</h2>
+      <div class="band-grid">
+        <div class="band-cell">
+          <div class="band-val">185.5</div>
+          <div class="band-label">tok/s narrative decode at club-3090, Meta T=1.0 (Forge vs QEngine 141.1)</div>
+        </div>
+        <div class="band-cell">
+          <div class="band-val band-val--accent">100.0 MiB</div>
+          <div class="band-label">P1 WDDM process_shared flat vs QEngine 5,124–7,748 MiB</div>
+        </div>
+        <div class="band-cell">
+          <div class="band-val">11.6 MB</div>
+          <div class="band-label">slim Windows x64 sm_86 release zip; optional 404 MB CUDA 13.1 runtime pack</div>
+        </div>
+      </div>
+      <p class="band-take">
+        All figures were measured on one RTX 3090 24 GB at 262.5 W under Windows 11 and CUDA 13.1,
+        with v0.3.10 receipts dated 30 December 2026. <a class="offer-link" href="/stacks/">Stack ledger →</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Benchmarks</span>
+          <h2>Glimmer Forge v0.3.10 vs QEngine v2.7.1.</h2>
+        </div>
+        <p class="section-lede">
+          Both engines ran on the same RTX 3090 at the same 262.5 W cap, and both sides of every
+          metric are shown.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Workload</th><th class="num">Glimmer Forge v0.3.10 P1</th><th class="num">QEngine v2.7.1</th></tr></thead>
+          <tbody>
+            {h2h.map(([name, forge, q]) => (
+              <tr><td data-label="Workload">{name}</td><td class="num" data-label="Glimmer Forge v0.3.10 P1">{forge}</td><td class="num" data-label="QEngine v2.7.1">{q}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted mt-1">
+        Sources: <code>glimmer-forge/README.md</code> Tables 2–3 and <code>benchmarks/supremacy-262w-2026-12-30/SUMMARY.md</code>. QEngine code rows use <code>QE_THINK_TAIL=auto</code> per upstream default.
+      </p>
+
+      <div class="grid-2 mt-3">
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Gate</th><th class="num">Result</th><th>Detail</th></tr></thead>
+            <tbody>
+              {gate.map(([name, res, detail]) => (
+                <tr><td data-label="Gate">{name}</td><td class="num" data-label="Result">{res}</td><td data-label="Detail">{detail}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Multi-agent Castor run</th><th class="num">Decode</th><th class="num">KV hit</th><th class="num">Prompt / gen</th><th>Outcome</th></tr></thead>
+            <tbody>
+              {multiagent.map(([name, dec, hit, tok, out]) => (
+                <tr><td data-label="Run">{name}</td><td class="num" data-label="Decode">{dec}</td><td class="num" data-label="KV hit">{hit}</td><td class="num" data-label="Prompt / gen">{tok}</td><td data-label="Outcome">{out}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="stack stack--sm">
+          <span class="section-index">Hardware</span>
+          <h2>Context ceilings by card.</h2>
+        </div>
+        <p class="section-lede">
+          These profiles cover <code>sm_86</code> cards from 16 GB to 48 GB with default sampling
+          settings, 8 slots, q4_1 SWA KV and host-first parked vision.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>GPU</th><th>VRAM</th><th>P1 max context</th><th>P2 max context</th></tr></thead>
+          <tbody>
+            {FORGE_HARDWARE.map((h) => (
+              <tr><td data-label="GPU">{h.gpu}</td><td data-label="VRAM">{h.vram}</td><td data-label="P1 max context">{h.p1}</td><td data-label="P2 max context">{h.p2}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3 class="mt-3">Field reports</h3>
+      <div class="table-wrap mt-1">
+        <table class="tbl">
+          <thead><tr><th>Hardware</th><th>OS</th><th>Setup</th><th>Result</th><th>Reporter</th></tr></thead>
+          <tbody>
+            {FORGE_FIELD_REPORTS.map((r) => (
+              <tr><td data-label="Hardware">{r.hardware}</td><td data-label="OS">{r.os}</td><td data-label="Setup">{r.setup}</td><td data-label="Result">{r.result}</td><td data-label="Reporter">{r.who}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="split">
+        <div class="stack">
+          <span class="section-index">Build and run</span>
+          <h2>One binary, standard GGUF files.</h2>
+          <p class="small">
+            Release archives are built on GitHub Actions (windows-2022, CUDA 13.1, sm_86) and
+            attested with <code>actions/attest-build-provenance</code>. Verify with
+            <code>gh attestation verify glimmer-forge-v0.3.10-win-x64-sm86.zip --repo ApatheticMioz/glimmer-forge</code>.
+          </p>
+          <p class="small">
+            Source build needs Rust 1.87+, CUDA Toolkit 12.x/13.x and MSVC 2022 on Windows.
+            <code>GLIMMER_CUDA_ARCH</code> selects <code>sm_86</code> (default), <code>sm_89</code>
+            (RTX 40-series) or <code>sm_120</code> (RTX 50-series).
+          </p>
+          <p class="small">
+            Three profiles ship in one executable: P1 1M Q4_K + DFlash-2, P2 2M MixedIq IQ3_XXS,
+            and P3 1M Unbound INT4 + Spellbreak F16 LoRA. Disk-KV index and scheduler telemetry are
+            in active development on <a href="https://github.com/ApatheticMioz/glimmer-forge/pull/28">PR #28</a>;
+            the concurrency fix for <code>kv_group_size=12</code> is
+            <a href="https://github.com/ApatheticMioz/glimmer-forge/pull/29">PR #29</a>.
+          </p>
+        </div>
+        <div class="card card--dark">
+          <span class="card-kicker">Quickstart</span>
+          <pre class="mono small" style="white-space:pre-wrap; overflow-wrap:anywhere;"><code># download release + SHA256SUMS.txt
+gh attestation verify glimmer-forge-v0.3.10-win-x64-sm86.zip --repo ApatheticMioz/glimmer-forge
+
+glimmer-forge.exe `
+  --model Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf `
+  --draft dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf `
+  --mmproj mmproj-Muse-Glimmer-1.5-30B-INT4.gguf `
+  --max-ctx 1048576 --max-slots 64 --swa-kv-type q4_1 `
+  --max-batch 1024 serve --host 127.0.0.1 --port 18020 `
+  --draft-slots 8 --mixed-batch 192 --alias muse-glimmer-1.5-30b</code></pre>
+          <div class="btn-row mt-2">
+            <a class="btn btn--primary" href="/install/">Connect Castor</a>
+            <a class="btn btn--ghost" href="/stacks/">All measured stacks</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -2,19 +2,20 @@
 import Layout from '../layouts/Layout.astro';
 import PageArt from '../components/PageArt.astro';
 import LedgerTabs from '../components/LedgerTabs.astro';
-import { LEDGER, V2_ENGINE_COHORT, INDEPENDENT_BENCH, QWEN_BENCH, CANONICAL_STACK, REPO_BENCHMARKS, SWE_REBENCH, CLAIMS, COUNTERFACTUAL_TIERS } from '../data/site';
+import { LEDGER, V2_ENGINE_COHORT, STACK_HISTORY, CURRENT_BENCH, INDEPENDENT_BENCH, QWEN_BENCH, REPO_BENCHMARKS, SWE_REBENCH, CLAIMS, COUNTERFACTUAL_TIERS } from '../data/site';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
+const fmtTokens = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)}B` : `${(n / 1e6).toFixed(1)}M`);
 const v2 = V2_ENGINE_COHORT;
-const cohortSub = v2 ? `Qwen4 · llamAmpere · ${fmt(v2.sessions)} sessions` : 'Qwen4 · llamAmpere certified';
+const cohortSub = v2 ? `Engine-timed cohort · ${fmt(v2.sessions)} sessions` : 'Engine-timed cohort';
 const stats = [
   { label: 'Total processed', value: LEDGER.totalTokensDisplay, sub: `${fmt(LEDGER.totalTokens)} tokens` },
   { label: 'Agent turns', value: fmt(LEDGER.turns), sub: `${fmt(LEDGER.sessions)} sessions · ${fmt(LEDGER.tasks)} tasks` },
   { label: 'Tool calls', value: fmt(LEDGER.toolCalls), sub: `${LEDGER.toolSuccessPct}% success · ${fmt(LEDGER.toolErrors)} errors` },
   { label: 'Cloud counterfactual', value: `$${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, sub: `$${LEDGER.electricityUsd.toFixed(2)} power · Sonnet 5 list, 5-min TTL` },
-  { label: 'Decode', value: v2 ? `${v2.decodeTps}` : `${LEDGER.decodeTps}`, sub: v2 ? 'tok/s · Qwen4 · llamAmpere' : `tok/s · ${cohortSub}` },
+  { label: 'Decode', value: v2 ? `${v2.decodeTps}` : `${LEDGER.decodeTps}`, sub: v2 ? 'tok/s · engine-timed cohort' : `tok/s · ${cohortSub}` },
   { label: 'Effective prefill', value: v2 ? `${(v2.ingestionTps / 1000).toFixed(1)}k` : `${(LEDGER.ingestionTps / 1000).toFixed(1)}k`, sub: v2 ? `tok/s · at ${v2.cacheHitPct}% KV hit` : 'tok/s' },
-  { label: 'KV cache hit', value: v2 ? `${v2.cacheHitPct}%` : `${LEDGER.cacheHitPct}%`, sub: v2 ? `Qwen4 · llamAmpere · ${v2.sessions} sessions` : `${LEDGER.cachedTokensDisplay} of eligible` },
+  { label: 'KV cache hit', value: v2 ? `${v2.cacheHitPct}%` : `${LEDGER.cacheHitPct}%`, sub: v2 ? `${v2.sessions} sessions · engine-timed` : `${LEDGER.cachedTokensDisplay} of eligible` },
   { label: 'Median TTFT', value: v2?.medianTtftMs != null ? `${Math.round(v2.medianTtftMs)} ms` : '—', sub: v2 ? 'warm prefix' : cohortSub },
 ];
 ---
@@ -27,17 +28,16 @@ const stats = [
   <section class="section section--tight page-hero">
     <div class="wrap">
       <span class="kicker">Proof</span>
-      <h1 class="mt-2">Measured telemetry and coding benchmarks.</h1>
+      <h1 class="mt-2">The ledger, measured benchmarks and method.</h1>
       <p class="lede mt-2">
-        {LEDGER.days} days of live coding-agent sessions on one RTX 3090, plus independent
-        late-2026 evaluations.
+        {LEDGER.days} days of coding-agent sessions on one RTX 3090 across Qwen4, Seppia, llama.cpp
+        and Glimmer Forge, plus independent and vendor evaluations.
       </p>
       <div class="hero-note mt-3">
         <span>{LEDGER.windowStart} → {LEDGER.windowEnd}</span>
         <span>{LEDGER.gpu}</span>
-        <span>{LEDGER.model}</span>
-        <span>{LEDGER.engine}</span>
-        <span>{CANONICAL_STACK.profiles}</span>
+        <span>Current bench: {CURRENT_BENCH.model} on {CURRENT_BENCH.engine}</span>
+        <span>{CURRENT_BENCH.profiles}</span>
       </div>
     </div>
     <PageArt variant="proof" />
@@ -62,15 +62,38 @@ const stats = [
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">01 · Ledger</span>
-          <h2>What {LEDGER.totalTokensDisplay} tokens look like.</h2>
+          <h2>Where the {LEDGER.totalTokensDisplay} tokens ran.</h2>
         </div>
         <p class="section-lede">
-          {LEDGER.totalTokensDisplay} tokens across {LEDGER.turns.toLocaleString('en-US')} agent
-          turns. {LEDGER.reasoningSharePct}% reasoning.
+          {LEDGER.turns.toLocaleString('en-US')} agent turns across {fmt(LEDGER.sessions)} sessions.
+          Sessions after 13 Dec carry engine provenance; earlier sessions are the Qwen4/llamAmpere
+          residual.
         </p>
       </div>
 
-      <LedgerTabs />
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Era</th><th>Engine / model</th><th>Window</th><th class="num">Sessions</th><th class="num">Turns</th><th class="num">Tokens</th><th class="num">KV hit</th><th class="num">Decode</th></tr></thead>
+          <tbody>
+            {STACK_HISTORY.map((row) => (
+              <tr>
+                <td data-label="Era">{row.provenance === 'residual' ? 'Pre-provenance residual' : row.id}</td>
+                <td data-label="Engine / model">{row.engine} · {row.model}</td>
+                <td data-label="Window">{row.windowStart} → {row.windowEnd}</td>
+                <td class="num" data-label="Sessions">{fmt(row.sessions)}</td>
+                <td class="num" data-label="Turns">{fmt(row.turns)}</td>
+                <td class="num" data-label="Tokens">{fmtTokens(row.tokens)}</td>
+                <td class="num" data-label="KV hit">{row.cacheHitPct}%</td>
+                <td class="num" data-label="Decode">{row.decodeTps != null ? `${row.decodeTps} tok/s` : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-3">
+        <LedgerTabs />
+      </div>
 
     </div>
   </section>
@@ -80,11 +103,11 @@ const stats = [
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">02 · Cost</span>
-          <h2>Cloud cost comparison.</h2>
+          <h2>Cloud list price vs electricity.</h2>
         </div>
         <p class="section-lede">
-          The same token volume at Claude Sonnet 5 list prices with a 5-minute cache TTL, against
-          the metered electricity cost on one RTX 3090.
+          The {LEDGER.days}-day token mix priced at Claude Sonnet 5 list with a 5-minute cache TTL,
+          against metered electricity on one RTX 3090.
         </p>
       </div>
 
@@ -128,7 +151,7 @@ const stats = [
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">03 · Benchmarks</span>
-          <h2>Independent first. Vendor second.</h2>
+          <h2>SWE-bench Verified, independent harness.</h2>
         </div>
         <p class="section-lede">
           Independent rows are SWE-bench Verified on Vals' Mini-SWE-agent harness; cost is Vals'
@@ -156,12 +179,12 @@ const stats = [
 
       <div class="section-head mt-3">
         <div class="stack stack--sm">
-          <span class="section-index">Canonical stack suites</span>
-          <h2>Vendor and independent columns, kept apart.</h2>
+          <span class="section-index">Qwen4-35B-A3B archive · 7 Dec 2026</span>
+          <h2>Vendor and independent columns.</h2>
         </div>
         <p class="section-lede">
-          Model cards and independent harnesses disagree. We publish them as separate columns:
-          vendor {QWEN_BENCH.vendorDate}, independent {QWEN_BENCH.independentDate}.
+          Model-card and independent scores for the Qwen4 stack used through December. Vendor
+          {QWEN_BENCH.vendorDate}; independent {QWEN_BENCH.independentDate}.
         </p>
       </div>
       <div class="grid-2">
@@ -197,49 +220,50 @@ const stats = [
 
       <div class="grid-2 mt-3">
         <div>
-          <h3>Canonical stack · {CANONICAL_STACK.model} ({CANONICAL_STACK.quant})</h3>
+          <h3>Current bench · {CURRENT_BENCH.model} ({CURRENT_BENCH.quant})</h3>
           <p class="small muted mt-1">
-            {CANONICAL_STACK.engine} with {CANONICAL_STACK.profiles} · {CANONICAL_STACK.dailyContext}-token
-            ({CANONICAL_STACK.dailyContextLabel}) daily context · {CANONICAL_STACK.gate} ·
-            {CANONICAL_STACK.vram} VRAM ({CANONICAL_STACK.vramDetail}).
-            Specialty long context: {CANONICAL_STACK.specialtyContext}.
+            {CURRENT_BENCH.engine} {CURRENT_BENCH.engineBuild.replace('Glimmer Forge ', '')} with
+            {CURRENT_BENCH.profiles} · {CURRENT_BENCH.dailyContext}-token
+            ({CURRENT_BENCH.dailyContextLabel}) context · {CURRENT_BENCH.vram} VRAM
+            ({CURRENT_BENCH.vramDetail}). {CURRENT_BENCH.specialtyContext}.
           </p>
           <div class="table-wrap">
             <table class="tbl mt-1">
               <thead><tr><th>Measurement</th><th class="num">Result</th></tr></thead>
               <tbody>
-                {CANONICAL_STACK.throughput.map((row) => (
+                {CURRENT_BENCH.throughput.map((row) => (
                   <tr><td data-label="Measurement">Decode @ {row.ctx}</td><td class="num" data-label="Result">{row.tps} tok/s</td></tr>
                 ))}
-                <tr><td data-label="Measurement">Cached TTFT</td><td class="num" data-label="Result">{CANONICAL_STACK.cachedPrefill.ttft} @ {CANONICAL_STACK.cachedPrefill.tps} tok/s</td></tr>
-                <tr><td data-label="Measurement">Multi-needle recall</td><td class="num" data-label="Result">{CANONICAL_STACK.multiNeedle.score} @ {CANONICAL_STACK.multiNeedle.at}</td></tr>
+                <tr><td data-label="Measurement">Cached TTFT</td><td class="num" data-label="Result">{CURRENT_BENCH.cachedPrefill.ttft} @ {CURRENT_BENCH.cachedPrefill.tps} tok/s</td></tr>
+                <tr><td data-label="Measurement">Multi-needle recall</td><td class="num" data-label="Result">{CURRENT_BENCH.multiNeedle.score} @ {CURRENT_BENCH.multiNeedle.at}</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="small muted mt-1">Engine-reported, {CANONICAL_STACK.measuredAtLabel}. Streaming bounded salvage (KV-invariant).</p>
+          <p class="small muted mt-1">Source: glimmer-forge README and 30 Dec 2026 H2H receipts; {CURRENT_BENCH.measuredAtLabel}.</p>
         </div>
         <div>
           <h3>One wire contract, every backend</h3>
           <p class="small muted mt-1">
-            One OpenAI-compatible wire contract across llama.cpp, llamAmpere, vLLM, SGLang,
-            LM Studio, Ollama, and Strata. Engine swaps are a <code>config.json</code> change.
+            One OpenAI-compatible wire contract across Glimmer Forge, glimmer-turbo-win, llama.cpp,
+            llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata and any /v1 server. Engine swaps
+            are a <code>config.json</code> change.
           </p>
           <p class="small muted mt-1">
-            Cached prefill grew {CANONICAL_STACK.cachedPrefill.growth}: the prefix stays resident
-            between turns, so a warm session resumes in {CANONICAL_STACK.cachedPrefill.ttft}.
+            On the current bench, warm-cache turn-1 TTFT is {CURRENT_BENCH.cachedPrefill.ttft} and
+            N=8 multi-project peak decode is {CURRENT_BENCH.throughput[3].tps} tok/s.
           </p>
-          <p class="small muted mt-1">All measured on native Windows, zero WSL.</p>
+          <p class="small muted mt-1">Bench runs on native Windows 11, RTX 3090 24 GB, 262.5 W cap.</p>
         </div>
       </div>
 
       <div class="section-head mt-3">
         <div class="stack stack--sm">
-          <span class="section-index">Repo-level coding suites</span>
-          <h2>Fresh repository suites built from real tasks.</h2>
+          <span class="section-index">Repository coding suites</span>
+          <h2>DeepSWE and NL2Repo launch figures.</h2>
         </div>
         <p class="section-lede">
-          Original, uncontaminated tasks measuring real code generation. None of them appeared in
-          public corpora.
+          Alibaba launch figures for Qwen4-35B-A3B. Peer scores are listed beside each suite so the
+          gap is visible.
         </p>
       </div>
       <div class="table-wrap">
@@ -278,7 +302,7 @@ const stats = [
       <div class="section-head mt-3">
         <div class="stack stack--sm">
           <span class="section-index">Delegation benchmarks</span>
-          <h2>{SWE_REBENCH.suite}: delegation, measured end to end.</h2>
+          <h2>{SWE_REBENCH.suite}: delegation on a 10-task subset.</h2>
         </div>
         <p class="section-lede">
           {SWE_REBENCH.harness} harness, {SWE_REBENCH.subset}, seed {SWE_REBENCH.seed}. Two runs:
@@ -319,8 +343,8 @@ const stats = [
           <h2>How each number is produced.</h2>
         </div>
         <p class="section-lede">
-          Engine-reported where possible, labelled backfill where not, one published assumption per
-          derived figure.
+          Engine-reported timings where available; backfill is labelled. Derived cost figures carry
+          their rates.
         </p>
       </div>
 
@@ -346,16 +370,13 @@ const stats = [
           </p>
         </div>
         <div class="stack">
-          <h3>Scope and boundaries</h3>
+          <h3>Scope</h3>
           <ul class="checklist">
-            <li>Workstation rig: a single RTX 3090 scoped for one active developer.</li>
-            <li>Workload focus: autonomous coding-agent sessions with high prefix reuse.</li>
-            <li>Team clusters (48 GB L40S, 80 GB H100, multi-node) are sized separately per concurrency target.</li>
-            <li>Every Deployment X-ray benchmarks your real repository slice before rollout.</li>
+            <li>Workstation rig: one RTX 3090 24 GB, one active developer.</li>
+            <li>Production eras: Qwen4/llamAmpere, Qwen4/Seppia, llama.cpp and Glimmer Forge.</li>
+            <li>Team clusters (48 GB L40S, 80 GB H100, multi-node) are sized per concurrency target.</li>
+            <li>Deployment X-rays replay your repository slice and prompts before rollout.</li>
           </ul>
-          <div class="callout">
-            Each figure is sourced, dated, and tied to its evaluation harness.
-          </div>
         </div>
       </div>
     </div>
@@ -366,10 +387,10 @@ const stats = [
       <div class="section-head">
         <div class="stack stack--sm">
           <span class="section-index">05 · Claims</span>
-          <h2>Every headline, with its source.</h2>
+          <h2>Claim sources.</h2>
         </div>
         <p class="section-lede">
-          Every headline on this site maps to a sourced, dated row in this table.
+          Each row names its command, source, date and claim class.
         </p>
       </div>
       <div class="table-wrap">
@@ -399,8 +420,8 @@ const stats = [
   <section class="wrap cta-band">
     <div class="stack stack--sm">
       <span class="section-index">Next</span>
-      <h2>Want the same receipts for your repo?</h2>
-      <p class="lede">Five days, three candidates, one report.</p>
+      <h2>Run the X-ray on your prompts.</h2>
+      <p class="lede">Five days, three candidate stacks, one launch config.</p>
     </div>
     <div class="btn-row">
       <a class="btn btn--primary" href="/services/inference/">Book the X-ray</a>

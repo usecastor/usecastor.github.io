@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { SITE } from '../data/site';
+import { SITE, CURRENT_BENCH } from '../data/site';
 
 /** Standard stdio MCP block, rendered verbatim so the braces stay literal. */
 const stdioSnippet = `{
@@ -66,12 +66,11 @@ const opencodeSnippet = `{
         <li>Node 22 or newer for the npm shim. A native Rust binary runs underneath it.</li>
         <li>Windows, Linux, or macOS, native. No WSL, no containers, no Docker.</li>
         <li>
-          An engine behind an OpenAI-compatible <code>/v1</code> endpoint: llama.cpp, llamAmpere,
-          vLLM, SGLang, LM Studio, Ollama, Strata, or any server that speaks the same wire contract.
+          An engine behind an OpenAI-compatible <code>/v1</code> endpoint: Glimmer Forge, glimmer-turbo-win,
+          llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, or any server that speaks the same wire contract.
         </li>
         <li>
-          24 GB of VRAM for the canonical stack (Qwen4-35B-A3B at 4.6 bpw, 21.21 GiB resident on an
-          RTX 3090). Smaller cards run smaller models; the harness does not change.
+          24 GB of VRAM runs the current bench ({CURRENT_BENCH.model} on {CURRENT_BENCH.engine}, {CURRENT_BENCH.vram} used). Smaller cards run smaller models or a shorter context; the harness does not change.
         </li>
       </ul>
     </div>
@@ -185,8 +184,7 @@ const opencodeSnippet = `{
         </div>
       </div>
       <p class="section-lede">
-        One wire contract across llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and
-        any OpenAI-compatible <code>/v1</code> server. Swapping engines is a <code>config.json</code>
+        One wire contract across Glimmer Forge, glimmer-turbo-win, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible <code>/v1</code> server. Swapping engines is a <code>config.json</code>
         change; Castor does not care which engine answers. If your engine is not on the default
         loopback port, set <code>CASTOR_BASE_URL</code>. Castor itself opens no listener — the client
         talks to it over stdio, and state lives under <code>~/.castor</code>.

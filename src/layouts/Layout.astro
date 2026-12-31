@@ -94,14 +94,17 @@ const organization = {
       url: `${siteUrl}/security/`,
     },
   ],
-  sameAs: [SITE.github, SITE.npm, SITE.bookingUrl],
+  sameAs: [SITE.github, SITE.forge, SITE.turbo, SITE.npm, SITE.bookingUrl],
   knowsAbout: [
     'LLM inference optimization',
     'vLLM',
     'SGLang',
     'llama.cpp',
+    'Glimmer Forge',
     'KV cache reuse',
+    'speculative decoding',
     'sparse mixture-of-experts models',
+    'CUDA/PTX inference kernels',
     'Model Context Protocol',
     'air-gapped AI deployment',
   ],
@@ -135,7 +138,7 @@ const software = {
     'Ten-tool coworker loop: bash, read_file, write_file, edit_file, search_code, list_dir, job, web, execute, finish',
     'Deterministic workspace-diff and command-completion receipts',
     'OS-level confinement: Landlock v7 + seccomp on Linux, restricted tokens + Job Objects on Windows, Seatbelt on macOS',
-    'OpenAI-compatible engines: llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server',
+    'OpenAI-compatible engines: Glimmer Forge, glimmer-turbo-win, llama.cpp, llamAmpere, vLLM, SGLang, LM Studio, Ollama, Strata, and any OpenAI-compatible /v1 server',
   ],
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   codeRepository: SITE.github,
@@ -181,7 +184,7 @@ const meta: Array<Record<string, string>> = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {canonical && <link rel="canonical" href={canonical} />}
-    <link rel="alternate" type="application/rss+xml" title="Castor field notes" href={`${siteUrl}/rss.xml`} />
+    <link rel="alternate" type="application/rss+xml" title="Castor research" href={`${siteUrl}/rss.xml`} />
     <link rel="icon" type="image/svg+xml" href={`${base}/assets/favicon.svg`} />
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}/favicon-32x32.png`} />
     <link rel="icon" type="image/png" sizes="16x16" href={`${base}/favicon-16x16.png`} />
@@ -230,3 +233,4 @@ const meta: Array<Record<string, string>> = [
     {!bare && <Footer />}
   </body>
 </html>
+
