@@ -42,7 +42,7 @@ const TIERS: TierData[] = [
     title: 'Single-developer private workstation',
     evidence: 'measured',
     summary:
-      'Dedicated consumer and workstation GPUs run the canonical Qwen4-35B-A3B stack locally with zero subscription caps, keeping full repository reads and multi-turn edits inside Castor on native Windows or POSIX.',
+      'Dedicated consumer and workstation GPUs run the canonical Qwen4-35B-A3B stack locally, keeping full repository reads and multi-turn edits inside Castor on native Windows or POSIX.',
     specs: [
       { label: 'Target team', value: '1 active developer' },
       { label: 'GPU footprint', value: '1× RTX 3090 / 4090 / 5090' },
@@ -91,7 +91,7 @@ const TIERS: TierData[] = [
       { name: 'gpt-oss-120b', slug: 'gpt-oss-120b-single80', note: '120B MoE · MXFP4 on 1× 80 GB' },
     ],
     highlights: [
-      'Continuous batching eliminates head-of-line queue stalls.',
+      'Continuous batching keeps seats sharing one KV pool instead of queueing per request.',
       'Breaks even cleanly above ~250M monthly frontier tokens.',
       'Shared KV pool preserves 128K–500K prefixes across active seats.',
     ],
@@ -116,12 +116,12 @@ const TIERS: TierData[] = [
     title: 'Multi-GPU nodes & sparse MoE clusters',
     evidence: 'sized',
     summary:
-      'Deploy ultra-sparse frontier Mixture-of-Experts models with low active parameters for blazing multi-turn decode inside your VPC, unified memory box, or air-gapped cluster.',
+      'Multi-GPU tier for sparse MoE models (4-16x H100/H200 or 128 GB unified memory). Sized from published weight, KV and runtime numbers; not measured on this bench.',
     specs: [
       { label: 'Target team', value: '20–200+ seats & batch pipelines' },
       { label: 'GPU footprint', value: '128 GB Unified or 4×–16× H100 / H200' },
       { label: 'Serving stack', value: 'Multi-GPU SGLang / vLLM Expert Parallel' },
-      { label: 'Typical monthly TCO', value: '75–90% below unoptimized clusters' },
+      { label: 'Typical monthly TCO', value: 'Depends on baseline; measured in an X-ray' },
     ],
     models: [
       { name: 'Qwen3.8-Flash-Next', slug: 'qwen38-flash-next', note: '125B+51B MoE · ~6B active per token · llamAmpere / vLLM EP' },

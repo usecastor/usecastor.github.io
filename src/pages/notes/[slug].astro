@@ -19,6 +19,8 @@ const siteUrl = 'https://usecastor.dev';
 const cluster = clusterOf(note.slug);
 const hub = clusterMeta(cluster);
 const minutes = readingTime(note.body);
+const modified =
+  note.ledgerDerived && SITE.updated > note.date ? SITE.updated : note.date;
 
 /** Same-category first, then newest of the rest — never a fixed slice. */
 const related = (() => {
@@ -35,7 +37,7 @@ const article = {
   description: note.summary,
   image: `${siteUrl}/assets/og-card.png`,
   datePublished: note.date,
-  dateModified: note.date,
+  dateModified: modified,
   author: {
     '@type': 'Person',
     '@id': `${siteUrl}/about/#${SITE.founder.slug}`,
@@ -71,7 +73,7 @@ const breadcrumbs = {
   jsonLd={[article, breadcrumbs]}
   ogType="article"
   publishedTime={note.date}
-  modifiedTime={note.date}
+  modifiedTime={modified}
 >
   <section class="section section--tight page-hero">
     <div class="wrap narrow">

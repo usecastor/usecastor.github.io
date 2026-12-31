@@ -7,37 +7,37 @@
     "windowStart": "4 Sep 2026",
     "windowEnd": "31 Dec 2026",
     "days": 118,
-    "turns": 139748,
-    "sessions": 2578,
+    "turns": 139942,
+    "sessions": 2580,
     "historicalSessions": 432,
-    "tasks": 1738,
-    "toolCalls": 183602,
-    "toolErrors": 4804,
+    "tasks": 1739,
+    "toolCalls": 183838,
+    "toolErrors": 4808,
     "toolSuccessPct": 97.4,
-    "totalTokens": 12106639707,
-    "totalTokensDisplay": "12.11B",
-    "promptTokens": 11996061085,
-    "promptTokensDisplay": "12.00B",
-    "cachedTokens": 11623806834,
-    "cachedTokensDisplay": "11.62B",
-    "cacheEligibleTokens": 11962749641,
+    "totalTokens": 12127427743,
+    "totalTokensDisplay": "12.13B",
+    "promptTokens": 12016780183,
+    "promptTokensDisplay": "12.02B",
+    "cachedTokens": 11644246498,
+    "cachedTokensDisplay": "11.64B",
+    "cacheEligibleTokens": 11983468739,
     "cacheHitPct": 97.2,
-    "completionTokens": 110578622,
-    "completionTokensDisplay": "110.58M",
-    "reasoningTokens": 72849787,
-    "reasoningTokensDisplay": "72.85M",
+    "completionTokens": 110647560,
+    "completionTokensDisplay": "110.65M",
+    "reasoningTokens": 72890044,
+    "reasoningTokensDisplay": "72.89M",
     "reasoningSharePct": 65.9,
-    "decodeTps": 124,
+    "decodeTps": 123.9,
     "prefillTps": 914,
-    "ingestionTps": 51229,
-    "cacheReadTokens": 11586753563,
-    "cacheWriteTokens": 37053271,
-    "cloudCounterfactualUsd": 4260.28,
+    "ingestionTps": 51265,
+    "cacheReadTokens": 11607185707,
+    "cacheWriteTokens": 37060791,
+    "cloudCounterfactualUsd": 4265.63,
     "electricityUsd": 17.5,
-    "electricityKwh": 97.2,
+    "electricityKwh": 97.24,
     "electricityRateUsdPerKwh": 0.18,
     "powerWatts": 250,
-    "netSavingsUsd": 4242.78,
+    "netSavingsUsd": 4248.13,
     "netSavingsPct": 99.59,
     "cloudPerMillionUsd": 0.352,
     "localPerMillionUsd": 0.0014,
@@ -50,21 +50,21 @@
   "v2EngineCohort": {
     "cutoff": "2026-12-05T00:00:00Z",
     "engine": "llamAmpere (engine-timed; internal benchmark cohort)",
-    "sessions": 843,
-    "turns": 60211,
-    "totalTokens": 6860199803,
-    "promptTokens": 6832182463,
-    "cachedTokens": 6730854624,
+    "sessions": 845,
+    "turns": 60405,
+    "totalTokens": 6880987839,
+    "promptTokens": 6852901561,
+    "cachedTokens": 6751294288,
     "cacheHitPct": 98.5,
-    "completionTokens": 28017340,
-    "reasoningSharePct": 37.4,
-    "decodeTps": 124,
-    "prefillTps": 86213,
-    "ingestionTps": 80708,
-    "p95DecodeTps": 500,
+    "completionTokens": 28086278,
+    "reasoningSharePct": 37.5,
+    "decodeTps": 123.9,
+    "prefillTps": 86212,
+    "ingestionTps": 80746,
+    "p95DecodeTps": 499.8,
     "peakDecodeTps": 1301.8,
-    "decodeSampleTurns": 38963,
-    "medianTtftMs": 276.5
+    "decodeSampleTurns": 39083,
+    "medianTtftMs": 277.4
   },
   "counterfactualTiers": [
     {
@@ -76,7 +76,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 2.5,
       "outPerMillion": 10,
-      "totalUsd": 4260.28
+      "totalUsd": 4265.63
     },
     {
       "id": "flagship-architect",
@@ -87,7 +87,7 @@
       "readPerMillion": 0.2,
       "writePerMillion": 5,
       "outPerMillion": 20,
-      "totalUsd": 6203.21
+      "totalUsd": 6209.83
     },
     {
       "id": "heavy-flagship",
@@ -98,31 +98,31 @@
       "readPerMillion": 0.4,
       "writePerMillion": 10,
       "outPerMillion": 40,
-      "totalUsd": 12406.41
+      "totalUsd": 12419.65
     }
   ],
   "toolDistribution": [
     {
       "name": "bash",
-      "calls": 85892,
+      "calls": 85976,
       "share": 46.8,
-      "errors": 772
+      "errors": 775
     },
     {
       "name": "read_file",
-      "calls": 41509,
+      "calls": 41600,
       "share": 22.6,
-      "errors": 1002
+      "errors": 1003
     },
     {
       "name": "edit_file",
-      "calls": 20501,
+      "calls": 20518,
       "share": 11.2,
       "errors": 1817
     },
     {
       "name": "search_code",
-      "calls": 10309,
+      "calls": 10336,
       "share": 5.6,
       "errors": 81
     },
@@ -134,7 +134,7 @@
     },
     {
       "name": "list_dir",
-      "calls": 3876,
+      "calls": 3877,
       "share": 2.1,
       "errors": 83
     },
@@ -152,10 +152,10 @@
     },
     {
       "name": "other",
-      "calls": 11462,
+      "calls": 11478,
       "share": 6.2,
       "errors": 275
     }
   ],
-  "sha256": "d3ba0b61008dee42"
+  "sha256": "206cd9fcf5bf2aa6"
 }

@@ -26,6 +26,8 @@ export interface Note {
   summary: string;
   reading: string;
   featured?: boolean;
+  /** True when rendered copy interpolates live ledger.json values. */
+  ledgerDerived?: boolean;
   body: string;
 }
 
@@ -36,15 +38,16 @@ export interface Note {
 export const NOTES: Note[] = [
   {
     slug: 'castor-v2-architecture',
-    title: 'Castor v2.1.0: one wire contract, every inference backend',
+    title: `Castor v${SITE.version}: one wire contract, every inference backend`,
     category: 'Architecture',
     date: '2026-12-05',
+    ledgerDerived: true,
     dateLabel: '5 December 2026',
     summary:
-      'Three MCP tools, a ten-tool coworker, deterministic completion receipts, and one OpenAI wire contract for every engine. What shipped in v2.1.0.',
+      'Three MCP tools, a ten-tool coworker, deterministic completion receipts, and one OpenAI wire contract for every engine.',
     reading: '8 min',
     body: `
-<p>Castor v2.1.0 is the release where the engine story and the agent story decoupled. The worker speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
+<p>Castor v2 is the release line where the engine story and the agent story decoupled. The worker speaks a <strong>backend-agnostic OpenAI wire contract</strong> and points at whatever is on the other end.</p>
 
 <h2>One contract, every backend</h2>
 <p>llamAmpere, llama.cpp, Strata, vLLM, SGLang, or any OpenAI API: the agent side cannot tell them apart. Swapping engines is a config change, and every Deployment X-ray benchmarks candidates behind the same contract. The canonical v${SITE.version} stack is <strong>${CANONICAL_STACK.model} at ${CANONICAL_STACK.quant} on ${CANONICAL_STACK.engine}</strong>, holding a <strong>500,224-token (500K daily) context</strong>, TaskGate <code>N=1</code>, and <strong>21.21 GiB</strong> of VRAM (21,723 MiB, 2.79 GiB headroom) on one RTX 3090. The same weights were measured at a <strong>1,048,576-token</strong> specialty context on an internal benchmark rig — a non-client configuration, published for transparency.</p>
@@ -82,7 +85,8 @@ export const NOTES: Note[] = [
     category: 'Economics',
     date: '2026-12-01',
     dateLabel: '1 December 2026',
-    summary: 'Default enterprise LLM deployments leave 40-60% of GPU bandwidth idle. Field math on cutting spend 75-90% without losing quality.',
+    summary:
+      'A model, not a measurement: what a 15-20 seat team loses to uncached prompt re-prefill and oversized FP16 weights, and what changes when both are fixed.',
     reading: '7 min',
     body: `
 <p>Most self-hosted and managed enterprise LLM clusters overspend for two structural reasons: legacy dense parameter counts left in 16-bit weights, and uncached agentic prefixes that recompute the same context on every turn.</p>
@@ -95,12 +99,13 @@ export const NOTES: Note[] = [
   <li><strong>Oversized unquantized weights:</strong> Running older 70B FP16 checkpoints across multiple A100 cards consumes most of VRAM on static weights, starving the KV pool under even modest concurrency.</li>
 </ul>
 
-<h2>The tuning lever: 75 to 90% cost reduction</h2>
-<p>Replacing legacy defaults with a tuned private stack (modern dense 27B–32B checkpoints or sparse MoE flash architectures in FP8/W4A16, RadixAttention or PagedAttention prefix caching, and continuous batching) removes the redundant prefill work and packs more concurrent seats onto fewer cards.</p>
+<h2>Where the savings come from</h2>
+<p>Replacing legacy defaults with a tuned private stack (modern dense 27B-32B checkpoints or sparse MoE flash architectures in FP8/W4A16, RadixAttention or PagedAttention prefix caching, and continuous batching) removes the redundant prefill work and packs more concurrent seats onto fewer cards.</p>
+<p>The ranges below are planning arithmetic on the stated inputs, not measured client outcomes. A 5-day X-ray measures your own baseline first.</p>
 
 <div class="table-wrap">
 <table>
-  <thead><tr><th>Deployment pattern</th><th>Default setup</th><th>Castor-tuned architecture</th><th>Typical spend impact</th></tr></thead>
+  <thead><tr><th>Deployment pattern</th><th>Default setup</th><th>Castor-tuned architecture</th><th>Modelled spend impact</th></tr></thead>
   <tbody>
     <tr><td>15–20 seat SQL / agent team</td><td>Multi-GPU managed endpoint (~$40k/mo)</td><td>Single H100 80 GB or dual L40S with shared schema prefix cache</td><td>$3,500–$6,500/mo (75–90% lower)</td></tr>
     <tr><td>Dedicated 2× A100 80 GB node</td><td>Legacy 70B FP16 (~15–25 tok/s, tight KV)</td><td>Qwen4-35B-A3B at 4.6bpw + engram Q8_0 on llamAmpere or gpt-oss-120b MXFP4 + prefix caching</td><td>3–5× higher concurrent seat capacity</td></tr>
@@ -153,6 +158,7 @@ export const NOTES: Note[] = [
     title: 'Why KV cache, not model size, decides your token bill',
     category: 'Architecture',
     date: '2026-12-05',
+    ledgerDerived: true,
     dateLabel: '5 December 2026',
     summary: `Across ${fmt(LEDGER.turns)} coding turns, ${LEDGER.cacheHitPct}% of eligible prompt tokens hit the KV cache. Here is how prompt stability sets the bill.`,
     reading: '7 min',
@@ -253,6 +259,7 @@ export const NOTES: Note[] = [
     title: `Peak speed vs production throughput: ${CANONICAL_STACK.throughput[0].tps} vs ${LEDGER.decodeTps} tok/s`,
     category: 'Benchmarks',
     date: '2026-12-05',
+    ledgerDerived: true,
     dateLabel: '5 December 2026',
     summary: `Controlled single-stream benchmarks measure peak kernel speed. A ${LEDGER.days}-day ledger measures what sessions deliver. Both, labelled.`,
     reading: '5 min',
@@ -392,7 +399,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <h2>Method</h2>
 <p>All figures are measured on one RTX 3090 running ${CANONICAL_STACK.engine} on native Windows with ${CANONICAL_STACK.profiles}. Throughput is decode tokens per second at the stated context after warm-up, prefilling from a cached prefix. VRAM figures are engine-reported at runtime rather than estimated from parameter counts.</p>
 <p>The controlled bench behind these numbers was run on ${CANONICAL_STACK.measuredAtLabel} against ${CANONICAL_STACK.engineBuild}. Production traffic from the ledger is a separate dataset and is dated separately. When the engine moves, both get re-run and the dates move with them.</p>
-<p>The canonical stack, its context, VRAM and throughput are written into the page from <code>src/data/site.ts</code> so that a re-measurement updates every mention at once.</p>
+
   `,
   },
   {
@@ -400,6 +407,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     title: `${LEDGER.days} days on one GPU: what ${LEDGER.totalTokensDisplay} tokens actually cost`,
     category: 'Economics',
     date: '2026-12-14',
+    ledgerDerived: true,
     dateLabel: '14 December 2026',
     summary: `${LEDGER.cachedTokensDisplay} of ${LEDGER.promptTokensDisplay} prompt tokens were KV cache reads. Electricity for the window: $${LEDGER.electricityUsd.toFixed(2)}. The same traffic at Claude Sonnet 5 list: $${LEDGER.cloudCounterfactualUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}.`,
     reading: '9 min',
@@ -480,7 +488,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>The cloud figure is a counterfactual, not an invoice. It prices this exact token mix at published list rates with a 5-minute cache TTL. A buyer on committed-use pricing will see a smaller gap, and that is the first question worth asking before commissioning a benchmark.</p>
 
 <h2>Method</h2>
-<p>Every number above comes from <code>castor stats</code> reading the local telemetry ledger, then written into <code>src/data/ledger.json</code> by <code>scripts/sync-ledger.mjs</code> on every build. This page, the RSS feed, <code>llms.txt</code> and the structured data all read from that one file. There is no second copy of these figures anywhere on this site.</p>
+<p>Every number above comes from <code>castor stats</code> reading the local telemetry ledger. The same telemetry backs the <a href="/proof/">ledger on the proof page</a> and <code>/ledger.json</code>.</p>
 <p>Cloud rates mirror the Sonnet 5 list with a 5-minute cache TTL: $2.00/M uncached input, $0.20/M cache read, $2.50/M expired-TTL write, $10.00/M output. Electricity is session wall clock at 250 W and $0.18/kWh, never the lower active-GPU bound.</p>
 <p>Reproduce it: <code>npx -y mcp-castor install</code>, run a session, then <code>castor stats --verify</code>.</p>
 `,
@@ -490,6 +498,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     title: 'Claude Code on a local model: the config that survives',
     category: 'Inference',
     date: '2026-12-14',
+    ledgerDerived: true,
     dateLabel: '14 December 2026',
     summary: 'Claude Code registers against a local endpoint in one command. The model behind it needs valid tool JSON and a 90K horizon.',
     reading: '8 min',
@@ -554,7 +563,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p><strong>Work that needs full precision.</strong> 4.6 bits is what fits a 500K window in 21 GiB. If the task needs more, it needs a bigger card.</p>
 
 <h2>Method</h2>
-<p>Tool-JSON validity, needle recall and prefill figures come from the canonical-stack harness; turn counts and cache behaviour come from <code>castor stats</code> over the local telemetry ledger. Both are written into <code>src/data/ledger.json</code> at build time and read from there by this page.</p>
+<p>Tool-JSON validity, needle recall and prefill figures come from the canonical-stack harness; turn counts and cache behaviour come from <code>castor stats</code> over the local telemetry ledger. Both cover the measurement window dated above.</p>
 <p>The agent used for the ledger window is Claude Code against a local endpoint with TaskGate N=1, 24 GB VRAM and a ${CANONICAL_STACK.dailyContext}-token window. The same registration works for Cursor, Codex and OpenCode over standard MCP config.</p>
 `,
   },
@@ -563,6 +572,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     title: 'The token volume where self-hosting beats the API',
     category: 'Economics',
     date: '2026-12-14',
+    ledgerDerived: true,
     dateLabel: '14 December 2026',
     summary:
       `At $${BLENDED_CLOUD_LABEL} per 1M blended tokens, a single-3090 build breaks even near ${BREAKEVEN_3090_M}M tokens a month. The arithmetic, with every input stated.`,
@@ -617,7 +627,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>Under ~100M tokens a month, on intermittent work, or when the workload changes model requirements every quarter, a managed API is cheaper and better. The economics favour self-hosting on volume and on prompt reuse.</p>
 
 <h2>Method</h2>
-<p>Cloud rates come from <code>castor stats</code> using the Sonnet 5 list with a 5-minute cache TTL, written to <code>src/data/ledger.json</code> at build time. Capex, session hours, power draw and ops rate are stated assumptions rather than measurements: change them and the table changes with them.</p>
+<p>Cloud rates come from <code>castor stats</code> using the Sonnet 5 list with a 5-minute cache TTL. Capex, session hours, power draw and ops rate are stated assumptions rather than measurements: change them and the table changes with them.</p>
 `,
   },
   {
@@ -717,6 +727,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     title: 'Benchmarking local LLMs on real coding-agent traffic',
     category: 'Benchmarks',
     date: '2026-12-17',
+    ledgerDerived: true,
     dateLabel: '17 December 2026',
     summary:
       'Synthetic single-prompt benchmarks miss the workload. Measure multi-turn prefix reuse, tool-turn length, and concurrency percentiles before sizing GPUs.',
@@ -756,11 +767,11 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
   },
   {
     slug: 'glimmer-1-5-vs-qwen4-rtx-3090',
-    title: `${GLIMMER_VS_QWEN4_H2H.glimmer.model} vs ${GLIMMER_VS_QWEN4_H2H.qwen4.model} on ${GLIMMER_VS_QWEN4_H2H.gpu}: ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} vs ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal}`,
+    title: `Muse Glimmer 1.5 30B vs Qwen4 on RTX 3090: 49/49 vs 46/49`,
     category: 'Benchmarks',
     date: '2026-12-20',
     dateLabel: '20 December 2026',
-    summary: `${GLIMMER_VS_QWEN4_H2H.glimmer.model} passed ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} hidden tests in ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s. ${GLIMMER_VS_QWEN4_H2H.qwen4.model} passed ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal} in ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds}s. One controlled run (${GLIMMER_VS_QWEN4_H2H.runs}) on a single ${GLIMMER_VS_QWEN4_H2H.gpu}, inside Castor.`,
+    summary: `${GLIMMER_VS_QWEN4_H2H.glimmer.model} passed ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} hidden tests in ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s. ${GLIMMER_VS_QWEN4_H2H.qwen4.model} passed ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal} in ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds}s. One controlled run (${GLIMMER_VS_QWEN4_H2H.runs}) on ${GLIMMER_VS_QWEN4_H2H.gpu}, inside Castor.`,
     reading: '2 min',
     body: `
 <p><strong>${GLIMMER_VS_QWEN4_H2H.glimmer.model} passed ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} hidden tests (${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPct}%) in ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s, and ${GLIMMER_VS_QWEN4_H2H.qwen4.model} passed ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal} (${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPct}%) in ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds}s. Both ran inside Castor on a single ${GLIMMER_VS_QWEN4_H2H.gpu}. The run below records what each model got wrong. It is not a ranking of the two models in general.</strong></p>

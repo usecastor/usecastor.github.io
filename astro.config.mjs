@@ -32,7 +32,8 @@ const ledgerUpdated = /** @type {{ updated?: string }} */ (
  * Note lastmods: `date` in src/data/notes.ts plays the dateModified ??
  * datePublished role (the Article JSON-LD in notes/[slug].astro publishes the
  * same field for both). Parsed from source so the sitemap never depends on
- * build-time clock state.
+ * build-time clock state. Only notes explicitly marked `ledgerDerived: true`
+ * follow the live ledger; static notes keep their own date.
  */
 function noteLastmods() {
   const src = fs.readFileSync(path.join(root, 'src', 'data', 'notes.ts'), 'utf8');
@@ -40,9 +41,20 @@ function noteLastmods() {
   const cutoff = src.indexOf('export function getNote');
   const notesSrc = cutoff > 0 ? src.slice(0, cutoff) : src;
   const map = new Map();
-  const re = /slug:\s*'([^']+)'\s*,[\s\S]{0,400}?date:\s*'(\d{4}-\d{2}-\d{2})'/g;
-  let m;
-  while ((m = re.exec(notesSrc)) !== null) map.set(m[1], m[2]);
+  const slugStarts = [...notesSrc.matchAll(/\bslug:\s*'([^']+)'/g)];
+  for (let i = 0; i < slugStarts.length; i += 1) {
+    const slug = slugStarts[i][1];
+    const block = notesSrc.slice(
+      slugStarts[i].index,
+      i + 1 < slugStarts.length ? slugStarts[i + 1].index : notesSrc.length,
+    );
+    const date = block.match(/\bdate:\s*'(\d{4}-\d{2}-\d{2})'/);
+    if (!date) continue;
+    map.set(slug, {
+      date: date[1],
+      ledgerDerived: /\bledgerDerived:\s*true\b/.test(block),
+    });
+  }
   return map;
 }
 
@@ -104,11 +116,11 @@ function lastmodFor(url) {
   if (LEDGER_PAGES.has(pathname)) return ledgerUpdated;
   const noteMatch = pathname.match(/^\/notes\/([^/]+)\/$/);
   if (noteMatch) {
-    // Note pages interpolate live ledger figures into titles, summaries and
-    // bodies, so their effective lastmod is the newer of the note date and
-    // the ledger update.
-    const base = noteLastmod.get(noteMatch[1]) ?? gitLastmod(sourceFileFor(pathname));
-    if (!base) return ledgerUpdated;
+    const info = noteLastmod.get(noteMatch[1]);
+    if (!info) return gitLastmod(sourceFileFor(pathname)) ?? ledgerUpdated;
+    const base = info.date;
+    // Only notes that actually interpolate ledger.json values move with it.
+    if (!info.ledgerDerived) return base;
     if (!ledgerUpdated) return base;
     return base > ledgerUpdated ? base : ledgerUpdated;
   }

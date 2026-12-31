@@ -62,9 +62,6 @@ const collection = {
       <span class="kicker">{posts.length} article{posts.length === 1 ? '' : 's'} · measured on real hardware</span>
       <h1 class="mt-2">{meta.h1}</h1>
       <p class="lede mt-2">{meta.lede}</p>
-      <div class="hero-note mt-3">
-        {meta.queries.map((q) => <span>{q}</span>)}
-      </div>
     </div>
     <PageArt variant="notes" />
   </section>

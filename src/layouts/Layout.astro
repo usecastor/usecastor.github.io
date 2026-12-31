@@ -24,6 +24,7 @@ interface Props {
   ogType?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
+  noindex?: boolean;
 }
 
 const {
@@ -35,6 +36,7 @@ const {
   ogType = 'website',
   publishedTime,
   modifiedTime,
+  noindex = false,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -147,6 +149,7 @@ const jsonLdGraph = { '@context': 'https://schema.org', '@graph': graph };
 
 const meta: Array<Record<string, string>> = [
   { name: 'description', content: description },
+  ...(noindex ? [{ name: 'robots', content: 'noindex' }] : []),
   { name: 'theme-color', content: '#fafafa' },
   { property: 'og:type', content: ogType },
   { property: 'og:site_name', content: SITE.name },

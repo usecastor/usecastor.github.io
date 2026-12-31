@@ -5,20 +5,51 @@ import { NOTES, CLUSTERS, notesIn, readingTime } from '../../data/notes';
 import { LEDGER } from '../../data/site';
 
 const featured = NOTES.find((n) => n.featured) || NOTES[0];
+const siteUrl = 'https://usecastor.dev';
+
+const notesCollection = {
+  '@type': 'CollectionPage',
+  '@id': `${siteUrl}/notes/#collection`,
+  name: 'Field notes: measured private LLM engineering',
+  url: `${siteUrl}/notes/`,
+  description:
+    'Measured notes on private LLM economics, GPU fit, local coding agents, air-gapped deployment, and inference engines.',
+  isPartOf: { '@id': `${siteUrl}/#website` },
+  publisher: { '@id': `${siteUrl}/#organization` },
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: NOTES.length,
+    itemListElement: NOTES.map((note, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${siteUrl}/notes/${note.slug}/`,
+      name: note.title,
+    })),
+  },
+};
+
+const notesBreadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Field notes', item: `${siteUrl}/notes/` },
+  ],
+};
 ---
 
 <Layout
   title="Field notes: measured private LLM engineering | usecastor"
   description="Measured notes on private LLM economics, GPU fit, local coding agents, air-gapped deployment, and inference engines. Hardware, quant and context published."
   canonicalPath="/notes/"
+  jsonLd={[notesCollection, notesBreadcrumbs]}
 >
   <section class="section section--tight page-hero">
     <div class="wrap">
-      <span class="kicker">Field notes &amp; engineering blog</span>
+      <span class="kicker">Field notes &amp; research</span>
       <h1 class="mt-2">Notes from the bench.</h1>
       <p class="lede mt-2">
-        Five clusters, one rule: every article contains a number we measured on real hardware,
-        with the config published so you can reproduce it.
+        Reports measure one RTX 3090 end to end and publish the config. Lab notes record
+        single runs (N=1) with their limits. Explainers cite their sources.
       </p>
       <div class="hero-note mt-3">
         <span>{NOTES.length} articles</span>
