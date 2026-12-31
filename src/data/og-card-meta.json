@@ -2,11 +2,11 @@
   "updated": "2026-12-31",
   "updatedLabel": "31 December 2026",
   "days": 118,
-  "totalTokensDisplay": "12.13B",
+  "totalTokensDisplay": "12.14B",
   "decodeTps": 123.9,
   "cacheHitPct": 98.5,
-  "context": "500K ctx",
+  "context": "1M ctx (current live stack)",
   "netSavingsPct": 99.59,
-  "model": "Qwen4-35B-A3B \u00b7 4.6bpw + engram Q8_0",
-  "engine": "llamAmpere"
+  "model": "Muse Glimmer 1.5 30B (current live stack)",
+  "engine": "Glimmer Forge (current live stack)"
 }

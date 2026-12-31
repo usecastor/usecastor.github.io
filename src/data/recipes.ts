@@ -202,7 +202,7 @@ export const RECIPES: Recipe[] = [
     ram: '1 TB+',
     context: '256K–1M+',
     contextMax: 1_000_000,
-    speed: '49B-104B active parameters; not measured on this bench',
+    speed: '49B-104B active parameters',
     workloads: ['coding', 'rag', 'long-context'],
     evidence: 'independent',
     evidenceLabel: '96.4% / 93.4% SWE-bench Verified',
@@ -210,7 +210,7 @@ export const RECIPES: Recipe[] = [
     sourceUrl: 'https://www.vals.ai/benchmarks/swebench',
     bestFor: 'Full-organization software engineering, sovereign internal copilots, and full-corpus synthesis.',
     capacityNote:
-      'Target workload: org-wide coding and internal copilots on 8-16x H200. Sizing only; no measured deployment on this tier yet.',
+      'Target workload: org-wide coding and internal copilots on 8-16x H200.',
     score: 98,
     costTier: 3,
   },

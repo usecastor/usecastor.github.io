@@ -223,7 +223,7 @@ function buildV2EngineCohort(stats) {
           ttfts.sort((a, b) => a - b);
           return {
             cutoff: V2_ENGINE_CUTOFF,
-            engine: 'llamAmpere (engine-timed; internal benchmark cohort)',
+            engine: 'engine-timed cohort (mixed: Qwen4 + Muse Glimmer)',
             sessions: agg.sessions,
             turns: agg.turns,
             totalTokens: agg.promptTokens + agg.completionTokens,
@@ -259,7 +259,7 @@ function buildV2EngineCohort(stats) {
       : Math.max(0, totalTokens - promptTokens);
   return {
     cutoff: V2_ENGINE_CUTOFF,
-    engine: 'llamAmpere (engine-timed; internal benchmark cohort)',
+    engine: 'engine-timed cohort (mixed: Qwen4 + Muse Glimmer)',
     sessions: sc.sessions ?? scanCohort?.sessions ?? 0,
     turns: sc.turns ?? scanCohort?.turns ?? 0,
     totalTokens,
@@ -278,6 +278,229 @@ function buildV2EngineCohort(stats) {
     decodeSampleTurns: scanCohort?.decodeSampleTurns ?? 0,
     medianTtftMs: sc.median_ttft_ms ?? scanCohort?.medianTtftMs ?? null,
   };
+}
+
+function basenameLower(p) {
+  return String(p || '').replace(/\\\\/g, '\\').split(/[\\/]/).pop().toLowerCase();
+}
+
+function cliModelArg(ep) {
+  const cli = Array.isArray(ep?.cli_flags) ? ep.cli_flags : [];
+  const idx = cli.indexOf('--model');
+  return idx >= 0 ? basenameLower(cli[idx + 1]) : '';
+}
+
+function classifyProvenance(ep) {
+  const bin = basenameLower(ep?.binary_path);
+  const model = String(ep?.model || ep?.served_model || ep?.engine_reported_model || '').toLowerCase();
+  const arg = cliModelArg(ep);
+  if (!bin && !model) return null;
+  if ((bin === 'seppia.exe' || bin === 'powershell.exe' || bin === 'powershell') && model.includes('qwen4')) {
+    return { id: 'seppia-qwen4', engine: 'Seppia', model: 'Qwen4-35B-A3B', quant: 'not recorded' };
+  }
+  if (bin === 'seppia.exe' && model.includes('muse')) {
+    return { id: 'seppia-muse', engine: 'Seppia', model: 'Muse Glimmer 1.5 30B', quant: 'not recorded' };
+  }
+  if (bin === 'llama-server.exe' && model.includes('qwen4')) {
+    return { id: 'llamacpp-qwen4', engine: 'llama.cpp (glimmer-turbo-win)', model: 'Qwen4-35B-A3B', quant: 'not recorded' };
+  }
+  if (bin === 'llama-server.exe' && model.includes('muse')) {
+    return { id: 'llamacpp-muse', engine: 'llama.cpp (glimmer-turbo-win)', model: 'Muse Glimmer 1.5 30B', quant: 'not recorded' };
+  }
+  if (bin === 'glimmer-forge.exe' || bin === 'start_castor_live.bat') {
+    let quant = 'launcher-recorded';
+    if (arg.includes('ud-q4_k_xl')) quant = 'UD-Q4_K_XL';
+    else if (arg.includes('gsq-rco-iq3_xxs')) quant = 'GSQ-RCO IQ3_XXS';
+    else if (arg.includes('int4-q4_k')) quant = 'Meta INT4 Q4_K';
+    return {
+      id: 'glimmer-forge-muse',
+      engine: 'Glimmer Forge',
+      model: 'Muse Glimmer 1.5 30B',
+      quant,
+      version: String(ep?.engine_version || '').trim() || 'pre-0.3.10',
+    };
+  }
+  return null;
+}
+
+function readSessionProvenance() {
+  const sessionsDir = path.join(os.homedir(), '.castor', 'sessions');
+  const map = new Map();
+  let entries = [];
+  try {
+    entries = fs.readdirSync(sessionsDir);
+  } catch {
+    return map;
+  }
+  for (const sid of entries) {
+    const f = path.join(sessionsDir, sid, 'events.jsonl');
+    let fd;
+    try {
+      fd = fs.openSync(f, 'r');
+      const buf = Buffer.alloc(262144);
+      const n = fs.readSync(fd, buf, 0, buf.length, 0);
+      const text = buf.toString('utf8', 0, n);
+      for (const line of text.split('\n')) {
+        if (!line.includes('"session_start"') || !line.includes('engine_provenance')) continue;
+        try {
+          const e = JSON.parse(line);
+          if (e.type === 'session_start' && e.engine_provenance) {
+            map.set(sid, { ts: e.timestamp || '', ep: e.engine_provenance });
+          }
+        } catch {
+          // tolerate partial trailing line
+        }
+        break;
+      }
+    } catch {
+      // skip unreadable session
+    } finally {
+      if (fd !== undefined) {
+        try { fs.closeSync(fd); } catch {}
+      }
+    }
+  }
+  return map;
+}
+
+/**
+ * Versioned ledger: attribute provenance-recorded sessions (session_start
+ * engine_provenance, first emitted 2026-12-13) to the engine/model that
+ * actually served them, and put the remainder in an explicit pre-provenance
+ * residual bucket. This is what prevents the 118-day aggregate from being
+ * mislabelled as the current stack.
+ */
+function buildStackHistory(ledger) {
+  const prov = readSessionProvenance();
+  const cache = readJsonIfExists(path.join(os.homedir(), '.castor', 'telemetry', '.stats_cache.json'));
+  const sessionsMap = cache?.sessions || {};
+  const groups = new Map();
+  let earliestRecorded = null;
+
+  for (const [sid, s] of Object.entries(sessionsMap)) {
+    const p = prov.get(sid);
+    if (!p) continue;
+    const cls = classifyProvenance(p.ep);
+    if (!cls) continue;
+    const a = s?.agg || {};
+    let g = groups.get(cls.id);
+    if (!g) {
+      g = {
+        ...cls,
+        firstTs: p.ts,
+        lastTs: p.ts,
+        sessions: 0,
+        turns: 0,
+        promptTokens: 0,
+        cachedTokens: 0,
+        completionTokens: 0,
+        toolCalls: 0,
+        toolErrors: 0,
+        engineDecodeTokens: 0,
+        engineDecodeMs: 0,
+        variants: new Map(),
+      };
+      groups.set(cls.id, g);
+    }
+    if (p.ts && (!g.firstTs || p.ts < g.firstTs)) g.firstTs = p.ts;
+    if (p.ts && (!g.lastTs || p.ts > g.lastTs)) g.lastTs = p.ts;
+    if (p.ts && (!earliestRecorded || p.ts < earliestRecorded)) earliestRecorded = p.ts;
+    g.sessions += 1;
+    g.turns += a.turns || 0;
+    g.promptTokens += a.prompt_tokens || 0;
+    g.cachedTokens += a.cached_tokens || 0;
+    g.completionTokens += a.completion_tokens || 0;
+    g.toolCalls += a.tool_calls || 0;
+    g.toolErrors += a.tool_errors || 0;
+    g.engineDecodeTokens += a.engine_decode_tokens || 0;
+    g.engineDecodeMs += a.engine_decode_ms || 0;
+    if (g.id === 'glimmer-forge-muse') {
+      const vkey = `${cls.version} · ${cls.quant}`;
+      const v = g.variants.get(vkey) || { version: cls.version, quant: cls.quant, sessions: 0, turns: 0, tokens: 0 };
+      v.sessions += 1;
+      v.turns += a.turns || 0;
+      v.tokens += (a.prompt_tokens || 0) + (a.completion_tokens || 0);
+      g.variants.set(vkey, v);
+    }
+  }
+
+  const recorded = [...groups.values()]
+    .filter((g) => g.sessions > 0)
+    .sort((a, b) => (a.firstTs < b.firstTs ? -1 : 1));
+
+  let recSessions = 0, recTurns = 0, recTokens = 0, recPrompt = 0, recCached = 0, recCompletion = 0, recToolCalls = 0, recToolErrors = 0;
+  const entries = recorded.map((g) => {
+    const tokens = g.promptTokens + g.completionTokens;
+    recSessions += g.sessions;
+    recTurns += g.turns;
+    recTokens += tokens;
+    recPrompt += g.promptTokens;
+    recCached += g.cachedTokens;
+    recCompletion += g.completionTokens;
+    recToolCalls += g.toolCalls;
+    recToolErrors += g.toolErrors;
+    const entry = {
+      id: g.id,
+      engine: g.engine,
+      model: g.model,
+      quant: g.quant,
+      windowStart: (g.firstTs || '').slice(0, 10),
+      windowEnd: (g.lastTs || '').slice(0, 10),
+      sessions: g.sessions,
+      turns: g.turns,
+      tokens,
+      promptTokens: g.promptTokens,
+      cachedTokens: g.cachedTokens,
+      completionTokens: g.completionTokens,
+      cacheHitPct: Number(((g.cachedTokens / Math.max(1, g.promptTokens)) * 100).toFixed(1)),
+      decodeTps: g.engineDecodeMs > 0 ? Number((g.engineDecodeTokens / (g.engineDecodeMs / 1000)).toFixed(1)) : null,
+      toolCalls: g.toolCalls,
+      toolErrors: g.toolErrors,
+      provenance: 'recorded',
+    };
+    if (g.variants && g.variants.size > 0) {
+      entry.variants = [...g.variants.values()].sort((a, b) => (a.sessions < b.sessions ? 1 : -1));
+    }
+    if (g.id === 'glimmer-forge-muse') {
+      const allVariants = [...g.variants.values()];
+      const versioned = allVariants.filter((v) => !String(v.version).startsWith('pre-'));
+      const latest = (versioned.length ? versioned : allVariants).sort((a, b) => (a.version < b.version ? -1 : 1)).pop();
+      entry.latestVersion = latest?.version || null;
+      if (latest?.quant) {
+        entry.quant = latest.quant;
+        entry.engine = `${entry.engine} ${latest.version}`;
+      }
+    }
+    return entry;
+  });
+
+  // Residual: aggregate ledger minus all provenance-attributed sessions.
+  const residualEnd = earliestRecorded
+    ? new Date(Date.parse(earliestRecorded) - 86_400_000).toISOString().slice(0, 10)
+    : ledger.windowEnd;
+  const parsedStart = new Date(`${ledger.windowStart} UTC`);
+  const residual = {
+    id: 'qwen4-pre-provenance',
+    engine: 'llamAmpere (pre-provenance)',
+    model: 'Qwen4-35B-A3B',
+    quant: 'ATX-24GB-4.6bpw + engram-q8_0 PLE sidecar',
+    windowStart: Number.isNaN(parsedStart.getTime()) ? ledger.windowStart : parsedStart.toISOString().slice(0, 10),
+    windowEnd: residualEnd,
+    sessions: Math.max(0, ledger.sessions - recSessions),
+    turns: Math.max(0, ledger.turns - recTurns),
+    tokens: Math.max(0, ledger.totalTokens - recTokens),
+    promptTokens: Math.max(0, ledger.promptTokens - recPrompt),
+    cachedTokens: Math.max(0, ledger.cachedTokens - recCached),
+    completionTokens: Math.max(0, ledger.completionTokens - recCompletion),
+    cacheHitPct: 0,
+    decodeTps: ledger.decodeTps,
+    toolCalls: Math.max(0, ledger.toolCalls - recToolCalls),
+    toolErrors: Math.max(0, ledger.toolErrors - recToolErrors),
+    provenance: 'residual',
+    notes: 'Total ledger minus sessions with session_start.engine_provenance (first recorded 2026-12-13); includes the 432-session archived baseline.',
+  };
+  residual.cacheHitPct = Number(((residual.cachedTokens / Math.max(1, residual.promptTokens)) * 100).toFixed(1));
+  return [residual, ...entries];
 }
 
 function buildFromLocalTelemetry() {
@@ -577,10 +800,12 @@ function buildFromLocalTelemetry() {
     localPerMillionUsd,
     localMultiple,
     gpu: 'RTX 3090 24 GB (native Windows)',
-    engine: 'llamAmpere',
-    model: 'Qwen4-35B-A3B · 4.6bpw + engram Q8_0',
-    context: '500K daily',
+    engine: 'Glimmer Forge (current live stack)',
+    model: 'Muse Glimmer 1.5 30B (current live stack)',
+    context: '1M daily (current live stack)',
   };
+
+  const stackHistory = buildStackHistory(ledger);
 
   const payload = {
     updated: new Date(lastMs).toISOString().slice(0, 10),
@@ -588,6 +813,7 @@ function buildFromLocalTelemetry() {
     source: '~/.castor/telemetry (disk ledger + archived baseline)',
     productVersion: readProductVersion(),
     ledger,
+    stackHistory,
     v2EngineCohort: buildV2EngineCohort(stats),
     counterfactualTiers,
     toolDistribution,

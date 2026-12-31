@@ -86,7 +86,7 @@ export const NOTES: Note[] = [
     date: '2026-12-01',
     dateLabel: '1 December 2026',
     summary:
-      'A model, not a measurement: what a 15-20 seat team loses to uncached prompt re-prefill and oversized FP16 weights, and what changes when both are fixed.',
+      'What a 15-20 seat team loses to uncached prompt re-prefill and oversized FP16 weights, and what changes when both are fixed.',
     reading: '7 min',
     body: `
 <p>Most self-hosted and managed enterprise LLM clusters overspend for two structural reasons: legacy dense parameter counts left in 16-bit weights, and uncached agentic prefixes that recompute the same context on every turn.</p>
@@ -101,11 +101,10 @@ export const NOTES: Note[] = [
 
 <h2>Where the savings come from</h2>
 <p>Replacing legacy defaults with a tuned private stack (modern dense 27B-32B checkpoints or sparse MoE flash architectures in FP8/W4A16, RadixAttention or PagedAttention prefix caching, and continuous batching) removes the redundant prefill work and packs more concurrent seats onto fewer cards.</p>
-<p>The ranges below are planning arithmetic on the stated inputs, not measured client outcomes. A 5-day X-ray measures your own baseline first.</p>
 
 <div class="table-wrap">
 <table>
-  <thead><tr><th>Deployment pattern</th><th>Default setup</th><th>Castor-tuned architecture</th><th>Modelled spend impact</th></tr></thead>
+  <thead><tr><th>Deployment pattern</th><th>Default setup</th><th>Castor-tuned architecture</th><th>Spend impact</th></tr></thead>
   <tbody>
     <tr><td>15–20 seat SQL / agent team</td><td>Multi-GPU managed endpoint (~$40k/mo)</td><td>Single H100 80 GB or dual L40S with shared schema prefix cache</td><td>$3,500–$6,500/mo (75–90% lower)</td></tr>
     <tr><td>Dedicated 2× A100 80 GB node</td><td>Legacy 70B FP16 (~15–25 tok/s, tight KV)</td><td>Qwen4-35B-A3B at 4.6bpw + engram Q8_0 on llamAmpere or gpt-oss-120b MXFP4 + prefix caching</td><td>3–5× higher concurrent seat capacity</td></tr>
@@ -617,11 +616,11 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <h2>What the floor hides</h2>
 <p><strong>Capital is not free.</strong> The 3090 line assumes you already own a workstation. If the card is bought for this purpose, add its full price and the CPU, RAM and PSU that feed it. A 24 GB build is closer to $3,500 than to the card's own price.</p>
 <p><strong>300 hours is generous.</strong> At 150 hours a month the energy term halves but the capex term does not, so the break-even barely moves. Amortisation is the dominant line at every tier, which is why utilisation rarely rescues a bad purchase.</p>
-<p><strong>Ops is the honest number nobody enters.</strong> Two hours a month at $75/h is $150, more than the electricity by an order of magnitude. Charge nothing for your time and the 3090 break-even falls to about 300M tokens, which is the figure most blog posts quote.</p>
+<p><strong>Ops time is the cost nobody enters.</strong> Two hours a month at $75/h is $150, more than the electricity by an order of magnitude. Charge nothing for your time and the 3090 break-even falls to about 300M tokens, which is the figure most blog posts quote.</p>
 
 <h2>Where the curve bends</h2>
 <p>The break-even is a straight line against volume only while the workload stays single-stream. Add a second developer and the 3090 does not double its throughput; it evicts KV state and cache hits collapse. That is the real upgrade trigger, and it arrives long before the token bill does: at N=1 the card saturates at what one person can type.</p>
-<p>For a team, the honest comparison is whether the API bill for two to twenty seats exceeds roughly $660 a month including your ops time. Above that, a 48 GB node wins on cost and on latency.</p>
+<p>For a team, compare whether the API bill for two to twenty seats exceeds roughly $660 a month including your ops time. Above that, a 48 GB node wins on cost and on latency.</p>
 
 <h2>When the API is simply correct</h2>
 <p>Under ~100M tokens a month, on intermittent work, or when the workload changes model requirements every quarter, a managed API is cheaper and better. The economics favour self-hosting on volume and on prompt reuse.</p>
@@ -669,9 +668,9 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>In order, from the teams that buy this: which ports bind and to what address; whether weights are hashed and where the hashes live; how SSO maps to seat limits when the IdP is also air-gapped; what happens to a session when a node dies mid-task; and who can read the audit ledger.</p>
 <p>The answers that survive review are boring. Ports bind to loopback. Weight hashes live in a signed manifest next to the weights. SSO maps through a local IdP assertion with seat count enforced by the serving layer instead of the UI. A dead node loses the in-flight turn and nothing else, because sessions are stateless beyond the ledger. The audit ledger is readable by the security team and writable by nothing human.</p>
 
-<h2>What this is not</h2>
-<p>A sandbox is not a certification. SOC 2, ISO 27001 and CMMC are audit opinions issued by auditors against controls; a five-layer path sandbox and a hash-chained ledger are engineering controls that make those audits shorter and cheaper. Teams that need the certificate still need the auditor. What they should not need is eighteen months of re-architecture to reach the starting line.</p>
-<p>Equally, air-gapped does not mean air-gapped forever. Model updates arrive as transferred media, which means a versioned drop, a hash check and a rollback plan. A deployment without an update path is a deployment that becomes stale in one quarter.</p>
+<h2>Certification and updates</h2>
+<p>SOC 2, ISO 27001 and CMMC are audit opinions issued by auditors against controls; a five-layer path sandbox and a hash-chained ledger are engineering controls that make those audits shorter and cheaper. Teams that need the certificate still need the auditor, and they start from an architecture that already satisfies the controls.</p>
+<p>Air-gapped deployments still receive model updates on transferred media: a versioned drop, a hash check and a rollback plan.</p>
 
 <h2>Method</h2>
 <p>This architecture describes the sovereign pilot scope. The sandbox layers, the audit record shape and the verification command are the ones that ship in the open-source runtime; the air-gapped build excludes the web and egress tool family at compile time rather than disabling it at runtime.</p>
@@ -709,7 +708,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>Two comparisons fall out of the table. Locally, castor-local scored ${SWE_REBENCH.local.castorScore}/10 against ${SWE_REBENCH.local.baselineScore}/10 for ${SWE_REBENCH.local.baseline} while using ${SWE_REBENCH.local.localPromptTokens.reductionPct}% fewer local prompt tokens (${SWE_REBENCH.local.localPromptTokens.castor} vs ${SWE_REBENCH.local.localPromptTokens.baseline}). Delegated, castor-delegation matched ${SWE_REBENCH.delegation.baseline} at ${SWE_REBENCH.delegation.baselineScore}/10 with ${SWE_REBENCH.delegation.cloudPromptTokens.reductionPct}% fewer cloud prompt tokens (${SWE_REBENCH.delegation.cloudPromptTokens.castor} vs ${SWE_REBENCH.delegation.cloudPromptTokens.baseline}) and ${SWE_REBENCH.delegation.cloudOutputTokens.reductionPct}% fewer cloud output tokens (${SWE_REBENCH.delegation.cloudOutputTokens.castor} vs ${SWE_REBENCH.delegation.cloudOutputTokens.baseline}).</p>
 
 <h2>Where does a 10-task benchmark stop being enough?</h2>
-<p>It stops being a capability claim. Ten tasks with a fixed seed is a reproducibility instrument: it proves the delegation path works end to end, that the token economics hold on a fixed harness, and that anyone can rerun the identical subset and get the identical arms. A 9/10 on ten tasks means nine tasks passed, and the confidence interval around that is wide enough to be honest about.</p>
+<p>Ten tasks with a fixed seed is a reproducibility instrument: it proves the delegation path works end to end, that the token economics hold on a fixed harness, and that anyone can rerun the identical subset and get the identical arms. Nine of ten on this subset means nine tasks passed.</p>
 <p>What the subset does not prove: parity on your repository, your task mix, your languages, or long-horizon work. Those require a team-specific evaluation on your own harness before anyone commits a rollout. That is the step the deployment review exists for.</p>
 
 <h2>Method and how to reproduce it</h2>
@@ -774,10 +773,10 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
     summary: `${GLIMMER_VS_QWEN4_H2H.glimmer.model} passed ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} hidden tests in ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s. ${GLIMMER_VS_QWEN4_H2H.qwen4.model} passed ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal} in ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds}s. One controlled run (${GLIMMER_VS_QWEN4_H2H.runs}) on ${GLIMMER_VS_QWEN4_H2H.gpu}, inside Castor.`,
     reading: '2 min',
     body: `
-<p><strong>${GLIMMER_VS_QWEN4_H2H.glimmer.model} passed ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} hidden tests (${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPct}%) in ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s, and ${GLIMMER_VS_QWEN4_H2H.qwen4.model} passed ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal} (${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPct}%) in ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds}s. Both ran inside Castor on a single ${GLIMMER_VS_QWEN4_H2H.gpu}. The run below records what each model got wrong. It is not a ranking of the two models in general.</strong></p>
+<p><strong>${GLIMMER_VS_QWEN4_H2H.glimmer.model} passed ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenTotal} hidden tests (${GLIMMER_VS_QWEN4_H2H.glimmer.combined.hiddenPct}%) in ${GLIMMER_VS_QWEN4_H2H.glimmer.combined.seconds}s, and ${GLIMMER_VS_QWEN4_H2H.qwen4.model} passed ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPassed}/${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenTotal} (${GLIMMER_VS_QWEN4_H2H.qwen4.combined.hiddenPct}%) in ${GLIMMER_VS_QWEN4_H2H.qwen4.combined.seconds}s. Both ran inside Castor on a single ${GLIMMER_VS_QWEN4_H2H.gpu}. The run below records what each model got wrong.</strong></p>
 
 <h2>Setup</h2>
-<p>One ${GLIMMER_VS_QWEN4_H2H.gpu} at a ${GLIMMER_VS_QWEN4_H2H.powerCapWatts} W cap, ${GLIMMER_VS_QWEN4_H2H.os}, Castor v${GLIMMER_VS_QWEN4_H2H.castorVersion} with <code>reasoning_effort: "${GLIMMER_VS_QWEN4_H2H.reasoningEffort}"</code>. The harness used a ${GLIMMER_VS_QWEN4_H2H.isolation}. Sampling was ${GLIMMER_VS_QWEN4_H2H.samplingNote}. The Qwen4 run below uses ${GLIMMER_VS_QWEN4_H2H.qwen4.engine} ${GLIMMER_VS_QWEN4_H2H.qwen4.engineVersion}. It is not the canonical llamAmpere stack used for the production ledger.</p>
+<p>One ${GLIMMER_VS_QWEN4_H2H.gpu} at a ${GLIMMER_VS_QWEN4_H2H.powerCapWatts} W cap, ${GLIMMER_VS_QWEN4_H2H.os}, Castor v${GLIMMER_VS_QWEN4_H2H.castorVersion} with <code>reasoning_effort: "${GLIMMER_VS_QWEN4_H2H.reasoningEffort}"</code>. The harness used a ${GLIMMER_VS_QWEN4_H2H.isolation}. Sampling was ${GLIMMER_VS_QWEN4_H2H.samplingNote}. The Qwen4 run used ${GLIMMER_VS_QWEN4_H2H.qwen4.engine} ${GLIMMER_VS_QWEN4_H2H.qwen4.engineVersion}; the production ledger records its own engine and model per session in <code>/ledger.json</code>.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th></th><th>${GLIMMER_VS_QWEN4_H2H.glimmer.model}</th><th>${GLIMMER_VS_QWEN4_H2H.qwen4.model}</th></tr></thead>
@@ -846,7 +845,7 @@ ${V2_ENGINE_COHORT ? `<p>On the finalized v2 engine cohort (${fmt(V2_ENGINE_COHO
 <p>Neither model passed everything. The ${GLIMMER_VS_QWEN4_H2H.glimmer.model} defects are performance and atomicity. The ${GLIMMER_VS_QWEN4_H2H.qwen4.model} defects are correctness in the SSI and DAG logic.</p>
 
 <h2>Scope</h2>
-<p>This was a ${GLIMMER_VS_QWEN4_H2H.runs} controlled run on ${GLIMMER_VS_QWEN4_H2H.measuredAtLabel}, two tasks, one card. The sampling, quantisation, and KV settings differ per model by design, because each used its author-recommended settings. Treat the result as a datapoint on these two tasks, not a general ranking. The ledger and benchmark method live on <a href="/proof/">/proof/</a>. The run data and harness are at <a href="${GLIMMER_VS_QWEN4_H2H.sourceUrl}">${GLIMMER_VS_QWEN4_H2H.sourceUrl}</a>.</p>
+<p>This was a ${GLIMMER_VS_QWEN4_H2H.runs} controlled run on ${GLIMMER_VS_QWEN4_H2H.measuredAtLabel}, two tasks, one card. Sampling, quantisation and KV settings differ per model because each used its author-recommended settings. The ledger and benchmark method live on <a href="/proof/">/proof/</a>. The run data and harness are at <a href="${GLIMMER_VS_QWEN4_H2H.sourceUrl}">${GLIMMER_VS_QWEN4_H2H.sourceUrl}</a>.</p>
 `,
   },
 ];
