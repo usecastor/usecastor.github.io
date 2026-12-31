@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-26",
-  "updatedLabel": "26 December 2026",
-  "days": 114,
-  "totalTokensDisplay": "10.68B",
-  "decodeTps": 229.4,
-  "cacheHitPct": 98.7,
+  "updated": "2026-12-31",
+  "updatedLabel": "31 December 2026",
+  "days": 118,
+  "totalTokensDisplay": "12.11B",
+  "decodeTps": 124,
+  "cacheHitPct": 98.5,
   "context": "500K ctx",
-  "netSavingsPct": 99.6,
+  "netSavingsPct": 99.59,
   "model": "Qwen4-35B-A3B \u00b7 4.6bpw + engram Q8_0",
   "engine": "llamAmpere"
 }

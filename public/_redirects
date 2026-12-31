@@ -6,6 +6,8 @@
 /claude-code-local-llm/ /services/hybrid/ 301
 /enterprise/air-gapped-coding-agent /services/sovereign/ 301
 /enterprise/air-gapped-coding-agent/ /services/sovereign/ 301
+/notes/101-day-ledger /notes/one-gpu-ledger/ 301
+/notes/101-day-ledger/ /notes/one-gpu-ledger/ 301
 
 # Cloudflare's built-in force-trailing-slash handler answers with 307 (temporary).
 # Pin canonical page URLs with true permanent 301s instead.
